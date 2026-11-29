@@ -274,6 +274,10 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
           <svg class="upgrade-icon icon-main" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M8 18v-6m8 6v-6M8 8V3m8 5V3"></path></svg>
           <strong id="main-title">Double Shot</strong><span id="main-details">Two parallel shots.</span>
         </button>
+        <button id="upgrade-main-power" type="button" hidden>
+          <svg class="upgrade-icon icon-main" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.4 5.8 6.3.4-4.8 4.2 1.5 6.1-5.4-3.3-5.4 3.3 1.5-6.1-4.8-4.2 6.3-.4z"/></svg>
+          <strong>Stronger Cannon</strong><span id="main-power-details">+1 damage per cannon shot.</span>
+        </button>
         <button id="upgrade-rocket" type="button">
           <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c3-2 6-2 7-2 0 2 0 5-2 8l-6 7-5-5zM9 8H5l-3 4 6 1m8 1v4l-4 3-1-6M7 16l-4 4"></path><circle cx="16" cy="7" r="1.5"></circle></svg>
           <strong>Homing Rocket</strong><span id="rocket-details">Launches every ~5.9s. Damages nearby asteroids.</span>
@@ -297,6 +301,10 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <button id="upgrade-turret" type="button">
           <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7"></path></svg>
           <strong id="turret-title">Auto Turret</strong><span id="turret-details">+1 turret that aims and fires automatically.</span>
+        </button>
+        <button id="upgrade-turret-power" type="button" hidden>
+          <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7M4 3v6M1 6h6"/></svg>
+          <strong>Stronger Turrets</strong><span id="turret-power-details">+1 damage per turret shot.</span>
         </button>
         <button id="upgrade-turret-speed" type="button" hidden="">
           <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M4 20l2-4h12l2 4M10 16v-3h5m-1 0 4-6 3 2-3 5M2 6h6m-4 4h6"></path></svg>
@@ -508,6 +516,7 @@ let waveNoteUntil = 0;
 let reloadLevel = 0;
 let mainShots = 1;
 let shotDamage = 1;
+let turretDamage = 1, upgradesRemaining = 0;
 let nextRocketAt = null;
 let rocketInterval = 5;
 let rocketDamage = 3;
@@ -540,6 +549,8 @@ let recentKills = [];
 let comboUntil = 0;
 
 const supportUpgrades = {
+  'main-power': {available: () => true, apply: () => { shotDamage += 1; }},
+  'turret-power': {available: () => turrets.length > 0, apply: () => { turretDamage += 1; }},
   'rocket-speed': {
     available: () => nextRocketAt !== null && rocketInterval === 5,
     apply: () => {
@@ -1490,6 +1501,7 @@ function waveSize() {
 }
 
 function beginWave() {
+  upgradesRemaining = 0;
   const bossProfiles = ['giant', 'shielded', 'splitting'];
   if (wave === 20) waveProfile = 'armoredBoss';
   else if (isBossWave()) waveProfile = bossProfiles[(wave / 5 - 1) % bossProfiles.length];
@@ -1549,6 +1561,8 @@ function start() {
   reloadLevel = 0;
   mainShots = 1;
   shotDamage = 1;
+  turretDamage = 1;
+  upgradesRemaining = 0;
   nextRocketAt = null;
   rocketInterval = 5;
   rocketDamage = 3;
@@ -1567,8 +1581,14 @@ function start() {
   beginWave();
 }
 
+function upgradeAllowance(waveNumber) { return waveNumber % 5 === 0 ? 2 : 1; }
+
 function showUpgrades() {
   upgradeTitle.textContent = `Wave ${wave} Cleared`;
+  const total = upgradeAllowance(wave);
+  document.getElementById('upgrade-intro').textContent = total === 2
+    ? `Boss bonus! Choose upgrade ${total - upgradesRemaining + 1} of 2. (${upgradesRemaining} remaining)`
+    : 'Choose one upgrade for the next wave.';
   waveBonus.hidden = waveTookDamage;
   waveBonus.textContent = `Perfect Defense +${perfectBonus}`;
   upgradeRepair.disabled = health === maxPlanetHealth;
@@ -1578,9 +1598,12 @@ function showUpgrades() {
     ['Double Shot', 'Two parallel shots.'],
     ['Triple Shot', 'One straight shot and two angled shots.'],
     ['Quad Shot', 'Two straight shots and two wider shots.'],
-    ['Stronger Shots', '+1 damage per cannon shot.']
+    ['Quad Shot', 'Maximum number of cannon barrels.']
   ];
   const [title, details] = mainOptions[mainShots - 1];
+  upgradeMain.hidden = mainShots >= 4;
+  document.getElementById('main-power-details').textContent = `Damage per shot: ${shotDamage} → ${shotDamage + 1}.`;
+  document.getElementById('turret-power-details').textContent = `Damage per shot: ${turretDamage} → ${turretDamage + 1} for all auto turrets.`;
   document.getElementById('main-title').textContent = title;
   document.getElementById('main-details').textContent = details;
   upgradeRocket.disabled = nextRocketAt !== null;
@@ -1594,20 +1617,19 @@ function showUpgrades() {
   for (const [kind, upgrade] of Object.entries(supportUpgrades)) {
     document.getElementById(`upgrade-${kind}`).hidden = !upgrade.available();
   }
-  upgradeDialog.showModal();
+  if (!upgradeDialog.open) upgradeDialog.showModal();
 }
 
 function chooseUpgrade(kind) {
-  if (mode !== 'upgrade' || (kind === 'repair' && health === maxPlanetHealth)) return;
+  if (mode !== 'upgrade' || upgradesRemaining <= 0 || (kind === 'repair' && health === maxPlanetHealth)) return;
+  if (!Object.hasOwn(supportUpgrades,kind) && !['speed','main','repair','rocket','turret'].includes(kind)) return;
+  if (kind === 'main' && mainShots >= 4) return;
   if (supportUpgrades[kind]) {
     if (!supportUpgrades[kind].available()) return;
     supportUpgrades[kind].apply();
   }
   if (kind === 'speed') reloadLevel += 1;
-  if (kind === 'main') {
-    if (mainShots < 4) mainShots += 1;
-    else shotDamage += 1;
-  }
+  if (kind === 'main') mainShots += 1;
   if (kind === 'repair') health += 1;
   if (kind === 'rocket') {
     if (nextRocketAt !== null) return;
@@ -1618,6 +1640,14 @@ function chooseUpgrade(kind) {
     turrets.push({position: turretPositions[turrets.length], aim: -Math.PI / 2, nextShotAt: elapsed});
   }
   activateAudio();
+  upgradesRemaining -= 1;
+  if (upgradesRemaining > 0) {
+    saveCheckpoint('upgrade');
+    showStats();
+    showUpgrades();
+    upgradeDialog.scrollTop = 0;
+    return;
+  }
   upgradeDialog.close();
   wave += 1;
   saveCheckpoint('next');
@@ -1895,7 +1925,7 @@ function fireSupport() {
     for (const barrel of turretDouble ? [-4, 4] : [0]) {
       const side = barrel * gunScale();
       shots.push({kind: 'turret', x: x + dx * tip - dy * side, y: y + dy * tip + dx * side,
-        vx: dx * speed, vy: dy * speed, damage: 1});
+        vx: dx * speed, vy: dy * speed, damage: turretDamage});
     }
     turret.nextShotAt = elapsed + turretInterval;
   }
@@ -2105,7 +2135,7 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
       saved.health *= 2;
@@ -2113,6 +2143,8 @@ function readCheckpoint() {
     }
     if (saved.version === 2) Object.assign(saved,{version:3,laser2At:null,repelDouble:false});
     if (saved.version === 3) Object.assign(saved,{version:4,nanobotsAt:null});
+    if (saved.version === 4) Object.assign(saved,{version:5,turretDamage:1,upgradesRemaining:saved.phase === 'next' ? 0 : upgradeAllowance(saved.wave)});
+    if (!Number.isInteger(saved.turretDamage) || saved.turretDamage < 1 || !Number.isInteger(saved.upgradesRemaining) || saved.upgradesRemaining < 0 || saved.upgradesRemaining > upgradeAllowance(saved.wave) || (saved.phase === 'next' ? saved.upgradesRemaining !== 0 : saved.upgradesRemaining < 1)) return null;
     if (saved.nanobotsAt !== null && !Number.isFinite(saved.nanobotsAt)) return null;
     if (typeof saved.repelDouble !== 'boolean' || (saved.laser2At !== null && saved.laserAt === null) || (saved.repelDouble && saved.repelAt === null)) return null;
     const numbers = [saved.elapsed, saved.wave, saved.health, saved.points, saved.reloadLevel, saved.mainShots,
@@ -2131,7 +2163,7 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 4, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, nextRocketAt,
+    version: 5, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, turretInterval, turretDouble, turretShield,
     turrets: turrets.map(turret => Boolean(turret.destroyed)),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, nanobotsAt, cleanWaves, waveTookDamage
@@ -2158,7 +2190,7 @@ function resumeCheckpoint() {
   const saved = readCheckpoint();
   if (!saved) return;
   ({
-    elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, nextRocketAt, rocketInterval,
+    elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt, rocketInterval,
     rocketDamage, rocketCount, rocketBlastBoost, turretInterval, turretDouble, turretShield,
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, nanobotsAt, cleanWaves, waveTookDamage
   } = saved);
@@ -2180,6 +2212,7 @@ function finishWave() {
     saveRecord();
     showStats();
   }
+  upgradesRemaining = upgradeAllowance(wave);
   const phase = wave === campaignLength ? 'victory' : 'upgrade';
   saveCheckpoint(phase);
   setMode(phase);
