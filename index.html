@@ -252,6 +252,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <div id="weapon-laser2" class="weapon-status" style="--weapon-color:#ffb783" role="img" aria-label="Second Mini Laser" title="Second Mini Laser" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1"/></svg></div>
         <div id="weapon-freeze" class="weapon-status" style="--weapon-color:#b9efff" role="img" aria-label="Freeze Missile" title="Freeze Missile" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></div>
         <div id="weapon-repel" class="weapon-status" style="--weapon-color:#9ff6d9" role="img" aria-label="Repulsion Pulse" title="Repulsion Pulse" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4"/></svg></div>
+        <div id="weapon-nanobots" class="weapon-status" style="--weapon-color:#a9f77e" role="img" aria-label="Repair Nanobots" title="Repair Nanobots" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M12 8v8M8 12h8M2 9h3m-3 6h3m14-6h3m-3 6h3M9 2v3m6-3v3m-6 14v3m6-3v3"/></svg></div>
       </div>
     </div>
     <div class="stage">
@@ -353,6 +354,10 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
           <svg class="upgrade-icon icon-repel" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21Q12 11 22 21M4 15Q12 7 20 15M7 8Q12 2 17 8"/></svg>
           <strong>Echo Pulse</strong><span>A second pulse follows after 1s at half strength. No damage.</span>
         </button>
+        <button id="upgrade-nanobots" type="button" hidden>
+          <svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M12 8v8M8 12h8M2 9h3m-3 6h3m14-6h3m-3 6h3M9 2v3m6-3v3m-6 14v3m6-3v3"/></svg>
+          <strong>Repair Nanobots</strong><span>Automatically restore 1 planet HP every 20s. Holds a charge at full health.</span>
+        </button>
         <button id="upgrade-repair" type="button">
           <svg class="upgrade-icon icon-repair" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M7 12h10"></path></svg>
           <strong>Planet Repair</strong><span id="repair-details">+1 planet health.</span>
@@ -394,7 +399,7 @@ const arena = document.getElementById('arena');
 const fullscreenButton = document.getElementById('fullscreen');
 const resumeSave = document.getElementById('resume-save');
 const specialStatus = document.getElementById('special-status');
-const weaponIndicators = Object.fromEntries(["main","rocket","turret1","turret2","mortar","slow","laser","laser2","freeze","repel"].map(key => {
+const weaponIndicators = Object.fromEntries(["main","rocket","turret1","turret2","mortar","slow","laser","laser2","freeze","repel","nanobots"].map(key => {
   const node = document.getElementById('weapon-' + key);
   return [key, {node, ring: node.querySelector('.ring-progress'), progress: -1, label: ''}];
 }));
@@ -459,6 +464,7 @@ const specialCooldown = {mortar: 12, slow: 15, laser: .8, freeze: 8, repel: 15};
 const specialFlight = {mortar: .46, slow: 1.15};
 // Slow simulation uniformly so targeting and collisions remain consistent.
 const gameTempo = .85;
+const nanobotCooldown = 20 * gameTempo;
 const freezeDuration = 3 * gameTempo;
 const repelDuration = .35;
 const slowFieldDuration = 4 * gameTempo;
@@ -528,6 +534,7 @@ let slowField = null;
 let slowInFlight = false;
 let laserAt = null, laser2At = null, freezeAt = null, repelAt = null;
 let repelPower = false, repelDouble = false;
+let nanobotsAt = null, nanobotFlashUntil = 0;
 let laserBeams = [], repelFlash = null, repelEchoAt = null;
 let recentKills = [];
 let comboUntil = 0;
@@ -586,7 +593,8 @@ const supportUpgrades = {
   freeze: {available: () => freezeAt === null, apply: () => { freezeAt = elapsed; }},
   repel: {available: () => repelAt === null, apply: () => { repelAt = elapsed; }},
   'repel-power': {available: () => repelAt !== null && !repelPower, apply: () => { repelPower = true; }},
-  'repel-double': {available: () => repelAt !== null && !repelDouble, apply: () => { repelDouble = true; }}
+  'repel-double': {available: () => repelAt !== null && !repelDouble, apply: () => { repelDouble = true; }},
+  nanobots: {available: () => nanobotsAt === null, apply: () => { nanobotsAt = elapsed + nanobotCooldown; }}
 };
 
 document.getElementById('vibration-setting').hidden = !canVibrate;
@@ -1164,6 +1172,23 @@ function drawAuxiliaryMount(kind) {
   circle(0,-13,3,elapsed >= readyAt ? color : '#526b7b'); ctx.restore();
 }
 
+function drawNanobots() {
+  if (nanobotsAt === null) return;
+  const active = elapsed < nanobotFlashUntil;
+  const s=gunScale();
+  ctx.save();
+  for (let i=0;i<5;i++) {
+    const phase=elapsed*1.6+i*1.25;
+    const x=width*(.13+i*.185)+Math.sin(phase)*7*s;
+    const y=groundAt(x)+8*s+(active?-12*Math.abs(Math.sin(phase))*s:0);
+    ctx.globalAlpha=active?1:.7;
+    circle(x,y,3.1*s,'#25483c');
+    circle(x,y,1.8*s,active?'#ddffba':'#a9f77e');
+    if(active){ctx.strokeStyle='#a9f77e';ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(x-4*s,y);ctx.lineTo(x+4*s,y);ctx.moveTo(x,y-4*s);ctx.lineTo(x,y+4*s);ctx.stroke();}
+  }
+  ctx.restore();
+}
+
 function drawRepelGenerator() {
   if (repelAt === null) return;
   const s = gunScale(), x = gunX, y = groundAt(x) + 12 * s;
@@ -1302,6 +1327,7 @@ function draw() {
   drawAuxiliaryMount('laser'); drawAuxiliaryMount('laser2'); drawAuxiliaryMount('freeze');
   drawRepelGenerator();
   drawGun();
+  drawNanobots();
   drawImpactMarks();
   if (touchAim) drawTouchAim();
 }
@@ -1407,6 +1433,7 @@ function showSpecials() {
     ['freeze', 'Freeze Missile', freezeAt],
     ['repel', 'Repulsion Pulse', repelAt]
   ]) updateWeaponIndicator(kind, label, readyAt, specialCooldown[kind === 'laser2' ? 'laser' : kind]);
+  updateWeaponIndicator('nanobots', 'Repair Nanobots', nanobotsAt, nanobotCooldown);
 }
 
 function releaseControls() {
@@ -1497,6 +1524,7 @@ function beginWave() {
   integrity.classList.toggle('is-hit', false);
   mortarShot = coneFlash = slowShot = slowField = repelFlash = repelEchoAt = null;
   laserBeams = [];
+  nanobotFlashUntil = 0;
   recentKills = [];
   comboUntil = 0;
   comboNote.hidden = true;
@@ -1533,6 +1561,7 @@ function start() {
   piercing = false;
   mortarAt = slowAt = laserAt = laser2At = freezeAt = repelAt = null;
   slowInFlight = repelPower = repelDouble = false;
+  nanobotsAt = null;
   cleanWaves = 0;
   aim = -Math.PI / 2;
   beginWave();
@@ -1756,7 +1785,20 @@ function addWaveAsteroid() {
   asteroids.push(fragment);
 }
 
+function magneticSplits(item) {
+  return item.kind === 'magnetic' && (item.absorbedCount || 0) >= 2;
+}
+
 function splitAsteroid(item) {
+  if (item.kind === 'magnetic') {
+    if (!magneticSplits(item)) return [];
+    return [-1,0,1].map(side => makeAsteroid('fragment', {
+      x: Math.max(6,Math.min(width-6,item.x+side*item.size*.68)),
+      y: item.y-item.size*.60,
+      vx: item.vx*.5+side*width*.20,
+      vy: Math.max(item.vy*.9,height*.24)
+    }));
+  }
   const major = item.kind === 'boss';
   if (item.kind === 'metal') {
     return [-1, 1].map(side => makeAsteroid('metalShard', {
@@ -1986,6 +2028,7 @@ function attractAndAbsorb(dt, magnets) {
     if (!gain) continue;
     item.hit=true;
     nearest.health+=gain;nearest.maxHealth+=gain;
+    nearest.absorbedCount=(nearest.absorbedCount||0)+1;
     nearest.size+=Math.max(nearest.size*.12,item.size*.40);
     nearest.flash=.19;
     burst(item.x,item.y,'84,244,220',item.size,9);
@@ -2062,13 +2105,15 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
       saved.health *= 2;
       Object.assign(saved,{version:2,laserAt:null,freezeAt:null,repelAt:null,slowInFlight:false,repelPower:false});
     }
     if (saved.version === 2) Object.assign(saved,{version:3,laser2At:null,repelDouble:false});
+    if (saved.version === 3) Object.assign(saved,{version:4,nanobotsAt:null});
+    if (saved.nanobotsAt !== null && !Number.isFinite(saved.nanobotsAt)) return null;
     if (typeof saved.repelDouble !== 'boolean' || (saved.laser2At !== null && saved.laserAt === null) || (saved.repelDouble && saved.repelAt === null)) return null;
     const numbers = [saved.elapsed, saved.wave, saved.health, saved.points, saved.reloadLevel, saved.mainShots,
       saved.shotDamage, saved.rocketInterval, saved.rocketDamage, saved.rocketCount, saved.turretInterval, saved.cleanWaves];
@@ -2086,10 +2131,10 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 3, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, nextRocketAt,
+    version: 4, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, turretInterval, turretDouble, turretShield,
     turrets: turrets.map(turret => Boolean(turret.destroyed)),
-    piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, cleanWaves, waveTookDamage
+    piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, nanobotsAt, cleanWaves, waveTookDamage
   };
   try { localStorage.setItem(checkpointKey, JSON.stringify(saved)); } catch (error) {}
 }
@@ -2115,7 +2160,7 @@ function resumeCheckpoint() {
   ({
     elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, nextRocketAt, rocketInterval,
     rocketDamage, rocketCount, rocketBlastBoost, turretInterval, turretDouble, turretShield,
-    piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, cleanWaves, waveTookDamage
+    piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, nanobotsAt, cleanWaves, waveTookDamage
   } = saved);
   turrets = saved.turrets.map((destroyed, index) => ({
     position: turretPositions[index], aim: -Math.PI / 2, nextShotAt: elapsed, destroyed
@@ -2158,7 +2203,7 @@ function damageAsteroid(item, damage, fragments) {
   const major = item.kind === 'boss';
   burst(item.x, item.y, glow, item.size, major ? 38 : 19);
   playSound('shatter');
-  if (major || item.kind === 'split' || item.kind === 'metal') fragments.push(...splitAsteroid(item));
+  if (major || item.kind === 'split' || item.kind === 'metal' || magneticSplits(item)) fragments.push(...splitAsteroid(item));
   points += 1;
   recentKills = recentKills.filter(time => time >= elapsed - 2);
   recentKills.push(elapsed);
@@ -2198,7 +2243,7 @@ function interceptAtTurret(item, dt, fragments) {
       markImpact(x, y, '#ffd09f', 'Turret lost');
     }
     playSound('impact');
-    if (item.kind === 'boss' || item.kind === 'metal') fragments.push(...splitAsteroid(item));
+    if (item.kind === 'boss' || item.kind === 'metal' || magneticSplits(item)) fragments.push(...splitAsteroid(item));
     showStats();
     return true;
   }
@@ -2408,10 +2453,20 @@ function hitWithShot(shot, dt, fragments) {
   if (shot.kind === 'rocket') explodeRocket(item, fragments);
 }
 
+function updateNanobots() {
+  if (nanobotsAt === null || elapsed < nanobotsAt || health <= 0 || health >= maxPlanetHealth) return;
+  health = Math.min(maxPlanetHealth,health+1);
+  nanobotsAt = elapsed + nanobotCooldown;
+  nanobotFlashUntil = elapsed + 1.2 * gameTempo;
+  markImpact(gunX,groundAt(gunX)-14*gunScale(),'#a9f77e','Planet +1 HP');
+  burst(gunX,groundAt(gunX),'169,247,126',18*gunScale(),12);
+}
+
 function update(dt) {
   const previousPoints = points;
   const previousHealth = health;
   elapsed += dt;
+  updateNanobots();
   pulse = Math.max(0, pulse - dt * 2);
   if (impactMarks.length) impactMarks = impactMarks.filter(mark => elapsed < mark.until);
   if (planetHitUntil && elapsed >= planetHitUntil) {
