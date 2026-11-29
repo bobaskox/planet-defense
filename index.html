@@ -1,0 +1,2577 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090e1a">
+<meta name="description" content="Defend a planet from falling asteroids. Aim the cannon and upgrade your defenses.">
+<title>Planet Defense</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #090e1a;
+  --panel: #0d1524;
+  --line: #263549;
+  --ink: #eff7ff;
+  --muted: #aab9cc;
+  --mint: #92f4d6;
+  --amber: #ffb783;
+}
+* {box-sizing: border-box}
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(8px, 1.4vw, 22px);
+  background: radial-gradient(ellipse at 14% 13%, #171e34, transparent 53%), var(--bg);
+  color: var(--ink);
+  font: 16px/1.45 system-ui, sans-serif;
+}
+main {
+  width: min(100%, 1540px);
+  display: grid;
+  grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+  grid-template-areas: "title arena" "actions arena";
+  grid-template-rows: 1fr 1fr;
+  align-items: end;
+  column-gap: clamp(16px, 2.6vw, 40px);
+}
+header {grid-area: title; margin-bottom: 23px}
+h1 {font-size: clamp(36px, 4.3vw, 62px); line-height: .97; letter-spacing: -.065em; margin: 0 0 17px}
+header p {max-width: 30ch; color: var(--muted); margin: 0}
+.terminal {
+  grid-area: arena;
+  align-self: stretch;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+  background: var(--panel);
+  box-shadow: 0 20px 90px #0005;
+}
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.hud {
+  display: grid;
+  grid-template-columns: .83fr .83fr .75fr 1.2fr;
+  padding: 11px 15px;
+  gap: 12px;
+  min-height: 66px;
+  align-items: center;
+}
+.arena-buttons {display: flex; gap: 8px; padding: 8px 12px}
+.arena-buttons button {width: auto; min-height: 40px; white-space: nowrap; font-size: 13px; padding: 7px 11px}
+.arena-buttons button[hidden], .special-status[hidden], .special-status span[hidden] {display: none}
+.special-status {grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 7px}
+.special-status span {padding: 4px 9px; border-radius: 5px; font-size: 13px; color: #f1d6ff; background: #2d204e}
+#slow-status, #freeze-status {color: #b5e8ff; background: #163a55}
+#laser-status {color: #ffc4a5; background: #492b28}
+#repel-status {color: #a6ffe1; background: #184039}
+.icon-laser {color: #ffad83}
+.icon-freeze {color: #b9efff}
+.icon-repel {color: #9ff6d9}
+.special-status {gap: 3px 5px}
+.special-status span {font-size: 11px; padding: 3px 6px}
+#upgrade-dialog {overscroll-behavior: contain}
+.terminal.has-specials:not(.is-expanded) .stage {height: clamp(230px, calc(100svh - 145px), 1000px)}
+.combo-note {position: absolute; top: 83px; right: 12px; padding: 4px 8px; border-radius: 6px;
+  color: #b8ffe8; background: #122a28e8; font-size: 13px; font-weight: 700; pointer-events: none}
+.metric {display: grid; gap: 4px; min-width: 0}
+.metric span {font: 650 12px/1.05 system-ui; color: var(--muted)}
+.metric output {
+  display: block;
+  font: 700 24px/1 ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+#points {color: var(--mint)}
+#integrity {display: flex; gap: 2px; height: 22px; align-items: center}
+#integrity i {height: 10px; width: min(14px, 9%); min-width: 0; flex: 1; background: var(--mint); border-radius: 2px}
+#integrity i.lost {background: #28354a}
+#integrity.is-hit {outline: 2px solid #ff9883; outline-offset: 3px; border-radius: 3px}
+#integrity.is-hit i.lost {background: #a24c49}
+@media (prefers-reduced-motion: no-preference) {
+  #integrity.is-hit {animation: health-hit .85s ease-out}
+  @keyframes health-hit {
+    0%, 42% {background: #ff988360}
+    18%, 100% {background: transparent}
+  }
+}
+.stage {
+  position: relative;
+  height: min(83vh, 1000px);
+  height: clamp(300px, calc(100svh - 112px), 1000px);
+  min-width: 0;
+  background: #080f20;
+}
+body.game-expanded {overflow: hidden}
+body.game-expanded main > :not(.terminal) {visibility: hidden}
+.terminal.is-expanded {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.terminal.is-expanded {position: fixed; inset: 0; z-index: 10}
+.terminal.is-expanded .stage {flex: 1; height: auto; min-height: 0}
+canvas {width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair}
+.controls {
+  grid-area: actions;
+  align-self: start;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  min-height: 49px;
+  font: 750 16px system-ui;
+  padding: 10px 15px;
+  background: var(--mint);
+  color: #093227;
+  cursor: pointer;
+}
+button:hover {background: #b9ffe9}
+button.secondary {background: #162237; color: var(--ink); border: 1px solid #34455d}
+button.secondary:hover {background: #213049}
+button:focus-visible {outline: 2px solid white; outline-offset: 2px}
+#status {
+  position: absolute; top: 43%; left: 50%; transform: translateX(-50%);
+  margin: 0; padding: 8px 13px; width: max-content; max-width: calc(100% - 24px);
+  color: var(--amber); background: #101a2bed; border: 1px solid var(--line); border-radius: 9px;
+  font-weight: 650; text-align: center; pointer-events: none;
+}
+#status:empty {display: none}
+.help {margin: 1px 0 0; color: var(--muted); font-size: 14px}
+.radar-key {display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none}
+.radar-key li {font-size: 13px; color: var(--muted)}
+.radar-key li::before {content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: var(--rock); transform: rotate(45deg)}
+.support-status {
+  position: absolute; right: 9px; top: 52px; display: flex; flex-wrap: wrap; gap: 2px 12px;
+  max-width: calc(100% - 18px); margin: 0; padding: 3px 7px; border-radius: 5px;
+  color: var(--muted); background: #091524e8; font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.support-status[hidden] {display: none}
+#rocket-timer {color: #ffd196}
+#turret-counter {color: #a2d1ff}
+.vibration {display: flex; width: fit-content; align-items: center; gap: 9px; min-height: 34px; color: var(--muted); font-size: 14px; cursor: pointer}
+.vibration[hidden] {display: none}
+.vibration input {width: 17px; height: 17px; margin: 0; accent-color: var(--mint)}
+.settings {display: flex; flex-wrap: wrap; gap: 0 16px}
+.settings:empty {display: none}
+.wave-note {position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px);
+  border: 1px solid #a56754; border-radius: 8px; padding: 5px 10px; background: #2d1c29; color: #ffd3ae;
+  font-size: 13px; font-weight: 700; pointer-events: none; text-align: center}
+dialog {width: min(440px, calc(100% - 26px)); max-height: calc(100% - 26px); overflow-y: auto; padding: clamp(16px, 4vw, 25px);
+  border: 1px solid #354960; border-radius: 18px; background: #101a2b; color: var(--ink); box-shadow: 0 20px 70px #0008}
+dialog::backdrop {background: #070b15bd}
+dialog h2 {margin: 0; font-size: clamp(23px, 6vw, 31px); line-height: 1.13; letter-spacing: -.035em}
+dialog p {margin: 8px 0 15px; color: var(--muted); font-size: 14px}
+.upgrade-options {display: grid; gap: 8px}
+#upgrade-dialog {width: min(620px, calc(100% - 26px))}
+@media (min-width: 525px) {.upgrade-options {grid-template-columns: 1fr 1fr}}
+.upgrade-options button {display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 10px; row-gap: 3px;
+  padding: 9px 11px; text-align: left; background: #192a40; color: var(--ink);
+  border: 1px solid #3a5269; font-weight: 690}
+.upgrade-options button:hover {border-color: var(--mint); background: #223a4e}
+.upgrade-options button span {color: var(--muted); font-size: 13px; font-weight: 450}
+.upgrade-icon {grid-row: span 2; align-self: center; width: 36px; height: 36px; padding: 7px; border-radius: 9px;
+  color: var(--mint); background: #0d1d2e; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round}
+.icon-rocket {color: #ffc19b}
+.icon-turret, .icon-slow {color: #a5dcff}
+.icon-mortar {color: #e6b6ff}
+.upgrade-options button:disabled {opacity: .5; cursor: default; border-color: #3a5269; background: #192a40}
+.upgrade-options button[hidden] {display: none}
+#wave-bonus {color: var(--mint); font-weight: 700}
+#wave-bonus[hidden] {display: none}
+.victory-actions {display: grid; gap: 8px}
+.touch {display: none}
+kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
+@media (max-width: 950px) {
+  .toolbar {grid-template-columns: 1fr}
+  .arena-buttons {padding-top: 0}
+}
+@media (max-width: 720px) {
+  body {align-items: start}
+  main {grid-template-columns: 1fr; grid-template-areas: "title" "arena" "actions"; grid-template-rows: auto; gap: 8px}
+  header {margin: 1px 0}
+  h1 {margin-bottom: 5px; letter-spacing: -.055em; font-size: clamp(30px, 8vw, 46px)}
+  header p {max-width: none; font-size: 15px}
+  .stage {height: clamp(230px, calc(100svh - 167px), 880px)}
+  .terminal.has-specials:not(.is-expanded) .stage {height: clamp(230px, calc(100svh - 200px), 880px)}
+  .terminal {border-radius: 16px}
+  .hud {min-height: 47px; padding: 6px 10px; gap: 8px}
+  .arena-buttons {padding: 1px 8px 7px; gap: 6px}
+  .arena-buttons button:first-child {flex: 1}
+  .arena-buttons button {min-height: 37px}
+  .metric output {font-size: 21px}
+  .controls {gap: 8px}
+}
+@media (pointer: coarse) {
+  .mouse {display: none}
+  .touch {display: inline}
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .stage {height: max(176px, calc(100svh - 113px))}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Planet Defense</h1>
+    <p>Defend the planet through 20 waves.</p>
+  </header>
+  <section id="arena" class="terminal" aria-label="Playfield">
+    <div class="toolbar">
+      <div class="hud">
+        <div class="metric"><span>Score</span><output id="points" aria-live="off">0</output></div>
+        <div class="metric"><span>Best</span><output id="record" aria-live="off">0</output></div>
+        <div class="metric"><span id="wave-mode">Wave</span><output id="wave" aria-live="off">1</output></div>
+        <div class="metric"><span>Planet</span><div id="integrity" role="img" aria-label="Planet health 10 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+      </div>
+      <div class="arena-buttons">
+        <button type="button" id="action">Start Defense</button>
+        <button type="button" id="resume-save" hidden="">Resume Game</button>
+        <button type="button" id="fullscreen" class="secondary" aria-pressed="false">Full Screen</button>
+      </div>
+      <div id="special-status" class="special-status" aria-label="Automatic weapons" hidden="">
+        <span id="mortar-status" hidden=""></span>
+        <span id="slow-status" hidden=""></span>
+        <span id="laser-status" hidden></span>
+        <span id="freeze-status" hidden></span>
+        <span id="repel-status" hidden></span>
+      </div>
+    </div>
+    <div class="stage">
+      <canvas id="space" aria-label="Planet defenses below incoming asteroids" width="471" height="380"></canvas>
+      <div id="wave-note" class="wave-note" role="status" hidden=""></div>
+      <div id="combo-note" class="combo-note" hidden="">Combo +2</div>
+      <p id="status" role="status"></p>
+      <p id="support-status" class="support-status" hidden=""><span id="rocket-timer" hidden=""></span><span id="turret-counter" hidden="">Turrets 0/2</span></p>
+    </div>
+    <dialog id="upgrade-dialog" aria-labelledby="upgrade-title" aria-describedby="upgrade-intro">
+      <h2 id="upgrade-title">Wave Cleared</h2>
+      <p id="upgrade-intro">Choose one upgrade for the next wave.</p>
+      <p id="wave-bonus" hidden=""></p>
+      <div class="upgrade-options">
+        <button id="upgrade-speed" type="button">
+          <svg class="upgrade-icon icon-main" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-8 11h6l-1 9 9-12h-6z"></path></svg>
+          <strong>Rapid Fire</strong><span>Fire with a shorter delay.</span>
+        </button>
+        <button id="upgrade-main" type="button">
+          <svg class="upgrade-icon icon-main" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M8 18v-6m8 6v-6M8 8V3m8 5V3"></path></svg>
+          <strong id="main-title">Double Shot</strong><span id="main-details">Two parallel shots.</span>
+        </button>
+        <button id="upgrade-rocket" type="button">
+          <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c3-2 6-2 7-2 0 2 0 5-2 8l-6 7-5-5zM9 8H5l-3 4 6 1m8 1v4l-4 3-1-6M7 16l-4 4"></path><circle cx="16" cy="7" r="1.5"></circle></svg>
+          <strong>Homing Rocket</strong><span id="rocket-details">Launches every 5s. Damages nearby asteroids.</span>
+        </button>
+        <button id="upgrade-rocket-speed" type="button" hidden="">
+          <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 16 6-8 3-1-1 4-7 7zM8 6H3m4 5H2m6 9H5m5-4-3 3"></path><path d="m12 4 2-2"></path></svg>
+          <strong>Faster Rockets</strong><span>Launches every 4s.</span>
+        </button>
+        <button id="upgrade-rocket-power" type="button" hidden="">
+          <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.4 5.8 6.3.4-4.8 4.2 1.5 6.1-5.4-3.3-5.4 3.3 1.5-6.1-4.8-4.2 6.3-.4z"></path></svg>
+          <strong>Stronger Rockets</strong><span>Rocket damage increases from 3 to 5.</span>
+        </button>
+        <button id="upgrade-rocket-double" type="button" hidden="">
+          <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15V8l3-5 3 5v7zm8 3v-7l3-5 3 5v7zM9 18v3m8-1v2"></path></svg>
+          <strong>Twin Rockets</strong><span>+1 rocket per volley. Each can track its own target.</span>
+        </button>
+        <button id="upgrade-rocket-blast" type="button" hidden="">
+          <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="7"></circle><path d="M12 1v2m0 18v2M1 12h2m18 0h2"></path></svg>
+          <strong>Wider Rocket Blast</strong><span>+25% blast radius.</span>
+        </button>
+        <button id="upgrade-turret" type="button">
+          <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7"></path></svg>
+          <strong id="turret-title">Auto Turret</strong><span id="turret-details">+1 turret that aims and fires automatically.</span>
+        </button>
+        <button id="upgrade-turret-speed" type="button" hidden="">
+          <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M4 20l2-4h12l2 4M10 16v-3h5m-1 0 4-6 3 2-3 5M2 6h6m-4 4h6"></path></svg>
+          <strong>Faster Turrets</strong><span>Turrets fire every 0.85s.</span>
+        </button>
+        <button id="upgrade-turret-double" type="button" hidden="">
+          <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15V6h3v9m2 0V6h3v9M9.5 2v1m5 0V2"></path></svg>
+          <strong>Twin Turret Shots</strong><span>+1 shot per turret volley.</span>
+        </button>
+        <button id="upgrade-turret-rebuild" type="button" hidden="">
+          <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5m-7-6V4M7 9h10"></path></svg>
+          <strong>Rebuild Turret</strong><span>Restore one destroyed turret.</span>
+        </button>
+        <button id="upgrade-turret-shield" type="button" hidden="">
+          <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 4 3 8 8 11 5-3 8-7 8-11V5zM8 12l3 3 5-6"></path></svg>
+          <strong>Turret Shield</strong><span>Blocks the first hit on each turret per wave.</span>
+        </button>
+        <button id="upgrade-piercing" type="button" hidden="">
+          <svg class="upgrade-icon icon-main" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-4-4 4 4-4 4M8 6l4-2 3 4m0 8-3 4-4-2"></path></svg>
+          <strong>Piercing Shot</strong><span>Cannon shots pass through one small fragment.</span>
+        </button>
+        <button id="upgrade-mortar" type="button" hidden="">
+          <svg class="upgrade-icon icon-mortar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16m-13 0 2-5h6l2 5M9 15l4-10 5 2-3 8m-4-11 8 3M20 2h1"></path></svg>
+          <strong>Auto Mortar</strong><span>Targets clusters within the lower two-thirds. Cone blast. Reloads in 12s.</span>
+        </button>
+        <button id="upgrade-slow" type="button" hidden="">
+          <svg class="upgrade-icon icon-slow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 12l3.5-2V6m12.5 6-3.5 2v4"></path></svg>
+          <strong>Auto Slow Field</strong><span>Launches a slow charge. The field lasts 4s. Reloads in 15s.</span>
+        </button>
+        <button id="upgrade-slow-flight" type="button" hidden>
+          <svg class="upgrade-icon icon-slow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 19 3M4 12l8 8M8 8l8 8M12 4l8 8"/><circle cx="18" cy="6" r="3"/></svg>
+          <strong>Moving Slow Field</strong><span>Slows asteroids near the charge while it travels.</span>
+        </button>
+        <button id="upgrade-laser" type="button" hidden>
+          <svg class="upgrade-icon icon-laser" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1"/></svg>
+          <strong>Mini Laser</strong><span>1 damage every 0.8s. Protects the lower third.</span>
+        </button>
+        <button id="upgrade-freeze" type="button" hidden>
+          <svg class="upgrade-icon icon-freeze" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>
+          <strong>Freeze Missile</strong><span>Stops one asteroid for 3s. Reloads in 8s.</span>
+        </button>
+        <button id="upgrade-repel" type="button" hidden>
+          <svg class="upgrade-icon icon-repel" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4"/></svg>
+          <strong>Repulsion Pulse</strong><span>Pushes threats away without damage. Reloads in 15s.</span>
+        </button>
+        <button id="upgrade-repel-power" type="button" hidden>
+          <svg class="upgrade-icon icon-repel" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 12 12l8 8M4 12l8-8 8 8"/></svg>
+          <strong>Stronger Pulse</strong><span>Push distance increases from 15% to 25% of the playfield.</span>
+        </button>
+        <button id="upgrade-repair" type="button">
+          <svg class="upgrade-icon icon-repair" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M7 12h10"></path></svg>
+          <strong>Planet Repair</strong><span id="repair-details">+1 planet health.</span>
+        </button>
+      </div>
+    </dialog>
+    <dialog id="victory-dialog" aria-labelledby="victory-title" aria-describedby="victory-summary">
+      <h2 id="victory-title">Planet Saved!</h2>
+      <p id="victory-summary"></p>
+      <div class="victory-actions">
+        <button id="continue-endless" type="button">Play Endless</button>
+        <button id="restart-campaign" class="secondary" type="button">Restart Campaign</button>
+      </div>
+    </dialog>
+  </section>
+  <div class="controls">
+    <p class="help"><span class="touch">Tap to fire. Hold and drag to move the crosshair and keep firing.</span><span class="mouse">Aim with the mouse and click or hold. On keyboard, aim with <kbd>←</kbd> <kbd>→</kbd> and fire with <kbd>Space</kbd>.</span></p>
+    <ul class="radar-key" aria-label="Asteroid types">
+      <li style="--rock:#ffc099">Fast</li>
+      <li style="--rock:#a2d1ff">Armored</li>
+      <li style="--rock:#e2acff">Splitting</li>
+      <li style="--rock:#edf2fa">Metal</li>
+      <li style="--rock:#baf489">Zigzag</li>
+      <li style="--rock:#ff927e">Comet</li>
+      <li style="--rock:#63f4dd">Magnetic</li>
+    </ul>
+    <div class="settings">
+      <label class="vibration" id="sound-setting"><input id="sound" type="checkbox"> Sound</label>
+      <label class="vibration" id="vibration-setting" hidden=""><input id="vibration" type="checkbox"> Vibrate on Impact</label>
+    </div>
+  </div>
+</main>
+<script>
+'use strict';
+
+const canvas = document.getElementById('space');
+const ctx = canvas.getContext('2d');
+const arena = document.getElementById('arena');
+const fullscreenButton = document.getElementById('fullscreen');
+const resumeSave = document.getElementById('resume-save');
+const specialStatus = document.getElementById('special-status');
+const mortarStatus = document.getElementById('mortar-status');
+const slowStatus = document.getElementById('slow-status');
+const laserStatus = document.getElementById('laser-status');
+const freezeStatus = document.getElementById('freeze-status');
+const repelStatus = document.getElementById('repel-status');
+const comboNote = document.getElementById('combo-note');
+const action = document.getElementById('action');
+const status = document.getElementById('status');
+const pointsLabel = document.getElementById('points');
+const recordLabel = document.getElementById('record');
+const waveLabel = document.getElementById('wave');
+const integrity = document.getElementById('integrity');
+const segments = [...integrity.children];
+const waveNote = document.getElementById('wave-note');
+const upgradeDialog = document.getElementById('upgrade-dialog');
+const upgradeTitle = document.getElementById('upgrade-title');
+const upgradeRepair = document.getElementById('upgrade-repair');
+const upgradeRocket = document.getElementById('upgrade-rocket');
+const upgradeTurret = document.getElementById('upgrade-turret');
+const upgradeMain = document.getElementById('upgrade-main');
+const waveBonus = document.getElementById('wave-bonus');
+const waveMode = document.getElementById('wave-mode');
+const victoryDialog = document.getElementById('victory-dialog');
+const supportStatus = document.getElementById('support-status');
+const rocketTimer = document.getElementById('rocket-timer');
+const turretCounter = document.getElementById('turret-counter');
+const vibration = document.getElementById('vibration');
+const audioToggle = document.getElementById('sound');
+const AudioEngine = window.AudioContext || window.webkitAudioContext;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const asteroidTypes = {
+  fast: {size: .025, speed: .238, health: 1, fill: '#a06c68', line: '#ffc099', glow: '255,177,111'},
+  armored: {size: .045, speed: .146, health: 3, fill: '#546a8e', line: '#a2d1ff', glow: '143,200,255'},
+  split: {size: .039, speed: .183, health: 2, fill: '#775573', line: '#e2acff', glow: '220,148,253'},
+  fragment: {size: .017, speed: .285, health: 1, fill: '#9c6259', line: '#ffd1a1', glow: '255,183,120'},
+  metal: {size: .058, speed: .125, health: 4, fill: '#717c8d', line: '#edf2fa', glow: '213,226,243'},
+  metalShard: {size: .021, speed: .22, health: 1, fill: '#8a98ab', line: '#edf2fa', glow: '213,226,243'},
+  zigzag: {size: .029, speed: .17, health: 1, fill: '#587b47', line: '#baf489', glow: '160,239,112'},
+  comet: {size: .048, speed: .13, health: 1, fill: '#9c545f', line: '#ff927e', glow: '255,122,101'},
+  magnetic: {size: .063, speed: .16, health: 5, fill: '#256a67', line: '#63f4dd', glow: '84,244,220'},
+  orbiter: {size: .025, speed: 0, health: 2, fill: '#527d91', line: '#8df7ee', glow: '141,247,238'},
+  boss: {size: .091, speed: .092, health: 14, fill: '#803f50', line: '#ffb184', glow: '255,133,95'}
+};
+const cometWarningAt = .42;
+const cometBoostAt = .53;
+const cometBoost = 2.1;
+const wavePattern = ['fast', 'armored', 'split', 'fast', 'split', 'armored', 'fast'];
+const keys = new Set();
+const TAU = 2 * Math.PI;
+const zigzagRate = TAU / 2.65;
+const campaignLength = 20;
+const maxPlanetHealth = 10;
+const perfectBonus = 3;
+const turretPositions = [.23, .77];
+const mainBarrels = [
+  [[0, 0]],
+  [[-6, 0], [6, 0]],
+  [[-8, -.15], [0, 0], [8, .15]],
+  [[-11, -.20], [-4, 0], [4, 0], [11, .20]]
+];
+const bestKey = 'obrona-planety-rekord';
+const vibrationKey = 'obrona-planety-wibracje';
+const audioKey = 'obrona-planety-dzwiek';
+const checkpointKey = 'obrona-planety-zapis-fali';
+const objectScale = .85;
+const specialCooldown = {mortar: 12, slow: 15, laser: .8, freeze: 8, repel: 15};
+const specialFlight = {mortar: .46, slow: 1.15};
+const freezeDuration = 3;
+const repelDuration = .35;
+const slowFieldDuration = 4;
+const impactDuration = .85;
+const soundEffects = {
+  armor: [[0, 380, 150, .085, 'square']],
+  shatter: [[0, 200, 62, .17, 'triangle'], [.025, 540, 190, .075, 'sine']],
+  rocket: [[0, 100, 310, .28, 'triangle']],
+  impact: [[0, 104, 38, .26, 'triangle']],
+  boss: [[0, 440, 305, .19, 'triangle'], [.24, 440, 305, .19, 'triangle'], [.48, 540, 370, .23, 'triangle']],
+  victory: [[0, 392, 392, .18, 'sine'], [.13, 494, 494, .18, 'sine'], [.26, 587, 587, .25, 'triangle']]
+};
+const canVibrate = typeof navigator.vibrate === 'function' && window.matchMedia('(pointer: coarse)').matches;
+let width = 0;
+let height = 0;
+let scale, unit, gunX, gunY, planetY, planetRadius;
+let landscape;
+let frame = 0;
+let prior = 0;
+let elapsed = 0;
+let nextAsteroid = 0;
+let waveSpawned = 0;
+let waveClearAt = null;
+let aim = -Math.PI / 2;
+let nextShot = 0;
+let firingPointer = null;
+let touchAim = null;
+let mode = 'ready';
+let points = 0;
+let health = maxPlanetHealth;
+let wave = 1;
+let record = 0;
+let asteroids = [];
+let shots = [];
+let sparks = [];
+let ripples = [];
+let pulse = 0;
+let impactMarks = [];
+let planetHitUntil = 0;
+let waveNoteUntil = 0;
+let reloadLevel = 0;
+let mainShots = 1;
+let shotDamage = 1;
+let nextRocketAt = null;
+let rocketInterval = 5;
+let rocketDamage = 3;
+let rocketCount = 1;
+let turrets = [];
+let turretInterval = 1.2;
+let turretDouble = false;
+let waveProfile = 'regular';
+let waveTookDamage = false;
+let cleanWaves = 0;
+let audio;
+let masterVolume;
+let expandedInPage = false;
+let fullscreenPending = false;
+let rocketBlastBoost = false;
+let turretShield = false;
+let piercing = false;
+let mortarAt = null;
+let slowAt = null;
+let mortarShot = null;
+let coneFlash = null;
+let slowShot = null;
+let slowField = null;
+let slowInFlight = false;
+let laserAt = null, freezeAt = null, repelAt = null;
+let repelPower = false;
+let laserBeam = null, repelFlash = null;
+let recentKills = [];
+let comboUntil = 0;
+
+const supportUpgrades = {
+  'rocket-speed': {
+    available: () => nextRocketAt !== null && rocketInterval === 5,
+    apply: () => {
+      rocketInterval = 4;
+      nextRocketAt = Math.max(elapsed, nextRocketAt - 1);
+    }
+  },
+  'rocket-power': {
+    available: () => nextRocketAt !== null && rocketDamage === 3,
+    apply: () => { rocketDamage = 5; }
+  },
+  'rocket-double': {
+    available: () => nextRocketAt !== null && rocketCount === 1,
+    apply: () => { rocketCount = 2; }
+  },
+  'turret-speed': {
+    available: () => turrets.length === turretPositions.length && turretInterval === 1.2,
+    apply: () => { turretInterval = .85; }
+  },
+  'turret-double': {
+    available: () => turrets.length > 0 && !turretDouble,
+    apply: () => { turretDouble = true; }
+  },
+  'rocket-blast': {
+    available: () => nextRocketAt !== null && !rocketBlastBoost,
+    apply: () => { rocketBlastBoost = true; }
+  },
+  'turret-rebuild': {
+    available: () => turrets.some(turret => turret.destroyed),
+    apply: () => { turrets.find(turret => turret.destroyed).destroyed = false; }
+  },
+  'turret-shield': {
+    available: () => turrets.length > 0 && !turretShield,
+    apply: () => { turretShield = true; }
+  },
+  piercing: {
+    available: () => !piercing,
+    apply: () => { piercing = true; }
+  },
+  mortar: {
+    available: () => mortarAt === null,
+    apply: () => { mortarAt = elapsed + specialCooldown.mortar; }
+  },
+  slow: {
+    available: () => slowAt === null,
+    apply: () => { slowAt = elapsed; }
+  },
+  'slow-flight': {available: () => slowAt !== null && !slowInFlight, apply: () => { slowInFlight = true; }},
+  laser: {available: () => laserAt === null, apply: () => { laserAt = elapsed; }},
+  freeze: {available: () => freezeAt === null, apply: () => { freezeAt = elapsed; }},
+  repel: {available: () => repelAt === null, apply: () => { repelAt = elapsed; }},
+  'repel-power': {available: () => repelAt !== null && !repelPower, apply: () => { repelPower = true; }}
+};
+
+document.getElementById('vibration-setting').hidden = !canVibrate;
+document.getElementById('sound-setting').hidden = !AudioEngine;
+audioToggle.checked = Boolean(AudioEngine);
+try {
+  record = Math.max(0, Number(localStorage.getItem(bestKey)) || 0);
+  vibration.checked = canVibrate && localStorage.getItem(vibrationKey) === 'on';
+  audioToggle.checked = Boolean(AudioEngine) && localStorage.getItem(audioKey) !== 'off';
+} catch (error) {}
+
+function activateAudio() {
+  if (!AudioEngine || !audioToggle.checked) return;
+  try {
+    if (!audio) {
+      audio = new AudioEngine();
+      masterVolume = audio.createGain();
+      masterVolume.gain.value = .23;
+      masterVolume.connect(audio.destination);
+    }
+    if (audio.state === 'suspended') audio.resume().catch(() => {});
+  } catch (error) {}
+}
+
+function playSound(effect) {
+  if (!masterVolume || !audioToggle.checked) return;
+  const now = audio.currentTime;
+  for (const [delay, from, to, duration, shape] of soundEffects[effect]) {
+    const start = now + delay;
+    const end = start + duration;
+    const oscillator = audio.createOscillator();
+    const envelope = audio.createGain();
+    oscillator.type = shape;
+    oscillator.frequency.setValueAtTime(from, start);
+    oscillator.frequency.exponentialRampToValueAtTime(to, end);
+    envelope.gain.setValueAtTime(.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(.2, start + .012);
+    envelope.gain.exponentialRampToValueAtTime(.0001, end);
+    oscillator.connect(envelope);
+    envelope.connect(masterVolume);
+    oscillator.start(start);
+    oscillator.stop(end);
+    oscillator.addEventListener('ended', () => envelope.disconnect(), {once: true});
+  }
+}
+
+function noise(x, y) {
+  const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function grain(x, y) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const tx = x - ix;
+  const ty = y - iy;
+  const sx = tx * tx * (3 - 2 * tx);
+  const sy = ty * ty * (3 - 2 * ty);
+  const a = noise(ix, iy);
+  const b = noise(ix, iy + 1);
+  const upper = a + (noise(ix + 1, iy) - a) * sx;
+  const lower = b + (noise(ix + 1, iy + 1) - b) * sx;
+  return upper + (lower - upper) * sy;
+}
+
+function makePlanet() {
+  const art = document.createElement('canvas');
+  const size = 224;
+  art.width = art.height = size;
+  const paint = art.getContext('2d');
+  const pixels = paint.createImageData(size, size);
+  const data = pixels.data;
+  for (let row = 0; row < size; row += 1) {
+    for (let col = 0; col < size; col += 1) {
+      const x = (col + .5) * 2 / size - 1;
+      const y = (row + .5) * 2 / size - 1;
+      const squared = x * x + y * y;
+      if (squared >= 1) continue;
+      const z = Math.sqrt(1 - squared);
+      const longitude = Math.atan2(x, z);
+      const latitude = Math.asin(y);
+      const u = longitude * 2.3 + 11;
+      const v = latitude * 2.3 + 8;
+      const terrain = grain(u, v) * .64 + grain(u * 2.2, v * 2.2) * .23 + grain(u * 5.8, v * 5.8) * .13;
+      const clouds = grain(u * 3.6 + v, v * 7.5 + 17) * .7 + grain(u * 11, v * 16) * .3;
+      const haze = Math.max(0, clouds - .53) * 2.2;
+      const light = .24 + Math.max(0, -.53 * x - .48 * y + .55 * z) * 1.12;
+      const rim = (1 - z) ** 3 * (.32 + light * .72);
+      const land = Math.max(0, Math.min(1, (terrain - .48) * 12));
+      const i = (row * size + col) * 4;
+      data[i] = (20 + land * 42 + haze * 117) * light + rim * 30;
+      data[i + 1] = (55 + terrain * 50 + land * 32 + haze * 76) * light + rim * 109;
+      data[i + 2] = (94 + terrain * 42 - land * 32 + haze * 86) * light + rim * 155;
+      data[i + 3] = Math.min(1, (1 - Math.sqrt(squared)) * size / 2) * 255;
+    }
+  }
+  paint.putImageData(pixels, 0, 0);
+  return art;
+}
+
+const planet = makePlanet();
+
+function circle(x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, TAU);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function makeSky() {
+  const art = document.createElement('canvas');
+  art.width = Math.max(1, Math.round(width * scale));
+  art.height = Math.max(1, Math.round(height * scale));
+  const paint = art.getContext('2d');
+  paint.scale(scale, scale);
+  paint.fillStyle = '#080e1d';
+  paint.fillRect(0, 0, width, height);
+  for (const [x, y, radius, color] of [
+    [.32, .3, .85, '#3c2f615e'],
+    [.68, .64, .65, '#075e6939'],
+    [.18, .85, .48, '#312a5933']
+  ]) {
+    const glow = paint.createRadialGradient(x * width, y * height, 0, x * width, y * height, radius * Math.max(width, height));
+    glow.addColorStop(0, color);
+    glow.addColorStop(1, '#090f2100');
+    paint.fillStyle = glow;
+    paint.fillRect(0, 0, width, height);
+  }
+  const count = Math.min(480, Math.round(width * height / 1600));
+  for (let i = 0; i < count; i += 1) {
+    const x = noise(i, 1) * width;
+    const y = noise(i, 4) * height;
+    const brightness = noise(i, 8);
+    paint.beginPath();
+    paint.arc(x, y, .35 + brightness ** 4, 0, TAU);
+    paint.fillStyle = `rgba(194,219,255,${.13 + brightness ** 3 * .65})`;
+    paint.fill();
+  }
+  const atmosphere = paint.createRadialGradient(gunX, planetY, Math.max(0, planetRadius - 12), gunX, planetY, planetRadius + 22);
+  atmosphere.addColorStop(0, '#44cffa00');
+  atmosphere.addColorStop(.35, '#55deff5b');
+  atmosphere.addColorStop(1, '#27b8ef00');
+  paint.fillStyle = atmosphere;
+  paint.fillRect(0, height - 140, width, 140);
+  paint.drawImage(planet, gunX - planetRadius, planetY - planetRadius, planetRadius * 2, planetRadius * 2);
+  paint.beginPath();
+  paint.arc(gunX, planetY, planetRadius, Math.PI, TAU);
+  paint.strokeStyle = '#78d8f389';
+  paint.lineWidth = 1.5;
+  paint.stroke();
+  return art;
+}
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return;
+  const displayScale = Math.min(2, devicePixelRatio || 1);
+  if (landscape && width === rect.width && height === rect.height && scale === displayScale) return;
+  const oldWidth = width;
+  const oldHeight = height;
+  const oldUnit = unit;
+  width = Math.max(1, rect.width);
+  height = Math.max(1, rect.height);
+  unit = Math.min(width, height);
+  gunX = width / 2;
+  planetRadius = Math.max(width * 1.7, height * .72);
+  const ground = height - Math.max(33, width * .087);
+  planetY = ground + planetRadius;
+  gunY = ground - Math.max(12, unit * .027);
+  if (oldWidth && oldHeight && (width !== oldWidth || height !== oldHeight)) {
+    const sx = width / oldWidth;
+    const sy = height / oldHeight;
+    for (const item of [...asteroids, ...shots, ...sparks]) {
+      item.x *= sx;
+      item.y *= sy;
+      item.vx *= sx;
+      item.vy *= sy;
+    }
+    for (const item of asteroids) {
+      item.size *= unit / oldUnit;
+      if (item.repelVelocity) item.repelVelocity *= sy;
+    }
+    for (const effect of [touchAim, mortarShot, coneFlash, slowShot, slowField, laserBeam, ...impactMarks]) {
+      if (!effect) continue;
+      effect.x *= sx;
+      effect.y *= sy;
+    }
+    for (const ripple of ripples) {
+      ripple.x *= sx;
+      ripple.y *= sy;
+      ripple.size *= unit / oldUnit;
+    }
+  }
+  scale = displayScale;
+  canvas.width = Math.max(1, Math.round(scale * width));
+  canvas.height = Math.max(1, Math.round(scale * height));
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  landscape = makeSky();
+  draw();
+}
+
+function rock(item) {
+  const size = item.size;
+  const type = asteroidTypes[item.armoredBoss ? 'armored' : item.kind];
+  drawFlightCue(item);
+  if (item.frozenUntil > elapsed) {
+    circle(item.x, item.y, size * 1.22, '#8eeaff40');
+    ctx.beginPath(); ctx.arc(item.x, item.y, size * 1.22, 0, TAU);
+    ctx.strokeStyle = '#c8f7ff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (item.slowFactor === .5) {
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, size + 3, 0, TAU);
+    ctx.strokeStyle = '#7ecfffab';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  if (bossShielded(item)) {
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, size * 1.49, 0, TAU);
+    ctx.strokeStyle = '#8df7eeaa';
+    ctx.lineWidth = 1.7;
+    ctx.setLineDash([5, 7]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.save();
+  ctx.translate(item.x, item.y);
+  ctx.rotate(Math.atan2(-item.vy, -item.vx));
+  const trailLength = size * (item.boosted ? 8 : 5);
+  const trail = ctx.createLinearGradient(0, 0, trailLength, 0);
+  trail.addColorStop(0, `rgba(${type.glow},.86)`);
+  trail.addColorStop(1, `rgba(${type.glow},0)`);
+  ctx.fillStyle = trail;
+  ctx.beginPath();
+  ctx.moveTo(-size * .5, -size * .66);
+  ctx.lineTo(Math.min(trailLength, height * (item.boosted ? .22 : .19)), 0);
+  ctx.lineTo(-size * .5, size * .66);
+  ctx.fill();
+  ctx.rotate(item.frozenUntil > elapsed ? item.frozenTwist : item.twist + elapsed * item.spin);
+  ctx.beginPath();
+  for (let i = 0; i < 7; i += 1) {
+    const a = i * TAU / 7;
+    const r = size * item.edges[i];
+    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fillStyle = item.flash > 0 ? type.line : type.fill;
+  ctx.strokeStyle = type.line;
+  ctx.lineWidth = item.kind === 'boss' ? 2.3 : 1.35;
+  ctx.fill();
+  ctx.stroke();
+  circle(-size * .24, -size * .21, size * .27, '#14142573');
+  circle(size * .25, size * .18, size * .16, '#18162862');
+  if (item.kind === 'metal' || item.kind === 'metalShard') {
+    ctx.save();
+    ctx.rotate(-.38);
+    ctx.fillStyle = '#c6d3e0';
+    ctx.fillRect(-size * .52, -size * .42, size * .93, size * .25);
+    ctx.fillStyle = '#9aaebe';
+    ctx.fillRect(-size * .37, size * .01, size * .76, size * .25);
+    ctx.restore();
+  }
+  if (item.kind === 'magnetic') {
+    circle(0, 0, size * .42, '#182a38');
+    circle(0, 0, size * .20, '#94ffec');
+  }
+  if (item.kind === 'split' || item.kind === 'boss') {
+    if (item.armoredBoss) ctx.globalAlpha = .22 + .78 * (1 - item.health / item.maxHealth);
+    ctx.beginPath();
+    ctx.moveTo(-size * .49, size * .46);
+    ctx.lineTo(-size * .04, size * .12);
+    ctx.lineTo(-size * .14, -size * .14);
+    ctx.lineTo(size * .32, -size * .29);
+    ctx.lineTo(size * .53, -size * .45);
+    ctx.stroke();
+    if (item.armoredBoss) {
+      ctx.beginPath();
+      ctx.moveTo(-size * .55, -size * .30);
+      ctx.lineTo(-size * .22, -.06 * size);
+      ctx.lineTo(-size * .31, .24 * size);
+      ctx.lineTo(-size * .17, .49 * size);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  if (item.maxHealth > 1 && !item.armoredBoss) {
+    const span = size * 1.54;
+    const x = item.x - span / 2;
+    const y = item.y + size + 5;
+    const thick = item.kind === 'boss' ? 5 : 3;
+    ctx.fillStyle = '#101625';
+    ctx.fillRect(x - 1, y - 1, span + 2, thick + 2);
+    ctx.fillStyle = '#394255';
+    ctx.fillRect(x, y, span, thick);
+    ctx.fillStyle = type.line;
+    ctx.fillRect(x, y, span * item.health / item.maxHealth, thick);
+  }
+}
+
+function drawFlightCue(item) {
+  const progress = item.y / height;
+  if (item.kind !== 'zigzag' && item.kind !== 'magnetic' &&
+      (item.kind !== 'comet' || progress < cometWarningAt)) return;
+  ctx.save();
+  ctx.beginPath();
+  if (item.kind === 'zigzag') {
+    const motion = item.slowFactor ?? 1;
+    ctx.moveTo(item.x, item.y);
+    for (let step = 1; step <= 8; step += 1) {
+      const travel = step * .08 * motion;
+      ctx.lineTo(zigzagX(item, item.flightPhase + travel * zigzagRate), item.y + item.vy * travel);
+    }
+    ctx.strokeStyle = '#baf489aa';
+    ctx.setLineDash([3, 5]);
+  } else if (item.kind === 'magnetic') {
+    ctx.arc(item.x, item.y, magneticRadius(), 0, TAU);
+    ctx.strokeStyle = '#63f4dd50';
+    ctx.setLineDash([5, 7]);
+  } else {
+    const flare = Math.min(1, (progress - cometWarningAt) / (cometBoostAt - cometWarningAt));
+    ctx.arc(item.x, item.y, item.size * (1.22 + flare * .36), 0, TAU);
+    ctx.strokeStyle = `rgba(255,152,112,${.36 + flare * .52})`;
+  }
+  ctx.lineWidth = 1.45;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function gunScale() {
+  return Math.max(.82, unit / 390) * objectScale;
+}
+
+function turretPosition(turret) {
+  const x = width * turret.position;
+  return {x, y: groundAt(x) - 9 * gunScale()};
+}
+
+function specialMount(kind) {
+  const mortar = kind === 'mortar';
+  const size = gunScale();
+  const x = width * (mortar ? .365 : .635);
+  const y = groundAt(x) - 9 * size;
+  return {x, y, size, muzzleX: x + (mortar ? 8 * size : 0), muzzleY: y - 23 * size};
+}
+
+function drawSpecialMount(kind) {
+  const mortar = kind === 'mortar';
+  const readyAt = mortar ? mortarAt : slowAt;
+  if (readyAt === null) return;
+  const {x, y, size} = specialMount(kind);
+  const ready = elapsed >= readyAt;
+  const accent = mortar ? '#e6b6ff' : '#9ee9ff';
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.beginPath();
+  ctx.moveTo(-21, 10);
+  ctx.lineTo(-15, 1);
+  ctx.lineTo(15, 1);
+  ctx.lineTo(21, 10);
+  ctx.closePath();
+  ctx.fillStyle = mortar ? '#322344' : '#163347';
+  ctx.strokeStyle = mortar ? '#9060ac' : '#4c9bb9';
+  ctx.lineWidth = 1.5;
+  ctx.fill();
+  ctx.stroke();
+
+  if (mortar) {
+    ctx.save();
+    ctx.translate(8, -23);
+    ctx.rotate(.33);
+    ctx.fillStyle = '#76519a';
+    ctx.fillRect(-8, 0, 16, 24);
+    ctx.fillStyle = '#b28cdb';
+    ctx.fillRect(-10, -2, 20, 6);
+    ctx.fillStyle = '#2d183d';
+    ctx.fillRect(-6, -1, 12, 3);
+    ctx.restore();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(-15, -11);
+    ctx.lineTo(-9, 4);
+    ctx.lineTo(9, 4);
+    ctx.lineTo(15, -11);
+    ctx.lineTo(12, -22);
+    ctx.lineTo(7, -17);
+    ctx.lineTo(6, -8);
+    ctx.lineTo(-6, -8);
+    ctx.lineTo(-7, -17);
+    ctx.lineTo(-12, -22);
+    ctx.closePath();
+    ctx.fillStyle = '#316982';
+    ctx.fill();
+    ctx.stroke();
+    circle(0, -18, 5, ready ? accent : '#3f7893');
+  }
+
+  circle(0, 6, 3, ready ? accent : (mortar ? '#734c94' : '#386984'));
+  ctx.restore();
+}
+
+function mainBarrelAngle(spread) {
+  return aim + spread;
+}
+
+function drawTurret(turret) {
+  const {x, y} = turretPosition(turret);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(gunScale(), gunScale());
+  ctx.beginPath();
+  ctx.moveTo(-17, 11);
+  ctx.lineTo(-12, 3);
+  ctx.lineTo(12, 3);
+  ctx.lineTo(17, 11);
+  ctx.closePath();
+  ctx.fillStyle = turret.destroyed ? '#2c2537' : '#192f4c';
+  ctx.strokeStyle = turret.destroyed ? '#94666a' : '#5680ad';
+  ctx.lineWidth = 1.1;
+  ctx.fill();
+  ctx.stroke();
+  if (turret.destroyed) {
+    ctx.restore();
+    return;
+  }
+  if (turret.shielded) {
+    ctx.beginPath();
+    ctx.arc(0, 0, 21, Math.PI, TAU);
+    ctx.strokeStyle = '#82f0e5aa';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.rotate(turret.aim);
+  for (const barrel of turretDouble ? [-4, 4] : [0]) {
+    const thickness = turretDouble ? 5 : 7;
+    ctx.fillStyle = '#45688a';
+    ctx.fillRect(0, barrel - thickness / 2, 19, thickness);
+    ctx.fillStyle = '#a2d1ff';
+    ctx.fillRect(14, barrel - thickness / 2 - 1, 5, thickness + 2);
+  }
+  ctx.restore();
+  circle(0, 0, 8, '#233c5a');
+  circle(0, 0, 4, '#a2d1ff');
+  ctx.restore();
+}
+
+function drawGun() {
+  ctx.save();
+  ctx.translate(gunX, gunY);
+  ctx.scale(gunScale(), gunScale());
+  ctx.beginPath();
+  ctx.moveTo(-29, 15);
+  ctx.lineTo(-21, 5);
+  ctx.lineTo(21, 5);
+  ctx.lineTo(29, 15);
+  ctx.closePath();
+  ctx.fillStyle = '#172f45';
+  ctx.strokeStyle = '#548ca4';
+  ctx.lineWidth = 1.2;
+  ctx.fill();
+  ctx.stroke();
+  if (nextRocketAt !== null) {
+    for (const pod of rocketCount === 2 ? [-14, 14] : [-14]) {
+      ctx.fillStyle = '#755147';
+      ctx.fillRect(pod - 4, -9, 7, 17);
+      ctx.fillStyle = '#ff6066';
+      ctx.fillRect(pod - 4, -10, 7, 4);
+    }
+  }
+  ctx.save();
+  ctx.rotate(aim);
+  const steel = ctx.createLinearGradient(0, -7, 0, 7);
+  steel.addColorStop(0, '#9ad1e5');
+  steel.addColorStop(.35, '#4b7991');
+  steel.addColorStop(1, '#28425e');
+  for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
+    ctx.save();
+    ctx.translate(0, barrel);
+    ctx.rotate(mainBarrelAngle(spread) - aim);
+    const thickness = mainShots === 1 ? 12 : 7;
+    ctx.fillStyle = steel;
+    ctx.fillRect(0, -thickness / 2, 30, thickness);
+    ctx.fillStyle = '#8cf8df';
+    ctx.fillRect(23, -thickness / 2 - 1, 7, thickness + 2);
+    ctx.restore();
+  }
+  ctx.restore();
+  circle(0, 0, 12, '#233f5a');
+  circle(0, 0, 7, '#9dfce4');
+  circle(0, 0, 3, '#368593');
+  ctx.restore();
+}
+
+function drawRocket(shot) {
+  ctx.save();
+  ctx.translate(shot.x, shot.y);
+  ctx.rotate(Math.atan2(shot.vy, shot.vx));
+  ctx.scale(gunScale(), gunScale());
+  ctx.beginPath();
+  ctx.moveTo(8, 0);
+  ctx.lineTo(2, -3.4);
+  ctx.lineTo(-7, -4.8);
+  ctx.lineTo(-5, 0);
+  ctx.lineTo(-7, 4.8);
+  ctx.lineTo(2, 3.4);
+  ctx.closePath();
+  ctx.fillStyle = '#ff4858';
+  ctx.strokeStyle = '#ffd0d1';
+  ctx.lineWidth = 1.1;
+  ctx.shadowColor = '#fb283e';
+  ctx.shadowBlur = 11;
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  const tail = ctx.createLinearGradient(-28, 0, -5, 0);
+  tail.addColorStop(0, '#ff334700');
+  tail.addColorStop(1, '#ff6070');
+  ctx.beginPath();
+  ctx.moveTo(-6, -2.4);
+  ctx.lineTo(-28, 0);
+  ctx.lineTo(-6, 2.4);
+  ctx.fillStyle = tail;
+  ctx.fill();
+  ctx.restore();
+}
+
+function mortarRange() {
+  return height * .27;
+}
+
+function slowRadius() {
+  return Math.max(30, unit * .155);
+}
+
+function drawCone(target, fill, stroke) {
+  ctx.save();
+  ctx.beginPath();
+  for (let i=0;i<=40;i++) {
+    const x=width*i/40, y=groundAt(x)-height*2/3;
+    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.closePath();ctx.clip();
+  const direction = -Math.PI / 2;
+  const halfAngle = Math.PI / 6;
+  ctx.beginPath();
+  ctx.moveTo(target.x, target.y);
+  ctx.arc(target.x, target.y, mortarRange(), direction - halfAngle, direction + halfAngle);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function auxiliaryMount(kind) {
+  const x = width * (kind === 'laser' ? .105 : .895);
+  const size = gunScale();
+  return {x, y: groundAt(x) - 8 * size, size};
+}
+
+function drawAuxiliaryMount(kind) {
+  const readyAt = kind === 'laser' ? laserAt : freezeAt;
+  if (readyAt === null) return;
+  const {x,y,size} = auxiliaryMount(kind);
+  const color = kind === 'laser' ? '#ffab82' : '#a9efff';
+  ctx.save(); ctx.translate(x,y); ctx.scale(size,size);
+  ctx.fillStyle = '#203449'; ctx.strokeStyle = color; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(-13,9); ctx.lineTo(-9,0); ctx.lineTo(9,0); ctx.lineTo(13,9); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillRect(-5,-14,10,17); ctx.strokeRect(-5,-14,10,17);
+  circle(0,-13,3,elapsed >= readyAt ? color : '#526b7b'); ctx.restore();
+}
+
+function slowShotPosition() {
+  const progress = Math.max(0, Math.min(1, 1 - (slowShot.until - elapsed) / specialFlight.slow));
+  const {muzzleX, muzzleY} = specialMount('slow');
+  return {x: muzzleX + (slowShot.x - muzzleX) * progress, y: muzzleY + (slowShot.y - muzzleY) * progress, progress};
+}
+function slowTravelRadius() { return slowRadius(); }
+function drawSpecialEffects() {
+  if (laserBeam) {
+    const {x,y} = auxiliaryMount('laser');
+    ctx.save(); ctx.globalAlpha = Math.max(0, (laserBeam.until-elapsed)/.18);
+    ctx.beginPath(); ctx.moveTo(x,y-12*gunScale()); ctx.lineTo(laserBeam.x,laserBeam.y);
+    ctx.strokeStyle='#ff895f'; ctx.lineWidth=4; ctx.shadowColor='#ff8057'; ctx.shadowBlur=12; ctx.stroke();
+    ctx.strokeStyle='#fff1da'; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
+  }
+  if (repelFlash) {
+    const progress = Math.max(0,Math.min(1,1-(repelFlash.until-elapsed)/repelDuration));
+    const rise = height/3 * progress;
+    ctx.save(); ctx.globalAlpha = 1-progress;
+    ctx.beginPath();
+    for(let i=0;i<=40;i++){const x=width*i/40;const y=groundAt(x)-rise; if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+    ctx.strokeStyle='#a0ffe4'; ctx.lineWidth=3; ctx.shadowColor='#56f7c6'; ctx.shadowBlur=14;ctx.stroke();ctx.restore();
+  }
+  if (slowField) {
+    const radius = slowRadius();
+    circle(slowField.x, slowField.y, radius, '#459df335');
+    ctx.beginPath();
+    ctx.arc(slowField.x, slowField.y, radius, 0, TAU);
+    ctx.strokeStyle = '#7ecfffba';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  if (coneFlash) {
+    const alpha = Math.max(0, (coneFlash.until - elapsed) / .43);
+    drawCone(coneFlash, `rgba(193,115,255,${alpha * .29})`, `rgba(230,192,255,${alpha * .9})`);
+  }
+  if (slowShot) {
+    const progress = Math.max(0, Math.min(1, 1 - (slowShot.until - elapsed) / specialFlight.slow));
+    const {muzzleX, muzzleY} = specialMount('slow');
+    const dx = slowShot.x - muzzleX;
+    const dy = slowShot.y - muzzleY;
+    const x = muzzleX + dx * progress;
+    const y = muzzleY + dy * progress;
+    const trail = Math.max(0, progress - .13);
+    ctx.beginPath();
+    ctx.moveTo(muzzleX + dx * trail, muzzleY + dy * trail);
+    ctx.lineTo(x, y);
+    ctx.strokeStyle = '#79caff9e';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    if (slowInFlight) {
+      circle(x,y,slowTravelRadius(),'#459df325');
+      ctx.beginPath();ctx.arc(x,y,slowTravelRadius(),0,TAU);ctx.strokeStyle='#7ecfff90';ctx.lineWidth=1;ctx.stroke();
+    }
+    circle(x, y, 18 * gunScale(), '#63b9ff50');
+    circle(x, y, 8 * gunScale(), '#b8ecff');
+  }
+  if (mortarShot) {
+    const progress = Math.max(0, Math.min(1, 1 - (mortarShot.until - elapsed) / specialFlight.mortar));
+    const {muzzleX, muzzleY} = specialMount('mortar');
+    const x = muzzleX + (mortarShot.x - muzzleX) * progress;
+    const y = muzzleY + (mortarShot.y - muzzleY) * progress - Math.sin(progress * Math.PI) * height * .095;
+    circle(x, y, 9 * gunScale(), '#bd83fc5a');
+    circle(x, y, 5 * gunScale(), '#e4b9ff');
+  }
+}
+
+function draw() {
+  if (!landscape) return;
+  ctx.drawImage(landscape, 0, 0, width, height);
+  if (pulse > 0) {
+    ctx.fillStyle = `rgba(255,132,124,${pulse * (reducedMotion ? .09 : .32)})`;
+    ctx.fillRect(0, 0, width, height);
+  }
+  drawSpecialEffects();
+  for (const item of asteroids) rock(item);
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  for (const shot of shots) {
+    if (shot.kind === 'rocket') {
+      drawRocket(shot);
+      continue;
+    }
+    if (shot.kind === 'freeze') {
+      ctx.beginPath();ctx.moveTo(shot.x-shot.vx*.027,shot.y-shot.vy*.027);ctx.lineTo(shot.x,shot.y);
+      ctx.strokeStyle='#a9efff';ctx.lineWidth=4;ctx.stroke();circle(shot.x,shot.y,4*gunScale(),'#e7fbff');continue;
+    }
+    ctx.beginPath();
+    ctx.moveTo(shot.x - shot.vx * .021, shot.y - shot.vy * .021);
+    ctx.lineTo(shot.x, shot.y);
+    ctx.strokeStyle = shot.kind === 'turret' ? '#a2d1ff' : shot.piercing ? '#fff0a5' : '#a5ffe8';
+    ctx.shadowColor = shot.kind === 'turret' ? '#73aafa' : '#45f7ca';
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+  ctx.lineCap = 'butt';
+  for (const ripple of ripples) {
+    ctx.beginPath();
+    ctx.arc(ripple.x, ripple.y, ripple.size * (.5 + (1 - ripple.life / .42) * 1.65), 0, TAU);
+    ctx.strokeStyle = `rgba(${ripple.color},${ripple.life * 1.5})`;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.lineCap = 'round';
+  for (const spark of sparks) {
+    ctx.beginPath();
+    ctx.moveTo(spark.x, spark.y);
+    ctx.lineTo(spark.x - spark.vx * .030, spark.y - spark.vy * .030);
+    ctx.strokeStyle = `rgba(${spark.color},${Math.min(1, spark.life * 3)})`;
+    ctx.lineWidth = spark.size;
+    ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+  for (const turret of turrets) drawTurret(turret);
+  drawSpecialMount('mortar');
+  drawSpecialMount('slow');
+  drawAuxiliaryMount('laser'); drawAuxiliaryMount('freeze');
+  drawGun();
+  if (repelAt !== null) {
+    ctx.save();ctx.beginPath();ctx.arc(gunX,gunY+6*gunScale(),24*gunScale(),Math.PI*.12,Math.PI*.88);
+    ctx.strokeStyle=elapsed>=repelAt?'#a0ffe4':'#40776f';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+  }
+  drawImpactMarks();
+  if (touchAim) drawTouchAim();
+}
+
+function drawTouchAim() {
+  const {x, y} = touchAim;
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(gunX, gunY);
+  ctx.lineTo(x, y);
+  ctx.setLineDash([5, 8]);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#b6ffeb75';
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(x, y, 10, 0, TAU);
+  ctx.moveTo(x - 15, y);
+  ctx.lineTo(x - 6, y);
+  ctx.moveTo(x + 6, y);
+  ctx.lineTo(x + 15, y);
+  ctx.moveTo(x, y - 15);
+  ctx.lineTo(x, y - 6);
+  ctx.moveTo(x, y + 6);
+  ctx.lineTo(x, y + 15);
+  ctx.strokeStyle = '#d8fff3';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawImpactMarks() {
+  for (const {x, y, color, label, until} of impactMarks) {
+    const life = Math.max(0, (until - elapsed) / impactDuration);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, life * 2);
+    ctx.beginPath();
+    ctx.arc(x, y, 13 + (1 - life) * 21, 0, TAU);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.font = '700 13px system-ui';
+    ctx.textAlign = 'center';
+    const labelX = Math.max(59, Math.min(width - 59, x));
+    const labelY = Math.max(24, y - 23 - (1 - life) * 14);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#0a1020';
+    ctx.strokeText(label, labelX, labelY);
+    ctx.fillStyle = color;
+    ctx.fillText(label, labelX, labelY);
+    ctx.restore();
+  }
+}
+
+function showStats() {
+  pointsLabel.value = points;
+  waveLabel.value = wave;
+  waveMode.textContent = wave > campaignLength ? 'Endless' : 'Wave';
+  recordLabel.value = record;
+  integrity.setAttribute('aria-label', `Planet health ${health} of ${maxPlanetHealth}`);
+  segments.forEach((part, index) => part.classList.toggle('lost', index >= health));
+  supportStatus.hidden = nextRocketAt === null && turrets.length === 0;
+  rocketTimer.hidden = nextRocketAt === null;
+  turretCounter.hidden = turrets.length === 0;
+  turretCounter.textContent = `Turrets ${turrets.filter(turret => !turret.destroyed).length}/${turretPositions.length}`;
+  showSpecials();
+  showRocketTimer();
+}
+
+function showRocketTimer() {
+  if (nextRocketAt === null) return;
+  const seconds = Math.max(0, Math.min(rocketInterval, Math.ceil(nextRocketAt - elapsed)));
+  const rockets = rocketCount === 2 ? 'Rockets' : 'Rocket';
+  const label = mode === 'finished' ? `Rockets per volley ${rocketCount}`
+    : seconds > 0 ? `${rockets} in ${seconds}s` : 'Rockets ready';
+  if (rocketTimer.textContent !== label) rocketTimer.textContent = label;
+}
+
+function showSpecials() {
+  const available = [mortarAt,slowAt,laserAt,freezeAt,repelAt].some(t => t !== null);
+  if (specialStatus.hidden === available) {
+    specialStatus.hidden = !available;
+    arena.classList.toggle('has-specials', available);
+  }
+  for (const [kind, label, indicator, readyAt, state] of [
+    ['mortar', 'Auto Mortar', mortarStatus, mortarAt, mortarShot ? 'Firing' : ''],
+    ['slow', 'Auto Slow', slowStatus, slowAt, slowShot ? 'In flight' : slowField ? 'Field active' : ''],
+    ['laser', 'Mini Laser', laserStatus, laserAt, laserBeam ? 'Firing' : ''],
+    ['freeze', 'Freeze', freezeStatus, freezeAt, shots.some(shot => shot.kind === 'freeze') ? 'In flight' : ''],
+    ['repel', 'Pulse', repelStatus, repelAt, repelFlash ? 'Active' : '']
+  ]) {
+    indicator.hidden = readyAt === null;
+    if (readyAt === null) continue;
+    const remaining = Math.max(0, Math.min(Math.ceil(specialCooldown[kind]), Math.ceil(readyAt - elapsed)));
+    const text = `${label} · ${state || (remaining ? `${remaining}s` : 'Ready')}`;
+    if (indicator.textContent !== text) indicator.textContent = text;
+  }
+}
+
+function releaseControls() {
+  keys.clear();
+  firingPointer = null;
+  touchAim = null;
+}
+
+function setMode(next) {
+  mode = next;
+  action.classList.toggle('secondary', next === 'playing');
+  if (next === 'playing') {
+    status.textContent = '';
+    action.textContent = 'Pause';
+    prior = 0;
+    showSpecials();
+    frame = requestAnimationFrame(tick);
+  } else {
+    cancelAnimationFrame(frame);
+    releaseControls();
+    if (next === 'paused') {
+      status.textContent = 'Paused';
+      action.textContent = 'Resume';
+      draw();
+    } else if (next === 'upgrade') {
+      showUpgrades();
+    } else if (next === 'victory') {
+      document.getElementById('victory-summary').textContent =
+        `Cleared ${campaignLength} waves. Score ${points}. Perfect waves ${cleanWaves}/${campaignLength}.`;
+      playSound('victory');
+      victoryDialog.showModal();
+    } else {
+      waveNote.hidden = true;
+      status.textContent = `Planet lost. Final score ${points}.`;
+      action.textContent = 'Play Again';
+      showRocketTimer();
+      clearCheckpoint();
+    }
+  }
+}
+
+function isBossWave() {
+  return wave % 5 === 0;
+}
+
+function waveSize() {
+  if (wave === 1) return 6;
+  if (wave === 2) return 7;
+  if (wave === 5) return 5;
+  if (waveProfile === 'splitOnly') return Math.min(13, 7 + Math.floor(wave / 5));
+  if (waveProfile === 'shower') return Math.min(24, 9 + Math.floor(wave / 5) * 3);
+  if (waveProfile === 'formation') return Math.min(20, 10 + Math.floor(wave / 5) * 3);
+  if (waveProfile === 'mixed') return Math.min(24, 7 + Math.floor(wave * .65));
+  return isBossWave() ? Math.min(17, 9 + Math.floor(wave / 5)) : Math.min(24, 7 + wave);
+}
+
+function beginWave() {
+  const bossProfiles = ['giant', 'shielded', 'splitting'];
+  if (wave === 20) waveProfile = 'armoredBoss';
+  else if (isBossWave()) waveProfile = bossProfiles[(wave / 5 - 1) % bossProfiles.length];
+  else if (wave % 5 === 3) waveProfile = 'shower';
+  else if (wave % 5 === 4) waveProfile = 'formation';
+  else if (wave % 5 === 1 && wave > 1) waveProfile = 'splitOnly';
+  else if (wave % 5 === 2) waveProfile = wave > 15 ? 'sides' : 'mixed';
+  else waveProfile = 'regular';
+  const titles = {
+    shower: 'Asteroid Shower',
+    formation: 'Armored Formation',
+    giant: 'Giant Asteroid',
+    shielded: 'Shielded Boss • Destroy 3 orbiters',
+    splitting: 'Giant Splitting Asteroid',
+    armoredBoss: 'Giant Armored Asteroid',
+    splitOnly: 'Splitting Asteroids',
+    mixed: 'Mixed Asteroids',
+    sides: 'Two-Sided Attack'
+  };
+  waveSpawned = 0;
+  waveClearAt = null;
+  waveTookDamage = false;
+  nextAsteroid = elapsed + .28;
+  nextShot = elapsed;
+  asteroids = [];
+  shots = [];
+  sparks = [];
+  ripples = [];
+  impactMarks = [];
+  pulse = 0;
+  planetHitUntil = 0;
+  integrity.classList.toggle('is-hit', false);
+  mortarShot = coneFlash = slowShot = slowField = laserBeam = repelFlash = null;
+  recentKills = [];
+  comboUntil = 0;
+  comboNote.hidden = true;
+  turrets.forEach((turret, index) => {
+    turret.nextShotAt = elapsed + .38 + index * .55;
+    turret.shielded = turretShield && !turret.destroyed;
+  });
+  waveNote.textContent = titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`;
+  waveNoteUntil = elapsed + 4;
+  waveNote.hidden = false;
+  showStats();
+  setMode('playing');
+  if (isBossWave()) playSound('boss');
+}
+
+function start() {
+  clearCheckpoint();
+  elapsed = 0;
+  points = 0;
+  health = maxPlanetHealth;
+  wave = 1;
+  reloadLevel = 0;
+  mainShots = 1;
+  shotDamage = 1;
+  nextRocketAt = null;
+  rocketInterval = 5;
+  rocketDamage = 3;
+  rocketCount = 1;
+  rocketBlastBoost = false;
+  turrets = [];
+  turretInterval = 1.2;
+  turretDouble = false;
+  turretShield = false;
+  piercing = false;
+  mortarAt = slowAt = laserAt = freezeAt = repelAt = null;
+  slowInFlight = repelPower = false;
+  cleanWaves = 0;
+  aim = -Math.PI / 2;
+  beginWave();
+}
+
+function showUpgrades() {
+  upgradeTitle.textContent = `Wave ${wave} Cleared`;
+  waveBonus.hidden = waveTookDamage;
+  waveBonus.textContent = `Perfect Defense +${perfectBonus}`;
+  upgradeRepair.disabled = health === maxPlanetHealth;
+  document.getElementById('repair-details').textContent = health === maxPlanetHealth
+    ? 'Planet health is full.' : `+1 planet health (${health}/${maxPlanetHealth} now).`;
+  const mainOptions = [
+    ['Double Shot', 'Two parallel shots.'],
+    ['Triple Shot', 'One straight shot and two angled shots.'],
+    ['Quad Shot', 'Two straight shots and two wider shots.'],
+    ['Stronger Shots', '+1 damage per cannon shot.']
+  ];
+  const [title, details] = mainOptions[mainShots - 1];
+  document.getElementById('main-title').textContent = title;
+  document.getElementById('main-details').textContent = details;
+  upgradeRocket.disabled = nextRocketAt !== null;
+  document.getElementById('rocket-details').textContent = upgradeRocket.disabled
+    ? 'Already unlocked.' : 'Launches every 5s. Damages nearby asteroids.';
+  upgradeTurret.disabled = turrets.length === turretPositions.length;
+  document.getElementById('turret-title').textContent = turrets.length === 1
+    ? 'Second Auto Turret' : 'Auto Turret';
+  document.getElementById('turret-details').textContent = upgradeTurret.disabled
+    ? 'Both turrets installed.' : '+1 turret that aims and fires automatically.';
+  for (const [kind, upgrade] of Object.entries(supportUpgrades)) {
+    document.getElementById(`upgrade-${kind}`).hidden = !upgrade.available();
+  }
+  upgradeDialog.showModal();
+}
+
+function chooseUpgrade(kind) {
+  if (mode !== 'upgrade' || (kind === 'repair' && health === maxPlanetHealth)) return;
+  if (supportUpgrades[kind]) {
+    if (!supportUpgrades[kind].available()) return;
+    supportUpgrades[kind].apply();
+  }
+  if (kind === 'speed') reloadLevel += 1;
+  if (kind === 'main') {
+    if (mainShots < 4) mainShots += 1;
+    else shotDamage += 1;
+  }
+  if (kind === 'repair') health += 1;
+  if (kind === 'rocket') {
+    if (nextRocketAt !== null) return;
+    nextRocketAt = elapsed + rocketInterval;
+  }
+  if (kind === 'turret') {
+    if (turrets.length >= turretPositions.length) return;
+    turrets.push({position: turretPositions[turrets.length], aim: -Math.PI / 2, nextShotAt: elapsed});
+  }
+  activateAudio();
+  upgradeDialog.close();
+  wave += 1;
+  saveCheckpoint('next');
+  beginWave();
+}
+
+function makeAsteroid(kind, position = {}) {
+  const type = asteroidTypes[kind];
+  const size = Math.max(6, unit * type.size * (.91 + Math.random() * .18) * objectScale);
+  const difficulty = Math.min(.22, (wave - 1) * .012);
+  let durability = type.health + Math.floor((wave - 1) / 6);
+  if (kind === 'boss') {
+    durability = type.health + Math.min(25, Math.max(0, (Math.floor(wave / 5) - 1) * 4));
+    if (wave === 15) durability = 30;
+    if (wave === 20) durability = 36;
+  }
+  const item = {
+    kind,
+    x: width * (.10 + Math.random() * .80),
+    y: -size,
+    vx: (Math.random() - .5) * width * .055,
+    vy: height * (type.speed + difficulty + Math.random() * .032),
+    health: durability,
+    maxHealth: durability,
+    flash: 0,
+    size,
+    spin: (Math.random() - .5) * 2.3,
+    twist: Math.random() * TAU,
+    edges: Array.from({length: 7}, () => .73 + Math.random() * .31),
+    ...position
+  };
+  if (kind === 'zigzag') {
+    item.lane = Math.max(.18, Math.min(.82, item.x / width));
+    item.flightPhase = 0;
+    item.flightSide = item.lane < .5 ? 1 : -1;
+    item.x = zigzagX(item, 0);
+  }
+  if (kind === 'comet') item.vy = position.vy ?? height * (type.speed + difficulty * .40);
+  return item;
+}
+
+function bossShielded(item) {
+  return item.shields?.some(orbiter => !orbiter.hit);
+}
+
+function orbitPosition(core, angle) {
+  const distance = core.size * 1.49;
+  return {x: core.x + Math.cos(angle) * distance, y: core.y + Math.sin(angle) * distance};
+}
+
+function magneticPackWave() {
+  return wave >= 12 && !isBossWave() && waveProfile !== 'splitOnly';
+}
+
+function spawnVariant(step) {
+  if (wave === 7 && (step === 2 || step === 6)) return makeAsteroid('metal');
+  if (wave === 8 && (step === 3 || step === 7)) return makeAsteroid('zigzag');
+  if (wave === 9 && (step === 3 || step === 8)) return makeAsteroid('comet');
+  if (!magneticPackWave()) return null;
+  if (step === 3 || step === 10) {
+    const kinds = ['metal', 'zigzag', 'comet'];
+    return makeAsteroid(kinds[(wave - 12 + Number(step === 10)) % kinds.length]);
+  }
+  return null;
+}
+
+function addWaveAsteroid() {
+  const step = waveSpawned;
+  waveSpawned += 1;
+  if (wave === 1) {
+    asteroids.push(makeAsteroid(step === 5 ? 'armored' : 'fast', {
+      x: width * (.23 + Math.random() * .54),
+      vy: height * (step === 5 ? .14 : .17 + Math.random() * .035)
+    }));
+    return;
+  }
+  if (wave === 2) {
+    const kind = step === 2 ? 'armored' : step === 5 ? 'split' : 'fast';
+    const baseSpeed = kind === 'armored' ? .145 : kind === 'split' ? .17 : .19;
+    asteroids.push(makeAsteroid(kind, {
+      x: width * (.16 + Math.random() * .68),
+      vy: height * (baseSpeed + Math.random() * .025)
+    }));
+    return;
+  }
+  if (waveProfile === 'splitOnly') {
+    asteroids.push(makeAsteroid('split'));
+    return;
+  }
+  if (magneticPackWave() && step === 6 && waveSize() >= 9) {
+    const x = width * (wave % 2 === 0 ? .37 : .63);
+    const vy = height * (.205 + Math.min(.055, (wave - 12) * .003));
+    const magnet = makeAsteroid('magnetic', {x, vx: 0, vy});
+    asteroids.push(magnet);
+    for (const side of [-1,1]) asteroids.push(makeAsteroid('fragment', {
+      x: x + side * magneticRadius() * .65, y: magnet.y, vx: 0, vy
+    }));
+    waveSpawned += 2;
+    return;
+  }
+  const variant = spawnVariant(step);
+  if (variant) {
+    asteroids.push(variant);
+    return;
+  }
+  if (waveProfile === 'mixed' || waveProfile === 'sides') {
+    const lane = step % 3;
+    const edge = step % 2 === 0 ? .10 : .90;
+    const x = waveProfile === 'sides' ? edge : .23 + lane * .27;
+    asteroids.push(makeAsteroid(['armored', 'fast', 'split'][lane], {
+      x: width * (x + (Math.random() - .5) * .065)
+    }));
+    return;
+  }
+  if (waveProfile === 'shower') {
+    const fragment = makeAsteroid('fragment');
+    if (wave === 3) fragment.vy = height * (.218 + Math.random() * .028);
+    asteroids.push(fragment);
+    return;
+  }
+  if (waveProfile === 'formation') {
+    const column = step % 5;
+    if (column < 3) {
+      const center = Math.floor(step / 5) % 2 === 0 ? .40 : .60;
+      asteroids.push(makeAsteroid('armored', {
+        x: width * (center + (column - 1) * .105),
+        y: -unit * .05,
+        vx: 0,
+        vy: height * (.16 + Math.min(.18, (wave - 4) * .012))
+      }));
+    } else {
+      const asteroid = makeAsteroid('fast');
+      if (wave === 4) asteroid.vy = height * (.22 + Math.random() * .025);
+      asteroids.push(asteroid);
+    }
+    return;
+  }
+  if (!isBossWave()) {
+    asteroids.push(makeAsteroid(wavePattern[step % wavePattern.length]));
+    return;
+  }
+  if (step === 0) {
+    const core = makeAsteroid('boss', {
+      x: width * (.34 + Math.random() * .32),
+      vy: height * (.096 + Math.min(.065, (wave - 5) * .004)),
+      armoredBoss: waveProfile === 'armoredBoss'
+    });
+    asteroids.push(core);
+    if (waveProfile === 'shielded') {
+      core.shields = Array.from({length: 3}, (_, index) => {
+        const orbitAngle = index * TAU / 3;
+        return makeAsteroid('orbiter', {anchor: core, orbitAngle, ...orbitPosition(core, orbitAngle), vx: 0, vy: 0});
+      });
+      asteroids.push(...core.shields);
+    }
+    return;
+  }
+  const fromLeft = step % 2 === 1;
+  const fragment = makeAsteroid('fragment', {
+    x: fromLeft ? -19 : width + 19,
+    y: height * (.07 + Math.random() * .16),
+    vx: width * (fromLeft ? .18 : -.18)
+  });
+  if (wave === 5) fragment.vy = height * (.23 + Math.random() * .035);
+  asteroids.push(fragment);
+}
+
+function splitAsteroid(item) {
+  const major = item.kind === 'boss';
+  if (item.kind === 'metal') {
+    return [-1, 1].map(side => makeAsteroid('metalShard', {
+      x: item.x + side * item.size * .58,
+      y: item.y - item.size * .48,
+      vx: item.vx + side * width * .17,
+      vy: Math.max(item.vy, height * .245)
+    }));
+  }
+  if (item.armoredBoss) {
+    return [-1, 0, 1].map(side => makeAsteroid('armored', {
+      x: item.x + side * item.size * .86,
+      y: item.y - item.size * .54,
+      vx: item.vx + side * width * .22,
+      vy: height * .24
+    }));
+  }
+  const directions = major ? [-1, -.6, -.2, .2, .6, 1] : [-1, 1];
+  const spread = waveProfile === 'splitting' && major ? .28 : major ? .23 : .18;
+  const fragmentSpeed = wave < 5 ? .245 : .29;
+  return directions.map(side => makeAsteroid('fragment', {
+    x: item.x + side * item.size * (major ? .80 : .48),
+    y: item.y - item.size * (major ? .60 : .32),
+    vx: item.vx + side * width * spread,
+    vy: major ? height * (.23 + (1 - Math.abs(side)) * .10) : Math.max(item.vy, height * fragmentSpeed)
+  }));
+}
+
+function fire() {
+  if (elapsed < nextShot) return;
+  nextShot = elapsed + .075 + .085 * .82 ** reloadLevel;
+  const speed = Math.max(unit * 1.75, height * 1.65);
+  for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
+    const side = barrel * gunScale();
+    const angle = mainBarrelAngle(spread);
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    shots.push({
+      x: gunX - Math.sin(aim) * side,
+      y: gunY + Math.cos(aim) * side,
+      vx: dx * speed,
+      vy: dy * speed,
+      damage: shotDamage,
+      piercing
+    });
+  }
+}
+
+function closestThreat(excluded = null, side = 0) {
+  let target = null;
+  for (const asteroid of asteroids) {
+    if (asteroid === excluded || asteroid.hit || bossShielded(asteroid) || asteroid.y + asteroid.size < 0 ||
+        asteroid.x + asteroid.size < 0 || asteroid.x - asteroid.size > width) continue;
+    if ((side < 0 && asteroid.x > gunX) || (side > 0 && asteroid.x < gunX)) continue;
+    if (!target || asteroid.y + asteroid.size > target.y + target.size) target = asteroid;
+  }
+  return target;
+}
+
+function fireSupport() {
+  if (nextRocketAt === null && turrets.length === 0) return;
+  const target = closestThreat();
+  if (!target) return;
+  if (nextRocketAt !== null && elapsed >= nextRocketAt) {
+    for (const pod of rocketCount === 2 ? [-14, 14] : [-14]) {
+      shots.push({
+        kind: 'rocket',
+        x: gunX + pod * gunScale(),
+        y: gunY - 13 * gunScale(),
+        vx: 0,
+        vy: -Math.max(240, height * .93),
+        damage: rocketDamage,
+        retargets: 0,
+        target: pod === 14 ? closestThreat(target) || target : target
+      });
+    }
+    playSound('rocket');
+    nextRocketAt = elapsed + rocketInterval;
+  }
+  const speed = Math.max(370, height * 2.45);
+  for (const turret of turrets) {
+    if (turret.destroyed) continue;
+    const preferredTarget = closestThreat(null, turret.position < .5 ? -1 : 1) || target;
+    const {x, y} = turretPosition(turret);
+    const travel = Math.hypot(preferredTarget.x - x, preferredTarget.y - y) / speed;
+    const lead = projectAsteroid(preferredTarget, travel);
+    turret.aim = Math.atan2(lead.y - y, lead.x - x);
+    if (elapsed < turret.nextShotAt) continue;
+    const dx = Math.cos(turret.aim);
+    const dy = Math.sin(turret.aim);
+    const tip = 19 * gunScale();
+    for (const barrel of turretDouble ? [-4, 4] : [0]) {
+      const side = barrel * gunScale();
+      shots.push({kind: 'turret', x: x + dx * tip - dy * side, y: y + dy * tip + dx * side,
+        vx: dx * speed, vy: dy * speed, damage: 1});
+    }
+    turret.nextShotAt = elapsed + turretInterval;
+  }
+}
+
+function guideRocket(shot, dt) {
+  if (shot.target?.hit || shot.target?.anchor?.hit) shot.target = null;
+  if (!shot.target && (shot.retargets ?? 0) < 2) {
+    const target = closestThreat();
+    if (target) {
+      shot.target = target;
+      shot.retargets = (shot.retargets ?? 0) + 1;
+    }
+  }
+  if (!shot.target) return;
+  const x = shot.target.x - shot.x;
+  const y = shot.target.y - shot.y;
+  const distance = Math.hypot(x, y);
+  if (distance === 0) return;
+  const speed = Math.max(240, height * .93);
+  const aim = Math.atan2(y, x);
+  const heading = Math.atan2(shot.vy, shot.vx);
+  const turn = Math.atan2(Math.sin(aim - heading), Math.cos(aim - heading));
+  const angle = distance < speed * .11 ? aim : heading + Math.max(-dt * 16, Math.min(dt * 16, turn));
+  shot.vx = Math.cos(angle) * speed;
+  shot.vy = Math.sin(angle) * speed;
+}
+
+function burst(x, y, color, size, count) {
+  if (count >= 12) ripples.push({x, y, color, size, life: .42});
+  const amount = reducedMotion ? Math.ceil(count / 2) : count;
+  for (let i = 0; i < amount; i += 1) {
+    const a = Math.random() * TAU;
+    const speed = unit * (.11 + Math.random() * .36);
+    sparks.push({
+      x, y,
+      vx: Math.cos(a) * speed,
+      vy: Math.sin(a) * speed,
+      life: .22 + Math.random() * .27,
+      color,
+      size: 1 + Math.random() * (size >= 25 ? 3 : 2)
+    });
+  }
+}
+
+function isSmallFragment(item) {
+  return item.kind === 'fragment' || item.kind === 'metalShard';
+}
+
+function impactTime(shot, item, dt, radius = isSmallFragment(item) ? Math.max(7, item.size * 1.1) : item.size) {
+  const x = shot.x - item.x;
+  const y = shot.y - item.y;
+  const dx = shot.vx * dt - (item.stepX ?? item.vx * dt);
+  const dy = shot.vy * dt - (item.stepY ?? item.vy * dt);
+  const startX = x - dx;
+  const startY = y - dy;
+  const distanceSquared = startX * startX + startY * startY - radius * radius;
+  if (distanceSquared <= 0) return 0;
+  const lengthSquared = dx * dx + dy * dy;
+  const approach = startX * dx + startY * dy;
+  const discriminant = approach * approach - lengthSquared * distanceSquared;
+  if (lengthSquared === 0 || discriminant < 0 || approach >= 0) return Infinity;
+  const time = (-approach - Math.sqrt(discriminant)) / lengthSquared;
+  return time >= 0 && time <= 1 ? time : Infinity;
+}
+
+function groundAt(x) {
+  return planetY - Math.sqrt(Math.max(0, planetRadius ** 2 - (x - gunX) ** 2));
+}
+
+function nextSpawnDelay() {
+  if (wave === 1) return 1.42;
+  if (wave === 2) return 1.17;
+  if (wave === 5) return waveSpawned === 1 ? 1.90 : 1.54;
+  if (waveProfile === 'splitOnly') return Math.max(.51, 1.04 - (wave - 6) * .021);
+  if (waveProfile === 'mixed' || waveProfile === 'sides') {
+    return waveSpawned % 3 ? Math.max(.26, .63 - (wave - 7) * .032) : Math.max(.52, 1.16 - wave * .017);
+  }
+  if (waveProfile === 'shower') return Math.max(.32, .94 - (wave - 3) * .036);
+  if (waveProfile === 'formation') {
+    const column = waveSpawned % 5;
+    return column === 1 || column === 2 ? Math.max(.12, .41 - (wave - 4) * .022)
+      : Math.max(.48, 1.13 - (wave - 4) * .023);
+  }
+  const delay = isBossWave() ? .98 - (wave - 5) * .024 : 1.13 - (wave - 1) * .065;
+  return Math.max(.44, delay);
+}
+
+function zigzagX(item, phase) {
+  return width * (item.lane + Math.sin(phase) * .118 * item.flightSide);
+}
+
+function cometMotion(item, travel) {
+  const line = height * cometBoostAt;
+  if (item.boosted || item.vy <= 0 || item.y + item.vy * travel < line) {
+    return {y: item.y + item.vy * travel, vy: item.vy, boosted: item.boosted};
+  }
+  const beforeBoost = Math.max(0, (line - item.y) / item.vy);
+  const vy = item.vy * cometBoost;
+  return {y: item.y + item.vy * beforeBoost + vy * (travel - beforeBoost), vy, boosted: true};
+}
+
+function magneticRadius() {
+  return Math.max(36, unit * .21);
+}
+
+function magneticDrift(item, magnets) {
+  let drift = 0;
+  const radius = magneticRadius();
+  for (const magnet of magnets) {
+    const dx = magnet.x - item.x;
+    const dy = magnet.y - item.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance >= radius) continue;
+    const direction = Math.max(-1, Math.min(1, dx / (radius * .34)));
+    drift += width * .36 * direction * (1 - distance / radius);
+  }
+  return Math.max(-width * .32, Math.min(width * .32, drift));
+}
+
+function projectAsteroid(item, travel) {
+  const motion = Math.max(0, travel - Math.max(0,(item.frozenUntil ?? 0)-elapsed)) * (item.slowFactor || 1);
+  const x = motion === 0 ? item.x : item.kind === 'zigzag'
+    ? zigzagX(item, item.flightPhase + motion * zigzagRate)
+    : item.x + (item.vx + (item.magneticDrift ?? 0)) * motion;
+  const fall = item.kind === 'comet' ? cometMotion(item, motion) : {y: item.y + item.vy * motion, vy: item.vy};
+  return {x, y: fall.y, speed: motion === 0 ? 0 : fall.vy * (item.slowFactor || 1)};
+}
+
+function moveAsteroids(dt) {
+  const magnets = asteroids.filter(item => item.kind === 'magnetic' && !item.hit);
+  const movingSlow = slowInFlight && slowShot ? slowShotPosition() : null;
+  for (const item of asteroids) {
+    item.flash = Math.max(0, item.flash - dt);
+    const oldX = item.x;
+    const oldY = item.y;
+    const slowed = (slowField && elapsed < slowField.until &&
+      Math.hypot(item.x - slowField.x, item.y - slowField.y) <= slowRadius() + item.size) ||
+      (movingSlow && Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y) <= slowTravelRadius()+item.size);
+    if (item.frozenUntil > elapsed) {
+      item.slowFactor = 0; item.stepX = item.stepY = 0;
+      if (item.repelUntil) { item.repelUntil = 0; item.repelVelocity = 0; }
+      continue;
+    }
+    item.slowFactor = slowed ? .5 : 1;
+    if (item.anchor) {
+      item.orbitAngle += dt * 1.65 * item.slowFactor;
+      const next = orbitPosition(item.anchor, item.orbitAngle);
+      item.vx = dt > 0 ? (next.x - item.x) / dt : 0;
+      item.vy = dt > 0 ? (next.y - item.y) / dt : 0;
+      item.x = next.x;
+      item.y = next.y;
+    } else {
+      const motion = dt * item.slowFactor;
+      if (item.kind === 'zigzag') {
+        item.flightPhase += motion * zigzagRate;
+        item.x = zigzagX(item, item.flightPhase);
+        if (motion > 0) item.vx = (item.x - oldX) / motion;
+      } else {
+        if (isSmallFragment(item)) item.magneticDrift = magnets.length ? magneticDrift(item, magnets) : 0;
+        item.x += (item.vx + (item.magneticDrift ?? 0)) * motion;
+      }
+      if (item.repelUntil > elapsed - dt) {
+        const pushDt = Math.min(dt,Math.max(0,item.repelUntil-(elapsed-dt)));
+        item.y -= item.repelVelocity * pushDt;
+        const remaining = Math.max(0,dt-pushDt)*item.slowFactor;
+        if (item.kind === 'comet') Object.assign(item,cometMotion(item,remaining)); else item.y += item.vy*remaining;
+      } else if (item.kind === 'comet') Object.assign(item, cometMotion(item, motion));
+      else item.y += item.vy * motion;
+      if ((item.x < item.size && item.vx < 0) ||
+          (item.x > width - item.size && item.vx > 0)) {
+        item.x = Math.max(item.size, Math.min(width - item.size, item.x));
+        item.vx *= -1;
+      }
+    }
+    item.stepX = item.x - oldX;
+    item.stepY = item.y - oldY;
+  }
+}
+
+function saveRecord() {
+  if (points <= record) return;
+  record = points;
+  try { localStorage.setItem(bestKey, String(record)); } catch (error) {}
+}
+
+function readCheckpoint() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(checkpointKey));
+    if (![1,2].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (saved.version === 1) {
+      if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
+      saved.health *= 2;
+      Object.assign(saved,{version:2,laserAt:null,freezeAt:null,repelAt:null,slowInFlight:false,repelPower:false});
+    }
+    const numbers = [saved.elapsed, saved.wave, saved.health, saved.points, saved.reloadLevel, saved.mainShots,
+      saved.shotDamage, saved.rocketInterval, saved.rocketDamage, saved.rocketCount, saved.turretInterval, saved.cleanWaves];
+    if (!numbers.every(Number.isFinite) || !Number.isInteger(saved.wave) || saved.wave < 1 ||
+        !Number.isInteger(saved.mainShots) || saved.mainShots < 1 || saved.mainShots > 4 ||
+        saved.health < 1 || saved.health > maxPlanetHealth || !Array.isArray(saved.turrets) ||
+        saved.turrets.length > turretPositions.length || !saved.turrets.every(value => typeof value === 'boolean') ||
+        ![saved.nextRocketAt, saved.mortarAt, saved.slowAt, saved.laserAt, saved.freezeAt, saved.repelAt].every(value => value === null || Number.isFinite(value))) return null;
+    if (saved.phase === 'victory' && saved.wave < campaignLength) saved.phase = 'upgrade';
+    return saved;
+  } catch (error) {
+    return null;
+  }
+}
+
+function saveCheckpoint(phase) {
+  const saved = {
+    version: 2, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, nextRocketAt,
+    rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, turretInterval, turretDouble, turretShield,
+    turrets: turrets.map(turret => Boolean(turret.destroyed)),
+    piercing, mortarAt, slowAt, laserAt, freezeAt, repelAt, slowInFlight, repelPower, cleanWaves, waveTookDamage
+  };
+  try { localStorage.setItem(checkpointKey, JSON.stringify(saved)); } catch (error) {}
+}
+
+function clearCheckpoint() {
+  resumeSave.hidden = true;
+  try { localStorage.removeItem(checkpointKey); } catch (error) {}
+}
+
+function offerCheckpoint() {
+  const saved = readCheckpoint();
+  resumeSave.hidden = !saved;
+  if (!saved) return;
+  resumeSave.textContent = 'Resume Game';
+  resumeSave.title = saved.phase === 'next' ? `From wave ${saved.wave}` : `After wave ${saved.wave}`;
+  action.textContent = 'New Game';
+}
+
+function resumeCheckpoint() {
+  if (mode !== 'ready') return;
+  const saved = readCheckpoint();
+  if (!saved) return;
+  ({
+    elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, nextRocketAt, rocketInterval,
+    rocketDamage, rocketCount, rocketBlastBoost, turretInterval, turretDouble, turretShield,
+    piercing, mortarAt, slowAt, laserAt, freezeAt, repelAt, slowInFlight, repelPower, cleanWaves, waveTookDamage
+  } = saved);
+  turrets = saved.turrets.map((destroyed, index) => ({
+    position: turretPositions[index], aim: -Math.PI / 2, nextShotAt: elapsed, destroyed
+  }));
+  resumeSave.hidden = true;
+  activateAudio();
+  if (saved.phase === 'next') beginWave();
+  else setMode(saved.phase);
+  showStats();
+  draw();
+}
+
+function finishWave() {
+  if (!waveTookDamage) {
+    cleanWaves += 1;
+    points += perfectBonus;
+    saveRecord();
+    showStats();
+  }
+  const phase = wave === campaignLength ? 'victory' : 'upgrade';
+  saveCheckpoint(phase);
+  setMode(phase);
+}
+
+function damageAsteroid(item, damage, fragments) {
+  const glow = asteroidTypes[item.armoredBoss ? 'armored' : item.kind].glow;
+  if (bossShielded(item)) {
+    burst(item.x, item.y, asteroidTypes.orbiter.glow, item.size, 5);
+    playSound('armor');
+    return;
+  }
+  item.health -= damage;
+  if (item.health > 0) {
+    item.flash = .085;
+    burst(item.x, item.y, glow, item.size, 4);
+    playSound('armor');
+    return;
+  }
+  item.hit = true;
+  const major = item.kind === 'boss';
+  burst(item.x, item.y, glow, item.size, major ? 38 : 19);
+  playSound('shatter');
+  if (major || item.kind === 'split' || item.kind === 'metal') fragments.push(...splitAsteroid(item));
+  points += 1;
+  recentKills = recentKills.filter(time => time >= elapsed - 2);
+  recentKills.push(elapsed);
+  if (recentKills.length === 3) {
+    points += 2;
+    recentKills = [];
+    comboUntil = elapsed + 1.1;
+    comboNote.hidden = false;
+  }
+}
+
+function explodeRocket(target, fragments) {
+  const radius = Math.max(36, unit * .12) * (rocketBlastBoost ? 1.25 : 1);
+  burst(target.x, target.y, '255,194,114', radius / 2.15, 26);
+  for (const item of asteroids) {
+    if (item === target || item.hit ||
+        Math.hypot(item.x - target.x, item.y - target.y) > radius + item.size) continue;
+    damageAsteroid(item, 1, fragments);
+  }
+}
+
+function interceptAtTurret(item, dt, fragments) {
+  for (const turret of turrets) {
+    if (turret.destroyed) continue;
+    const {x, y} = turretPosition(turret);
+    const radius = item.size + (turret.shielded ? 19 : 9) * gunScale();
+    if (impactTime({x, y, vx: 0, vy: 0}, item, dt, radius) === Infinity) continue;
+    const shielded = turret.shielded;
+    if (shielded) turret.shielded = false;
+    else turret.destroyed = true;
+    item.hit = true;
+    if (shielded) {
+      burst(x, y, '137,220,255', 14, 16);
+      markImpact(x, y, '#a2e5ff', 'Shield blocked');
+    } else {
+      burst(x, y, '255,167,99', 22, 28);
+      markImpact(x, y, '#ffd09f', 'Turret lost');
+    }
+    playSound('impact');
+    if (item.kind === 'boss' || item.kind === 'metal') fragments.push(...splitAsteroid(item));
+    showStats();
+    return true;
+  }
+  return false;
+}
+
+function markImpact(x, y, color, label) {
+  impactMarks.push({x, y, color, label, until: elapsed + impactDuration});
+}
+
+function mortarCovers(target, item) {
+  if (groundAt(item.x)-item.y-item.size > height*2/3) return false;
+  const dx = Math.abs(item.x - target.x);
+  const dy = target.y - item.y;
+  return dy >= -item.size && Math.hypot(dx, dy) <= mortarRange() + item.size &&
+    dx <= Math.max(0, dy) * Math.tan(Math.PI / 6) + item.size;
+}
+
+function specialTarget(kind) {
+  const travel = specialFlight[kind];
+  const mortar = kind === 'mortar';
+  const candidates = [];
+  for (const item of asteroids) {
+    if (item.hit || item.anchor?.hit || item.y + item.size < 0 ||
+        item.x + item.size < 0 || item.x - item.size > width || (mortar && bossShielded(item))) continue;
+    const body = item.anchor || item;
+    const lead = projectAsteroid(body, travel);
+    const x = Math.max(body.size, Math.min(width - body.size, lead.x));
+    const {y, speed} = lead;
+    if (y + body.size * .65 >= groundAt(x)) continue;
+    if (mortar && (groundAt(body.x) - body.y > height * 2/3 || groundAt(x)-y > height*2/3)) continue;
+    const projected = item.anchor
+      ? orbitPosition({x, y, size: body.size}, item.orbitAngle + travel * 1.65 * (item.slowFactor ?? 1))
+      : {x, y};
+    candidates.push({...projected, size: item.size, speed});
+  }
+  let target = null;
+  let bestScore = -Infinity;
+  for (const candidate of candidates) {
+    let score = candidate.y / height;
+    for (const nearby of candidates) {
+      if (mortar && mortarCovers(candidate, nearby)) score += 2;
+      if (!mortar && Math.hypot(nearby.x - candidate.x, nearby.y - candidate.y) <= slowRadius() + nearby.size) {
+        score += 1 + Math.max(0, nearby.speed) / height * 3;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      target = candidate;
+    }
+  }
+  return target;
+}
+
+function lowThreat(fraction, allowShield = false) {
+  let best = null;
+  for (const item of asteroids) {
+    if (item.hit || item.anchor?.hit || (!allowShield && bossShielded(item)) || item.y+item.size<0 || item.x+item.size<0 || item.x-item.size>width) continue;
+    if (groundAt(item.x)-item.y-item.size > height*fraction) continue;
+    if (!best || item.y+item.size > best.y+best.size) best=item;
+  }
+  return best;
+}
+function fireSpecialWeapons(fragments) {
+  if (laserAt !== null && elapsed >= laserAt) {
+    const target = lowThreat(1/3);
+    if (target) {
+      laserAt = elapsed + specialCooldown.laser;
+      laserBeam = {x:target.x,y:target.y,until:elapsed+.18};
+      damageAsteroid(target,1,fragments);
+    }
+  }
+  if (freezeAt !== null && elapsed >= freezeAt) {
+    const target = closestThreat();
+    if (target) {
+      const {x,y}=auxiliaryMount('freeze');
+      const speed=Math.max(300,height*1.35);
+      const angle=Math.atan2(target.y-y,target.x-x);
+      shots.push({kind:'freeze',x,y:y-14*gunScale(),vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,target,retargets:0});
+      freezeAt=elapsed+specialCooldown.freeze;
+    }
+  }
+  if (repelAt !== null && elapsed >= repelAt && asteroids.some(item => !item.hit && !item.anchor?.hit && !((item.anchor || item).frozenUntil > elapsed) && item.x+item.size>=0 && item.x-item.size<=width && groundAt(item.x)-item.y-item.size<=height/3)) {
+    repelAt = elapsed + specialCooldown.repel;
+    repelFlash = {until:elapsed+repelDuration};
+    const targets = new Set();
+    for (const item of asteroids) {
+      if (item.hit || item.anchor?.hit || item.x+item.size<0 || item.x-item.size>width || groundAt(item.x)-item.y-item.size>height/3) continue;
+      targets.add(item.anchor || item);
+    }
+    for (const item of targets) {
+      if (item.frozenUntil>elapsed) continue;
+      const distance=height*(repelPower?.25:.15)*(item.kind==='boss'?.5:1);
+      item.repelUntil=elapsed+repelDuration;
+      item.repelVelocity=distance/repelDuration;
+      burst(item.x,item.y,'130,255,220',item.size,5);
+    }
+  }
+  if (mortarAt !== null && elapsed >= mortarAt) {
+    const target = specialTarget('mortar');
+    if (target) {
+      mortarAt = elapsed + specialCooldown.mortar;
+      mortarShot = {x: target.x, y: target.y, until: elapsed + specialFlight.mortar};
+      playSound('rocket');
+    }
+  }
+  if (slowAt !== null && elapsed >= slowAt) {
+    const target = specialTarget('slow');
+    if (target) {
+      slowAt = elapsed + specialCooldown.slow;
+      slowShot = {x: target.x, y: target.y, until: elapsed + specialFlight.slow};
+      playSound('armor');
+    }
+  }
+}
+
+function updateSpecialWeapons(fragments) {
+  if (laserBeam && elapsed>=laserBeam.until) laserBeam=null;
+  if (repelFlash && elapsed>=repelFlash.until) repelFlash=null;
+  if (coneFlash && elapsed >= coneFlash.until) coneFlash = null;
+  if (slowField && elapsed >= slowField.until) slowField = null;
+  if (slowShot && elapsed >= slowShot.until) {
+    const {x, y} = slowShot;
+    slowShot = null;
+    slowField = {x, y, until: elapsed + slowFieldDuration};
+    burst(x, y, '126,207,255', 22, 16);
+  }
+  if (!mortarShot || elapsed < mortarShot.until) return;
+  const target = mortarShot;
+  const {x, y} = target;
+  mortarShot = null;
+  coneFlash = {x, y, until: elapsed + .43};
+  burst(x, y, '210,149,255', 22, 28);
+  let directTarget = null;
+  let directDistance = Infinity;
+  for (const item of asteroids) {
+    if (item.hit || item.anchor?.hit) continue;
+    const distance = Math.hypot(item.x - x, item.y - y);
+    if (distance > item.size + Math.max(9, unit * .025) || distance >= directDistance) continue;
+    directTarget = item;
+    directDistance = distance;
+  }
+  if (directTarget) damageAsteroid(directTarget, 4, fragments);
+  for (const item of asteroids) {
+    if (item === directTarget || item.hit || item.anchor?.hit) continue;
+    if (mortarCovers(target, item)) damageAsteroid(item, 2, fragments);
+  }
+}
+
+function firstImpact(shot, dt) {
+  let target = null;
+  let earliest = Infinity;
+  for (const item of asteroids) {
+    if (item.hit || item.anchor?.hit) continue;
+    const time = impactTime(shot, item, dt);
+    if (time >= earliest) continue;
+    target = item;
+    earliest = time;
+  }
+  return target;
+}
+
+function hitWithShot(shot, dt, fragments) {
+  let item = firstImpact(shot, dt);
+  if (!item) return;
+  if (shot.kind === 'freeze') {
+    shot.hit = true;
+    if (!bossShielded(item)) {
+      if (!(item.frozenUntil>elapsed)) item.frozenTwist=item.twist+elapsed*item.spin;
+      item.frozenUntil=elapsed+freezeDuration;
+      item.repelUntil=0;item.repelVelocity=0;
+      burst(item.x,item.y,'160,235,255',item.size,10);
+    }
+    return;
+  }
+  if (shot.piercing && isSmallFragment(item)) {
+    shot.piercing = false;
+    damageAsteroid(item, shot.damage, fragments);
+    item = firstImpact(shot, dt);
+    if (!item) return;
+  }
+  shot.hit = true;
+  damageAsteroid(item, shot.damage, fragments);
+  if (shot.kind === 'rocket') explodeRocket(item, fragments);
+}
+
+function update(dt) {
+  const previousPoints = points;
+  const previousHealth = health;
+  elapsed += dt;
+  pulse = Math.max(0, pulse - dt * 2);
+  if (impactMarks.length) impactMarks = impactMarks.filter(mark => elapsed < mark.until);
+  if (planetHitUntil && elapsed >= planetHitUntil) {
+    planetHitUntil = 0;
+    integrity.classList.toggle('is-hit', false);
+  }
+  if (!waveNote.hidden && elapsed >= waveNoteUntil) waveNote.hidden = true;
+  const turn = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
+  if (turn) {
+    aim = Math.max(-Math.PI - .50, Math.min(.50, aim + turn * dt * 3.3));
+  }
+  if (firingPointer !== null || keys.has('Space')) fire();
+  if (waveSpawned < waveSize() && elapsed >= nextAsteroid) {
+    addWaveAsteroid();
+    nextAsteroid = elapsed + nextSpawnDelay();
+  }
+  moveAsteroids(dt);
+  fireSupport();
+  const fragments = [];
+  updateSpecialWeapons(fragments);
+  fireSpecialWeapons(fragments);
+  for (const shot of shots) {
+    if (shot.kind === 'rocket') guideRocket(shot, dt);
+    if (shot.kind === 'freeze') {
+      if (shot.target?.hit || shot.target?.anchor?.hit) shot.target=null;
+      if (!shot.target && shot.retargets<2) {shot.target=closestThreat();if(shot.target)shot.retargets++;}
+      if (shot.target) {
+        const angle=Math.atan2(shot.target.y-shot.y,shot.target.x-shot.x);
+        const speed=Math.max(300,height*1.35);
+        shot.vx=Math.cos(angle)*speed;shot.vy=Math.sin(angle)*speed;
+      }
+    }
+    shot.x += shot.vx * dt;
+    shot.y += shot.vy * dt;
+    hitWithShot(shot, dt, fragments);
+  }
+  shots = shots.filter(shot => {
+    const padding = shot.kind === 'rocket' ? 32 * gunScale() : 30;
+    return !shot.hit && shot.x > -padding && shot.x < width + padding &&
+      shot.y > -padding && shot.y < height + padding;
+  });
+  for (const item of asteroids) {
+    if (item.hit || item.anchor) continue;
+    if (item.repelUntil > elapsed && item.repelVelocity > 0) continue;
+    if (interceptAtTurret(item, dt, fragments) || item.y + item.size * .65 < groundAt(item.x)) continue;
+    item.hit = true;
+    const major = item.kind === 'boss';
+    const surface = groundAt(item.x);
+    burst(item.x, surface, '255,151,119', item.size, major ? 36 : 18);
+    pulse = major ? .88 : .58;
+    playSound('impact');
+    if (canVibrate && vibration.checked) navigator.vibrate(major ? 140 : 65);
+    waveTookDamage = true;
+    const damage = major ? (wave === 15 ? health : (item.armoredBoss ? 5 : 4)) :
+      (item.kind === 'metal' || item.kind === 'magnetic' ? 3 : ['armored','split','comet'].includes(item.kind) ? 2 : 1);
+    markImpact(item.x, surface, '#ffb09d', `Planet −${Math.min(health, damage)}`);
+    planetHitUntil = elapsed + impactDuration;
+    integrity.classList.toggle('is-hit', true);
+    health = Math.max(0, health - damage);
+    if (health === 0) {
+      setMode('finished');
+      break;
+    }
+  }
+  asteroids = asteroids.filter(item => !item.hit && !item.anchor?.hit).concat(fragments);
+  for (const spark of sparks) {
+    spark.x += spark.vx * dt;
+    spark.y += spark.vy * dt;
+    spark.life -= dt;
+  }
+  sparks = sparks.filter(spark => spark.life > 0);
+  for (const ripple of ripples) ripple.life -= dt;
+  ripples = ripples.filter(ripple => ripple.life > 0);
+  if (points !== previousPoints || health !== previousHealth) {
+    saveRecord();
+    showStats();
+  } else {
+    showRocketTimer();
+    showSpecials();
+  }
+  if (comboUntil && elapsed >= comboUntil) {
+    comboUntil = 0;
+    comboNote.hidden = true;
+  }
+  if (mode === 'playing' && waveSpawned === waveSize() && asteroids.length === 0 &&
+      !mortarShot && !slowShot && !shots.some(shot => shot.kind === 'rocket' || shot.kind === 'freeze')) {
+    if (waveClearAt === null) waveClearAt = elapsed + .44;
+    if (elapsed >= waveClearAt) finishWave();
+  }
+}
+
+function tick(now) {
+  if (mode !== 'playing') return;
+  const dt = prior ? Math.min(.04, (now - prior) / 1000) : 0;
+  prior = now;
+  update(dt);
+  draw();
+  if (mode === 'playing') frame = requestAnimationFrame(tick);
+}
+
+function point(event) {
+  const bounds = canvas.getBoundingClientRect();
+  let x = event.clientX - bounds.left;
+  let y = event.clientY - bounds.top;
+  if (event.pointerType === 'touch') {
+    x = Math.max(0, Math.min(width, x));
+    const offset = Math.min(46, height * .10);
+    const lowerReach = Math.max(0, (y - height * .44) / (height * .28));
+    // Reach the horizon with a thumb still above the surface weapons.
+    y = Math.max(0, Math.min(groundAt(x) - 1, y - offset + lowerReach * (height * .28 + offset)));
+    touchAim = {x, y};
+  } else {
+    y = Math.min(groundAt(x) - 1, y);
+  }
+  const angle = Math.atan2(y - gunY, x - gunX);
+  aim = angle > Math.PI / 2 ? angle - TAU : angle;
+}
+
+function nativeFullscreenAvailable() {
+  return document.fullscreenEnabled && typeof arena.requestFullscreen === 'function';
+}
+
+function updateFullscreen() {
+  const nativeFullscreen = document.fullscreenElement === arena;
+  const expanded = nativeFullscreen || expandedInPage;
+  arena.classList.toggle('is-expanded', expanded);
+  document.body.classList.toggle('game-expanded', expandedInPage);
+  fullscreenButton.setAttribute('aria-pressed', String(expanded));
+  fullscreenButton.textContent = nativeFullscreen ? 'Exit Full Screen'
+    : expandedInPage ? 'Shrink Playfield' : nativeFullscreenAvailable() ? 'Full Screen' : 'Expand Playfield';
+  resize();
+}
+
+async function toggleFullscreen() {
+  if (fullscreenPending) return;
+  if (expandedInPage) {
+    expandedInPage = false;
+    updateFullscreen();
+    return;
+  }
+  fullscreenPending = true;
+  const nativeFullscreen = document.fullscreenElement === arena;
+  try {
+    if (nativeFullscreen) await document.exitFullscreen();
+    else if (nativeFullscreenAvailable()) await arena.requestFullscreen();
+    else expandedInPage = true;
+  } catch (error) {
+    if (!nativeFullscreen && document.fullscreenElement !== arena) expandedInPage = true;
+  } finally {
+    fullscreenPending = false;
+    updateFullscreen();
+  }
+}
+
+fullscreenButton.addEventListener('click', toggleFullscreen);
+resumeSave.addEventListener('click', resumeCheckpoint);
+document.addEventListener('fullscreenchange', updateFullscreen);
+
+canvas.addEventListener('pointerdown', event => {
+  if (mode !== 'playing' || event.button !== 0 || firingPointer !== null) return;
+  firingPointer = event.pointerId;
+  point(event);
+  fire();
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener('pointermove', event => {
+  if (mode !== 'playing') return;
+  if (event.pointerId === firingPointer ||
+      (firingPointer === null && event.pointerType === 'mouse')) point(event);
+});
+function releasePointer(event) {
+  if (firingPointer === event.pointerId) {
+    firingPointer = null;
+    touchAim = null;
+  }
+}
+canvas.addEventListener('pointerup', releasePointer);
+canvas.addEventListener('pointercancel', releasePointer);
+canvas.addEventListener('lostpointercapture', releasePointer);
+canvas.addEventListener('contextmenu', event => event.preventDefault());
+action.addEventListener('click', () => {
+  activateAudio();
+  if (mode === 'playing') setMode('paused');
+  else if (mode === 'paused') setMode('playing');
+  else if (mode === 'ready' || mode === 'finished') start();
+});
+document.getElementById('upgrade-speed').addEventListener('click', () => chooseUpgrade('speed'));
+upgradeMain.addEventListener('click', () => chooseUpgrade('main'));
+upgradeRocket.addEventListener('click', () => chooseUpgrade('rocket'));
+upgradeTurret.addEventListener('click', () => chooseUpgrade('turret'));
+upgradeRepair.addEventListener('click', () => chooseUpgrade('repair'));
+for (const kind of Object.keys(supportUpgrades)) {
+  document.getElementById(`upgrade-${kind}`).addEventListener('click', () => chooseUpgrade(kind));
+}
+upgradeDialog.addEventListener('cancel', event => event.preventDefault());
+victoryDialog.addEventListener('cancel', event => event.preventDefault());
+document.getElementById('continue-endless').addEventListener('click', () => {
+  victoryDialog.close();
+  saveCheckpoint('upgrade');
+  setMode('upgrade');
+});
+document.getElementById('restart-campaign').addEventListener('click', () => {
+  victoryDialog.close();
+  activateAudio();
+  start();
+});
+audioToggle.addEventListener('change', () => {
+  if (masterVolume) masterVolume.gain.value = audioToggle.checked ? .23 : 0;
+  if (audioToggle.checked) activateAudio();
+  try { localStorage.setItem(audioKey, audioToggle.checked ? 'on' : 'off'); } catch (error) {}
+});
+vibration.addEventListener('change', () => {
+  try { localStorage.setItem(vibrationKey, vibration.checked ? 'on' : 'off'); } catch (error) {}
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && expandedInPage && !upgradeDialog.open && !victoryDialog.open) {
+    event.preventDefault();
+    expandedInPage = false;
+    updateFullscreen();
+    return;
+  }
+  if (mode !== 'playing') return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.code === 'Space') {
+    event.preventDefault();
+    keys.add(event.code);
+    if (event.code === 'Space') fire();
+  }
+  if (event.key === 'Escape') setMode('paused');
+});
+document.addEventListener('keyup', event => keys.delete(event.code));
+window.addEventListener('blur', releaseControls);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && mode === 'playing') setMode('paused');
+});
+if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
+else window.addEventListener('resize', resize);
+showStats();
+offerCheckpoint();
+updateFullscreen();
+</script>
+
+
+</body></html>
