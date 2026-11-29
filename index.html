@@ -65,19 +65,24 @@ header p {max-width: 30ch; color: var(--muted); margin: 0}
 }
 .arena-buttons {display: flex; gap: 8px; padding: 8px 12px}
 .arena-buttons button {width: auto; min-height: 40px; white-space: nowrap; font-size: 13px; padding: 7px 11px}
-.arena-buttons button[hidden], .special-status[hidden], .special-status span[hidden] {display: none}
-.special-status {grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 8px 7px}
-.special-status span {padding: 4px 9px; border-radius: 5px; font-size: 13px; color: #f1d6ff; background: #2d204e}
-#slow-status, #freeze-status {color: #b5e8ff; background: #163a55}
-#laser-status {color: #ffc4a5; background: #492b28}
-#repel-status {color: #a6ffe1; background: #184039}
+.arena-buttons button[hidden], .special-status[hidden], .weapon-status[hidden] {display: none}
+.special-status {grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; padding: 2px 7px 6px}
+.weapon-status {width: 34px; height: 34px; position: relative; flex: 0 0 auto; color: var(--weapon-color); background: #0b1524; border-radius: 50%; pointer-events: none}
+.weapon-ring {position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-width: 2.5}
+.ring-track {stroke: #354459}
+.ring-progress {stroke: currentColor; stroke-linecap: round}
+.weapon-symbol {position: absolute; width: 55%; height: 55%; inset: 22.5%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: .65}
+.weapon-status.is-ready .weapon-symbol {opacity: 1}
+.weapon-status.is-ready {box-shadow: inset 0 0 8px color-mix(in srgb, var(--weapon-color) 24%, transparent)}
+.weapon-status.is-destroyed {opacity: .35}
+.weapon-status.is-destroyed::after {content: ''; position: absolute; left: 5px; right: 5px; height: 2px; top: calc(50% - 1px); background: #ff9484; transform: rotate(-45deg)}
+@media (max-width: 390px) {.special-status {gap: 3px; padding-inline: 4px}.weapon-status {width: 30px; height: 30px}}
+@media (max-width: 340px) {.special-status {gap: 2px; padding-inline: 3px}.weapon-status {width: 27px; height: 27px}}
 .icon-laser {color: #ffad83}
 .icon-freeze {color: #b9efff}
 .icon-repel {color: #9ff6d9}
-.special-status {gap: 3px 5px}
-.special-status span {font-size: 11px; padding: 3px 6px}
 #upgrade-dialog {overscroll-behavior: contain}
-.terminal.has-specials:not(.is-expanded) .stage {height: clamp(230px, calc(100svh - 145px), 1000px)}
+.terminal.has-specials:not(.is-expanded) .stage {height: clamp(230px, calc(100svh - 156px), 1000px)}
 .combo-note {position: absolute; top: 83px; right: 12px; padding: 4px 8px; border-radius: 6px;
   color: #b8ffe8; background: #122a28e8; font-size: 13px; font-weight: 700; pointer-events: none}
 .metric {display: grid; gap: 4px; min-width: 0}
@@ -155,14 +160,6 @@ button:focus-visible {outline: 2px solid white; outline-offset: 2px}
 .radar-key {display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none}
 .radar-key li {font-size: 13px; color: var(--muted)}
 .radar-key li::before {content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: var(--rock); transform: rotate(45deg)}
-.support-status {
-  position: absolute; right: 9px; top: 52px; display: flex; flex-wrap: wrap; gap: 2px 12px;
-  max-width: calc(100% - 18px); margin: 0; padding: 3px 7px; border-radius: 5px;
-  color: var(--muted); background: #091524e8; font-size: 12px; font-variant-numeric: tabular-nums; pointer-events: none;
-}
-.support-status[hidden] {display: none}
-#rocket-timer {color: #ffd196}
-#turret-counter {color: #a2d1ff}
 .vibration {display: flex; width: fit-content; align-items: center; gap: 9px; min-height: 34px; color: var(--muted); font-size: 14px; cursor: pointer}
 .vibration[hidden] {display: none}
 .vibration input {width: 17px; height: 17px; margin: 0; accent-color: var(--mint)}
@@ -207,7 +204,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
   h1 {margin-bottom: 5px; letter-spacing: -.055em; font-size: clamp(30px, 8vw, 46px)}
   header p {max-width: none; font-size: 15px}
   .stage {height: clamp(230px, calc(100svh - 167px), 880px)}
-  .terminal.has-specials:not(.is-expanded) .stage {height: clamp(230px, calc(100svh - 200px), 880px)}
+  .terminal.has-specials:not(.is-expanded) .stage {height: clamp(230px, calc(100svh - 211px), 880px)}
   .terminal {border-radius: 16px}
   .hud {min-height: 47px; padding: 6px 10px; gap: 8px}
   .arena-buttons {padding: 1px 8px 7px; gap: 6px}
@@ -244,12 +241,16 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <button type="button" id="resume-save" hidden="">Resume Game</button>
         <button type="button" id="fullscreen" class="secondary" aria-pressed="false">Full Screen</button>
       </div>
-      <div id="special-status" class="special-status" aria-label="Automatic weapons" hidden="">
-        <span id="mortar-status" hidden=""></span>
-        <span id="slow-status" hidden=""></span>
-        <span id="laser-status" hidden></span>
-        <span id="freeze-status" hidden></span>
-        <span id="repel-status" hidden></span>
+      <div id="special-status" class="special-status" aria-label="Weapon recharge" hidden>
+        <div id="weapon-main" class="weapon-status" style="--weapon-color:#92f4d6" role="img" aria-label="Main Cannon" title="Main Cannon" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M8 18v-6m8 6v-6M8 8V3m8 5V3"></path></svg></div>
+        <div id="weapon-rocket" class="weapon-status" style="--weapon-color:#ff9d83" role="img" aria-label="Homing Rocket" title="Homing Rocket" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c3-2 6-2 7-2 0 2 0 5-2 8l-6 7-5-5zM9 8H5l-3 4 6 1m8 1v4l-4 3-1-6M7 16l-4 4"></path><circle cx="16" cy="7" r="1.5"></circle></svg></div>
+        <div id="weapon-turret1" class="weapon-status" style="--weapon-color:#a2d1ff" role="img" aria-label="Left Auto Turret" title="Left Auto Turret" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7"></path></svg></div>
+        <div id="weapon-turret2" class="weapon-status" style="--weapon-color:#a2d1ff" role="img" aria-label="Right Auto Turret" title="Right Auto Turret" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7"></path></svg></div>
+        <div id="weapon-mortar" class="weapon-status" style="--weapon-color:#e6b6ff" role="img" aria-label="Auto Mortar" title="Auto Mortar" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16m-13 0 2-5h6l2 5M9 15l4-10 5 2-3 8m-4-11 8 3M20 2h1"></path></svg></div>
+        <div id="weapon-slow" class="weapon-status" style="--weapon-color:#79caff" role="img" aria-label="Auto Slow Field" title="Auto Slow Field" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 12l3.5-2V6m12.5 6-3.5 2v4"></path></svg></div>
+        <div id="weapon-laser" class="weapon-status" style="--weapon-color:#ffb783" role="img" aria-label="Mini Laser" title="Mini Laser" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1"/></svg></div>
+        <div id="weapon-freeze" class="weapon-status" style="--weapon-color:#b9efff" role="img" aria-label="Freeze Missile" title="Freeze Missile" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></div>
+        <div id="weapon-repel" class="weapon-status" style="--weapon-color:#9ff6d9" role="img" aria-label="Repulsion Pulse" title="Repulsion Pulse" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4"/></svg></div>
       </div>
     </div>
     <div class="stage">
@@ -257,7 +258,6 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
       <div id="wave-note" class="wave-note" role="status" hidden=""></div>
       <div id="combo-note" class="combo-note" hidden="">Combo +2</div>
       <p id="status" role="status"></p>
-      <p id="support-status" class="support-status" hidden=""><span id="rocket-timer" hidden=""></span><span id="turret-counter" hidden="">Turrets 0/2</span></p>
     </div>
     <dialog id="upgrade-dialog" aria-labelledby="upgrade-title" aria-describedby="upgrade-intro">
       <h2 id="upgrade-title">Wave Cleared</h2>
@@ -274,11 +274,11 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         </button>
         <button id="upgrade-rocket" type="button">
           <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c3-2 6-2 7-2 0 2 0 5-2 8l-6 7-5-5zM9 8H5l-3 4 6 1m8 1v4l-4 3-1-6M7 16l-4 4"></path><circle cx="16" cy="7" r="1.5"></circle></svg>
-          <strong>Homing Rocket</strong><span id="rocket-details">Launches every 5s. Damages nearby asteroids.</span>
+          <strong>Homing Rocket</strong><span id="rocket-details">Launches every ~5.9s. Damages nearby asteroids.</span>
         </button>
         <button id="upgrade-rocket-speed" type="button" hidden="">
           <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 16 6-8 3-1-1 4-7 7zM8 6H3m4 5H2m6 9H5m5-4-3 3"></path><path d="m12 4 2-2"></path></svg>
-          <strong>Faster Rockets</strong><span>Launches every 4s.</span>
+          <strong>Faster Rockets</strong><span>Launches every ~4.7s.</span>
         </button>
         <button id="upgrade-rocket-power" type="button" hidden="">
           <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.4 5.8 6.3.4-4.8 4.2 1.5 6.1-5.4-3.3-5.4 3.3 1.5-6.1-4.8-4.2 6.3-.4z"></path></svg>
@@ -298,7 +298,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         </button>
         <button id="upgrade-turret-speed" type="button" hidden="">
           <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M4 20l2-4h12l2 4M10 16v-3h5m-1 0 4-6 3 2-3 5M2 6h6m-4 4h6"></path></svg>
-          <strong>Faster Turrets</strong><span>Turrets fire every 0.85s.</span>
+          <strong>Faster Turrets</strong><span>Turrets fire every 1s.</span>
         </button>
         <button id="upgrade-turret-double" type="button" hidden="">
           <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15V6h3v9m2 0V6h3v9M9.5 2v1m5 0V2"></path></svg>
@@ -318,11 +318,11 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         </button>
         <button id="upgrade-mortar" type="button" hidden="">
           <svg class="upgrade-icon icon-mortar" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16m-13 0 2-5h6l2 5M9 15l4-10 5 2-3 8m-4-11 8 3M20 2h1"></path></svg>
-          <strong>Auto Mortar</strong><span>Targets clusters within the lower two-thirds. Cone blast. Reloads in 12s.</span>
+          <strong>Auto Mortar</strong><span>Targets clusters within the lower two-thirds. Cone blast. Reloads in ~14.1s.</span>
         </button>
         <button id="upgrade-slow" type="button" hidden="">
           <svg class="upgrade-icon icon-slow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 12l3.5-2V6m12.5 6-3.5 2v4"></path></svg>
-          <strong>Auto Slow Field</strong><span>Launches a slow charge. The field lasts 4s. Reloads in 15s.</span>
+          <strong>Auto Slow Field</strong><span>Launches a slow charge. The field lasts 4s. Reloads in ~17.6s.</span>
         </button>
         <button id="upgrade-slow-flight" type="button" hidden>
           <svg class="upgrade-icon icon-slow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 19 3M4 12l8 8M8 8l8 8M12 4l8 8"/><circle cx="18" cy="6" r="3"/></svg>
@@ -330,15 +330,15 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         </button>
         <button id="upgrade-laser" type="button" hidden>
           <svg class="upgrade-icon icon-laser" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1"/></svg>
-          <strong>Mini Laser</strong><span>1 damage every 0.8s. Protects the lower third.</span>
+          <strong>Mini Laser</strong><span>1 damage every ~0.94s. Protects the lower third.</span>
         </button>
         <button id="upgrade-freeze" type="button" hidden>
           <svg class="upgrade-icon icon-freeze" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg>
-          <strong>Freeze Missile</strong><span>Stops one asteroid for 3s. Reloads in 8s.</span>
+          <strong>Freeze Missile</strong><span>Stops one asteroid for 3s. Reloads in ~9.4s.</span>
         </button>
         <button id="upgrade-repel" type="button" hidden>
           <svg class="upgrade-icon icon-repel" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4"/></svg>
-          <strong>Repulsion Pulse</strong><span>Pushes threats away without damage. Reloads in 15s.</span>
+          <strong>Repulsion Pulse</strong><span>Pushes threats away without damage. Reloads in ~17.6s.</span>
         </button>
         <button id="upgrade-repel-power" type="button" hidden>
           <svg class="upgrade-icon icon-repel" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20 12 12l8 8M4 12l8-8 8 8"/></svg>
@@ -385,11 +385,10 @@ const arena = document.getElementById('arena');
 const fullscreenButton = document.getElementById('fullscreen');
 const resumeSave = document.getElementById('resume-save');
 const specialStatus = document.getElementById('special-status');
-const mortarStatus = document.getElementById('mortar-status');
-const slowStatus = document.getElementById('slow-status');
-const laserStatus = document.getElementById('laser-status');
-const freezeStatus = document.getElementById('freeze-status');
-const repelStatus = document.getElementById('repel-status');
+const weaponIndicators = Object.fromEntries(["main","rocket","turret1","turret2","mortar","slow","laser","freeze","repel"].map(key => {
+  const node = document.getElementById('weapon-' + key);
+  return [key, {node, ring: node.querySelector('.ring-progress'), progress: -1, label: ''}];
+}));
 const comboNote = document.getElementById('combo-note');
 const action = document.getElementById('action');
 const status = document.getElementById('status');
@@ -408,9 +407,6 @@ const upgradeMain = document.getElementById('upgrade-main');
 const waveBonus = document.getElementById('wave-bonus');
 const waveMode = document.getElementById('wave-mode');
 const victoryDialog = document.getElementById('victory-dialog');
-const supportStatus = document.getElementById('support-status');
-const rocketTimer = document.getElementById('rocket-timer');
-const turretCounter = document.getElementById('turret-counter');
 const vibration = document.getElementById('vibration');
 const audioToggle = document.getElementById('sound');
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
@@ -452,9 +448,11 @@ const checkpointKey = 'obrona-planety-zapis-fali';
 const objectScale = .85;
 const specialCooldown = {mortar: 12, slow: 15, laser: .8, freeze: 8, repel: 15};
 const specialFlight = {mortar: .46, slow: 1.15};
-const freezeDuration = 3;
+// Slow simulation uniformly so targeting and collisions remain consistent.
+const gameTempo = .85;
+const freezeDuration = 3 * gameTempo;
 const repelDuration = .35;
-const slowFieldDuration = 4;
+const slowFieldDuration = 4 * gameTempo;
 const impactDuration = .85;
 const soundEffects = {
   armor: [[0, 380, 150, .085, 'square']],
@@ -1337,42 +1335,50 @@ function showStats() {
   recordLabel.value = record;
   integrity.setAttribute('aria-label', `Planet health ${health} of ${maxPlanetHealth}`);
   segments.forEach((part, index) => part.classList.toggle('lost', index >= health));
-  supportStatus.hidden = nextRocketAt === null && turrets.length === 0;
-  rocketTimer.hidden = nextRocketAt === null;
-  turretCounter.hidden = turrets.length === 0;
-  turretCounter.textContent = `Turrets ${turrets.filter(turret => !turret.destroyed).length}/${turretPositions.length}`;
   showSpecials();
-  showRocketTimer();
 }
 
-function showRocketTimer() {
-  if (nextRocketAt === null) return;
-  const seconds = Math.max(0, Math.min(rocketInterval, Math.ceil(nextRocketAt - elapsed)));
-  const rockets = rocketCount === 2 ? 'Rockets' : 'Rocket';
-  const label = mode === 'finished' ? `Rockets per volley ${rocketCount}`
-    : seconds > 0 ? `${rockets} in ${seconds}s` : 'Rockets ready';
-  if (rocketTimer.textContent !== label) rocketTimer.textContent = label;
+function updateWeaponIndicator(key, label, readyAt, cooldown, destroyed = false) {
+  const indicator = weaponIndicators[key];
+  const visible = readyAt !== null;
+  if (indicator.node.hidden === visible) indicator.node.hidden = !visible;
+  if (!visible) return;
+  const progress = destroyed ? 0 : Math.max(0, Math.min(1, 1 - (readyAt - elapsed) / cooldown));
+  const percent = Math.round(progress * 100);
+  if (indicator.progress !== percent) {
+    indicator.ring.setAttribute('stroke-dasharray', percent + ' 100');
+    indicator.progress = percent;
+  }
+  const ready = !destroyed && elapsed >= readyAt;
+  indicator.node.classList.toggle('is-ready', ready);
+  indicator.node.classList.toggle('is-destroyed', destroyed);
+  const description = label + (destroyed ? ' · Destroyed' : ready ? ' · Ready' : ' · Recharging');
+  if (indicator.label !== description) {
+    indicator.node.setAttribute('aria-label', description);
+    indicator.node.title = description;
+    indicator.label = description;
+  }
 }
 
 function showSpecials() {
-  const available = [mortarAt,slowAt,laserAt,freezeAt,repelAt].some(t => t !== null);
-  if (specialStatus.hidden === available) {
-    specialStatus.hidden = !available;
-    arena.classList.toggle('has-specials', available);
+  if (specialStatus.hidden) {
+    specialStatus.hidden = false;
+    arena.classList.add('has-specials');
   }
-  for (const [kind, label, indicator, readyAt, state] of [
-    ['mortar', 'Auto Mortar', mortarStatus, mortarAt, mortarShot ? 'Firing' : ''],
-    ['slow', 'Auto Slow', slowStatus, slowAt, slowShot ? 'In flight' : slowField ? 'Field active' : ''],
-    ['laser', 'Mini Laser', laserStatus, laserAt, laserBeam ? 'Firing' : ''],
-    ['freeze', 'Freeze', freezeStatus, freezeAt, shots.some(shot => shot.kind === 'freeze') ? 'In flight' : ''],
-    ['repel', 'Pulse', repelStatus, repelAt, repelFlash ? 'Active' : '']
-  ]) {
-    indicator.hidden = readyAt === null;
-    if (readyAt === null) continue;
-    const remaining = Math.max(0, Math.min(Math.ceil(specialCooldown[kind]), Math.ceil(readyAt - elapsed)));
-    const text = `${label} · ${state || (remaining ? `${remaining}s` : 'Ready')}`;
-    if (indicator.textContent !== text) indicator.textContent = text;
+  updateWeaponIndicator('main', 'Main Cannon', nextShot, mainReload());
+  updateWeaponIndicator('rocket', rocketCount === 2 ? 'Twin Rockets' : 'Homing Rocket', nextRocketAt, rocketInterval);
+  for (let i = 0; i < turretPositions.length; i++) {
+    const turret = turrets[i];
+    updateWeaponIndicator('turret' + (i + 1), i === 0 ? 'Left Auto Turret' : 'Right Auto Turret',
+      turret ? turret.nextShotAt : null, turretInterval, Boolean(turret?.destroyed));
   }
+  for (const [kind, label, readyAt] of [
+    ['mortar', 'Auto Mortar', mortarAt],
+    ['slow', 'Auto Slow Field', slowAt],
+    ['laser', 'Mini Laser', laserAt],
+    ['freeze', 'Freeze Missile', freezeAt],
+    ['repel', 'Repulsion Pulse', repelAt]
+  ]) updateWeaponIndicator(kind, label, readyAt, specialCooldown[kind]);
 }
 
 function releaseControls() {
@@ -1408,7 +1414,6 @@ function setMode(next) {
       waveNote.hidden = true;
       status.textContent = `Planet lost. Final score ${points}.`;
       action.textContent = 'Play Again';
-      showRocketTimer();
       clearCheckpoint();
     }
   }
@@ -1471,7 +1476,7 @@ function beginWave() {
     turret.shielded = turretShield && !turret.destroyed;
   });
   waveNote.textContent = titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`;
-  waveNoteUntil = elapsed + 4;
+  waveNoteUntil = elapsed + 4 * gameTempo;
   waveNote.hidden = false;
   showStats();
   setMode('playing');
@@ -1522,7 +1527,7 @@ function showUpgrades() {
   document.getElementById('main-details').textContent = details;
   upgradeRocket.disabled = nextRocketAt !== null;
   document.getElementById('rocket-details').textContent = upgradeRocket.disabled
-    ? 'Already unlocked.' : 'Launches every 5s. Damages nearby asteroids.';
+    ? 'Already unlocked.' : 'Launches every ~5.9s. Damages nearby asteroids.';
   upgradeTurret.disabled = turrets.length === turretPositions.length;
   document.getElementById('turret-title').textContent = turrets.length === 1
     ? 'Second Auto Turret' : 'Auto Turret';
@@ -1751,9 +1756,11 @@ function splitAsteroid(item) {
   }));
 }
 
+function mainReload() { return .075 + .085 * .82 ** reloadLevel; }
+
 function fire() {
   if (elapsed < nextShot) return;
-  nextShot = elapsed + .075 + .085 * .82 ** reloadLevel;
+  nextShot = elapsed + mainReload();
   const speed = Math.max(unit * 1.75, height * 1.65);
   for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
     const side = barrel * gunScale();
@@ -2409,7 +2416,6 @@ function update(dt) {
     saveRecord();
     showStats();
   } else {
-    showRocketTimer();
     showSpecials();
   }
   if (comboUntil && elapsed >= comboUntil) {
@@ -2425,7 +2431,7 @@ function update(dt) {
 
 function tick(now) {
   if (mode !== 'playing') return;
-  const dt = prior ? Math.min(.04, (now - prior) / 1000) : 0;
+  const dt = prior ? Math.min(.04, (now - prior) / 1000) * gameTempo : 0;
   prior = now;
   update(dt);
   draw();
