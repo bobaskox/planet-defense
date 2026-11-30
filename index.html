@@ -479,6 +479,12 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <section class="upgrade-group" style="--group-color:#9ff6d9" aria-label="Synergies">
           <h3 class="upgrade-group-title">Synergies</h3>
           <div class="upgrade-group-options">
+          <button id="upgrade-syn-electromagnetic" type="button" hidden><svg class="upgrade-icon" style="color:#ffcd65" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/><circle cx="12" cy="12" r="10"/></svg><strong>Synergy: Electromagnetic Field</strong><span>Electric Shock slows targets by 25% while shocked. Slow Field deals +0.5 electric damage per second.</span></button>
+          <button id="upgrade-syn-firestorm" type="button" hidden><svg class="upgrade-icon" style="color:#ff9d83" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 6 8 8 8 14a8 8 0 0 1-16 0c0-4 3-7 5-10 0 3 1 4 3 5zM4 20h16"/></svg><strong>Synergy: Firestorm</strong><span>Mortar ignites enemies for 2s. Incendiary missiles also deal 1 damage in an upward cone.</span></button>
+          <button id="upgrade-syn-cryo-pulse" type="button" hidden><svg class="upgrade-icon" style="color:#b9efff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v12M5 5l14 7M5 12l14-7M3 22q9-10 18 0"/></svg><strong>Synergy: Cryo Pulse</strong><span>Cryo missiles push targets upward by 5% before freezing. Pulses freeze enemies for 1s.</span></button>
+          <button id="upgrade-syn-ion-weapons" type="button" hidden><svg class="upgrade-icon" style="color:#ffcd65" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21 15 8M13 2l-4 9h6l-2 8 9-12h-6z"/></svg><strong>Synergy: Ion Weapons</strong><span>Mini Lasers shock for 1 extra damage over 2s. Electric Shock fires a short-range laser with every volley.</span></button>
+          <button id="upgrade-syn-shockwave" type="button" hidden><svg class="upgrade-icon" style="color:#a0ffe4" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M2 12a10 10 0 0 1 20 0M3 20q9-10 18 0M12 2v4"/></svg><strong>Synergy: Shockwave</strong><span>Missile blasts push enemies by 3% of the field. Pulses cause 0.5 area damage around each affected asteroid (once per target).</span></button>
+          <button id="upgrade-syn-energy-shield" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6zM13 6 8 13h5l-2 5 6-8h-5z"/></svg><strong>Synergy: Energy Shield</strong><span>Charged Force Field shocks nearby enemies for 0.5 damage/s. Electric Shock projectiles pass through one intervening asteroid.</span></button>
           <button id="upgrade-gravity-synergy" type="button" hidden>
           <svg class="upgrade-icon" style="color:#9ff6d9" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M4 8l16 8M4 16l16-8M9 6l3-3 3 3"/></svg>
           <strong>Synergy: Gravity Control</strong><span>Pulse slows threats by 50% for 3s. Slow Field gently pushes each threat once by 2% of the playfield.</span>
@@ -670,8 +676,9 @@ let laserBeams = [], repelFlash = null, repelEchoAt = null;
 let recentKills = [];
 let comboUntil = 0;
 
-const defaultTech = () => ({"rocketCluster":false,"rocketIncendiary":false,"mortarWide":false,"mortarSpeed":false,"mortarEcho":false,"slowDuration":false,"slowWide":false,"slowDeep":false,"laserRange":false,"laserSpeed":false,"laserChain":false,"freezeDuration":false,"freezeDouble":false,"freezeFragile":false,"freezeBlast":false,"repelRange":false,"repelSpeed":false,"plasmaChain":false,"plasmaDuration":false,"plasmaSpeed":false,"nanoSpeed":false,"nanoPower":false,"nanoTurret":false,"forceField":false,"mortarPower":0,"slowPower":0,"laserPower":0,"repelDamage":0,"plasmaImpact":0,"plasmaVoltage":0,"shieldDue":[],"turretRepairAt":null});
+const defaultTech = () => ({"synElectromagnetic":false,"synFirestorm":false,"synCryoPulse":false,"synIonWeapons":false,"synShockwave":false,"synEnergyShield":false,"rocketCluster":false,"rocketIncendiary":false,"mortarWide":false,"mortarSpeed":false,"mortarEcho":false,"slowDuration":false,"slowWide":false,"slowDeep":false,"laserRange":false,"laserSpeed":false,"laserChain":false,"freezeDuration":false,"freezeDouble":false,"freezeFragile":false,"freezeBlast":false,"repelRange":false,"repelSpeed":false,"plasmaChain":false,"plasmaDuration":false,"plasmaSpeed":false,"nanoSpeed":false,"nanoPower":false,"nanoTurret":false,"forceField":false,"mortarPower":0,"slowPower":0,"laserPower":0,"repelDamage":0,"plasmaImpact":0,"plasmaVoltage":0,"shieldDue":[],"turretRepairAt":null});
 let tech=defaultTech(), mortarEchoShot=null;
+let upgradeOffers=[], investments={}, randomWaveKinds=[];
 function cooldown(kind) {
   if(kind==='plasma')return (tech.plasmaSpeed?4:5)*gameTempo;
   if(kind==='nano')return (tech.nanoSpeed?15:20)*gameTempo;
@@ -688,6 +695,12 @@ function shieldCharges(){return tech.forceField?2-tech.shieldDue.length:0;}
 function rechargeShield(){tech.shieldDue=tech.shieldDue.filter(t=>t>elapsed);}
 function queueShieldCharge(){const last=tech.shieldDue[tech.shieldDue.length-1]??elapsed;tech.shieldDue.push(Math.max(elapsed,last)+shieldRecharge);}
 const supportUpgrades = {
+  'syn-electromagnetic':{available:()=>(plasmaAt!==null&&slowAt!==null)&&!tech.synElectromagnetic,apply:()=>{tech.synElectromagnetic=true;}},
+  'syn-firestorm':{available:()=>(mortarAt!==null&&rocketBurn)&&!tech.synFirestorm,apply:()=>{tech.synFirestorm=true;}},
+  'syn-cryo-pulse':{available:()=>(freezeAt!==null&&repelAt!==null)&&!tech.synCryoPulse,apply:()=>{tech.synCryoPulse=true;}},
+  'syn-ion-weapons':{available:()=>(laserAt!==null&&plasmaAt!==null)&&!tech.synIonWeapons,apply:()=>{tech.synIonWeapons=true;}},
+  'syn-shockwave':{available:()=>(nextRocketAt!==null&&repelAt!==null)&&!tech.synShockwave,apply:()=>{tech.synShockwave=true;}},
+  'syn-energy-shield':{available:()=>(tech.forceField&&plasmaAt!==null)&&!tech.synEnergyShield,apply:()=>{tech.synEnergyShield=true;}},
   'rocket-cluster':{available:()=>(nextRocketAt!==null)&&!tech.rocketCluster,apply:()=>{tech.rocketCluster=true;}},
   'rocket-incendiary':{available:()=>(rocketBurn)&&!tech.rocketIncendiary,apply:()=>{tech.rocketIncendiary=true;}},
   'rocket-triple':{available:()=>(nextRocketAt!==null && rocketCount===2),apply:()=>{rocketCount=3;}},
@@ -1450,7 +1463,7 @@ function slowShotPosition() {
 function slowTravelRadius() { return slowRadius(); }
 function drawSpecialEffects() {
   for (const laserBeam of laserBeams) {
-    const {x,y} = auxiliaryMount(laserBeam.kind);
+    const {x,y} = laserBeam.from||auxiliaryMount(laserBeam.kind);
     ctx.save(); ctx.globalAlpha = Math.max(0, (laserBeam.until-elapsed)/.18);
     ctx.beginPath(); ctx.moveTo(laserBeam.from?.x??x,laserBeam.from?.y??(y-12*gunScale())); ctx.lineTo(laserBeam.x,laserBeam.y);
     ctx.strokeStyle='#ff895f'; ctx.lineWidth=4; ctx.shadowColor='#ff8057'; ctx.shadowBlur=12; ctx.stroke();
@@ -1754,6 +1767,33 @@ function baseWaveSize() {
   return isBossWave() ? Math.min(17, 9 + Math.floor(wave / 5)) : Math.min(24, 7 + wave);
 }
 
+function planRandomWave(n,profile,count){
+  if(n<=2){
+    const kinds=n===1?['fast','fast','fast','fast','fast','armored']:['fast','fast','armored','fast','fast','split','fast'];
+    // Keep the first two enemies simple; shuffle the rest.
+    for(let i=kinds.length-1;i>2;i--){const j=2+Math.floor(Math.random()*(i-1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]];}
+    return kinds;
+  }
+  const weights={fast:5,armored:2,split:2,fragment:2};
+  if(n>=7)weights.metal=1.5;
+  if(n>=8)weights.zigzag=1.7;
+  if(n>=9)weights.comet=1.7;
+  if(n>=12)weights.magnetic=1.2;
+  if(profile==='splitOnly')weights.split*=3;
+  if(profile==='shower')weights.fragment*=3;
+  if(profile==='formation')weights.armored*=3;
+  const kinds=[];
+  const magneticLimit=n<18?1:2;
+  let magnets=0;
+  while(kinds.length<count){
+    const choices=Object.keys(weights).filter(k=>k!=='magnetic'||(magnets<magneticLimit&&kinds.length<=count-3));
+    const k=weightedChoice(choices,k=>weights[k]);
+    if(k==='magnetic'){kinds.push(k,'fragment',Math.random()<.5?'fragment':'fast');magnets++;}
+    else kinds.push(k);
+  }
+  return kinds;
+}
+
 function beginWave() {
   upgradesRemaining = 0;
   const bossProfiles = ['giant', 'shielded', 'splitting'];
@@ -1779,6 +1819,7 @@ function beginWave() {
     mixed: 'Mixed Asteroids',
     sides: 'Two-Sided Attack'
   };
+  randomWaveKinds=isBossWave()?[]:planRandomWave(wave,waveProfile,waveSize());
   waveSpawned = 0;
   waveClearAt = null;
   waveTookDamage = false;
@@ -1829,6 +1870,7 @@ function start() {
   rocketCount = 1;
   rocketBlastBoost = rocketBurn = false;
   tech=defaultTech();
+  investments={};upgradeOffers=[];
   turrets = [];
   turretInterval = 1.2;
   turretDouble = false;
@@ -1844,12 +1886,51 @@ function start() {
 
 function upgradeAllowance(waveNumber) { return waveNumber % 5 === 0 ? 2 : 1; }
 
+const unlockFamilies={rocket:'rocket',turret:'turret',mortar:'mortar',slow:'slow',laser:'laser',freeze:'freeze',repel:'repel',plasma:'plasma',nanobots:'nano'};
+function familyOf(key){
+  if(['speed','main','main-power','piercing'].includes(key))return 'main';
+  if(key==='nanobots')return 'nano';
+  return key.split('-')[0];
+}
+function eligibleUpgrades(){
+  return ['speed',...(mainShots<4?['main']:[]),...(health<maxPlanetHealth?['repair']:[]),...(nextRocketAt===null?['rocket']:[]),...(turrets.length<turretPositions.length?['turret']:[]),...Object.keys(supportUpgrades).filter(key=>supportUpgrades[key].available())];
+}
+function offerCategory(key){
+  if(key==='repair'||key==='force-field'||key.startsWith('syn-')||key==='gravity-synergy'||key==='nanobots'||key.startsWith('nano-'))return 'utility';
+  if(Object.hasOwn(unlockFamilies,key)&&!(key==='turret'&&turrets.length))return 'new';
+  return 'owned';
+}
+function weightedChoice(items,weight){
+  let roll=Math.random()*items.reduce((sum,k)=>sum+weight(k),0);
+  for(const key of items){roll-=weight(key);if(roll<0)return key;}
+  return items[items.length-1];
+}
+function rollUpgradeOffers(){
+  const pool=eligibleUpgrades(), result=[];
+  while(result.length<3 && pool.length){
+    const categories=['owned','new','utility'].filter(cat=>pool.some(key=>offerCategory(key)===cat));
+    const category=weightedChoice(categories,cat=>({owned:65,new:25,utility:10+(health<=3?20:health<=5?10:0)})[cat]);
+    const choices=pool.filter(key=>offerCategory(key)===category);
+    const key=weightedChoice(choices,k=>{
+      if(k==='repair')return health<=3?8:health<=5?3:1;
+      const family=familyOf(k), count=choices.filter(x=>familyOf(x)===family).length;
+      return (1+Math.min(3,(investments[family]||0)*.35))/count;
+    });
+    result.push(key);pool.splice(pool.indexOf(key),1);
+  }
+  return result;
+}
+function ensureUpgradeOffers(){
+  const eligible=new Set(eligibleUpgrades());
+  if(upgradeOffers.length===3&&new Set(upgradeOffers).size===3&&upgradeOffers.every(key=>eligible.has(key)))return;
+  upgradeOffers=rollUpgradeOffers();
+}
 function showUpgrades() {
   upgradeTitle.textContent = `Wave ${wave} Cleared`;
   const total = upgradeAllowance(wave);
   document.getElementById('upgrade-intro').textContent = total === 2
     ? `Boss bonus! Choose upgrade ${total - upgradesRemaining + 1} of 2. (${upgradesRemaining} remaining)`
-    : 'Choose one upgrade for the next wave.';
+    : 'Choose one of three upgrades for the next wave.';
   waveBonus.hidden = waveTookDamage;
   waveBonus.textContent = `Perfect Defense +${perfectBonus}`;
   upgradeRepair.hidden = health === maxPlanetHealth;
@@ -1883,12 +1964,15 @@ function showUpgrades() {
   for (const [kind, upgrade] of Object.entries(supportUpgrades)) {
     document.getElementById(`upgrade-${kind}`).hidden = !upgrade.available();
   }
+  ensureUpgradeOffers();
+  for(const button of upgradeDialog.querySelectorAll('button[id^="upgrade-"]'))button.hidden=!upgradeOffers.includes(button.id.slice(8));
+  saveCheckpoint('upgrade');
   for (const group of upgradeDialog.querySelectorAll('.upgrade-group')) group.hidden = [...group.querySelectorAll('button')].every(button=>button.hidden);
   if (!upgradeDialog.open) upgradeDialog.showModal();
 }
 
 function chooseUpgrade(kind) {
-  if (mode !== 'upgrade' || upgradesRemaining <= 0 || (kind === 'repair' && health === maxPlanetHealth)) return;
+  if (mode !== 'upgrade' || upgradesRemaining <= 0 || !upgradeOffers.includes(kind) || (kind === 'repair' && health === maxPlanetHealth)) return;
   if (!Object.hasOwn(supportUpgrades,kind) && !['speed','main','repair','rocket','turret'].includes(kind)) return;
   if (kind === 'main' && mainShots >= 4) return;
   if (supportUpgrades[kind]) {
@@ -1907,8 +1991,11 @@ function chooseUpgrade(kind) {
     turrets.push({position: turretPositions[turrets.length], aim: -Math.PI / 2, nextShotAt: elapsed});
   }
   activateAudio();
+  investments[familyOf(kind)]=(investments[familyOf(kind)]||0)+1;
+  upgradeOffers=[];
   upgradesRemaining -= 1;
   if (upgradesRemaining > 0) {
+    upgradeOffers=rollUpgradeOffers();
     saveCheckpoint('upgrade');
     showStats();
     showUpgrades();
@@ -1987,75 +2074,20 @@ function spawnVariant(step) {
 function addWaveAsteroid() {
   const step = waveSpawned;
   waveSpawned += 1;
-  if (wave === 1) {
-    asteroids.push(makeAsteroid(step === 5 ? 'armored' : 'fast', {
-      x: width * (.23 + Math.random() * .54),
-      vy: height * (step === 5 ? .146 : .19 + Math.random() * .025)
-    }));
-    return;
-  }
-  if (wave === 2) {
-    const kind = step === 2 ? 'armored' : step === 5 ? 'split' : 'fast';
-    const baseSpeed = asteroidTypes[kind].speed;
-    asteroids.push(makeAsteroid(kind, {
-      x: width * (.16 + Math.random() * .68),
-      vy: height * (baseSpeed + Math.random() * .025)
-    }));
-    return;
-  }
-  if (waveProfile === 'splitOnly') {
-    asteroids.push(makeAsteroid('split'));
-    return;
-  }
-  if (magneticPackWave() && step === 6 && waveSize() >= 9) {
-    const x = width * (wave % 2 === 0 ? .37 : .63);
-    const vy = height * .205;
-    const magnet = makeAsteroid('magnetic', {x, vx: 0, vy});
-    asteroids.push(magnet);
-    for (const side of [-1,1]) asteroids.push(makeAsteroid('fragment', {
-      x: x + side * magneticRadius(magnet) * .65, y: magnet.y, vx: 0, vy
-    }));
-    waveSpawned += 2;
-    return;
-  }
-  const variant = spawnVariant(step);
-  if (variant) {
-    asteroids.push(variant);
-    return;
-  }
-  if (waveProfile === 'mixed' || waveProfile === 'sides') {
-    const lane = step % 3;
-    const edge = step % 2 === 0 ? .10 : .90;
-    const x = waveProfile === 'sides' ? edge : .23 + lane * .27;
-    asteroids.push(makeAsteroid(['armored', 'fast', 'split'][lane], {
-      x: width * (x + (Math.random() - .5) * .065)
-    }));
-    return;
-  }
-  if (waveProfile === 'shower') {
-    const fragment = makeAsteroid('fragment');
-    asteroids.push(fragment);
-    return;
-  }
-  if (waveProfile === 'formation') {
-    const column = step % 5;
-    if (column < 3) {
-      const center = Math.floor(step / 5) % 2 === 0 ? .40 : .60;
-      asteroids.push(makeAsteroid('armored', {
-        x: width * (center + (column - 1) * .105),
-        y: -unit * .05,
-        vx: 0,
-        vy: height * .16
-      }));
-    } else {
-      const asteroid = makeAsteroid('fast');
-      asteroids.push(asteroid);
+  if(!isBossWave()){
+    const kind=randomWaveKinds[step]||'fast';
+    if(kind==='magnetic'&&step+2<randomWaveKinds.length){
+      const x=width*(.28+Math.random()*.44),vy=height*.205;
+      const magnet=makeAsteroid('magnetic',{x,vx:0,vy});
+      asteroids.push(magnet);
+      for(const [i,side] of [-1,1].entries())asteroids.push(makeAsteroid(randomWaveKinds[step+i+1],{x:Math.max(8,Math.min(width-8,x+side*magneticRadius(magnet)*.65)),y:magnet.y,vx:0,vy}));
+      waveSpawned+=2;return;
     }
-    return;
-  }
-  if (!isBossWave()) {
-    asteroids.push(makeAsteroid(wavePattern[step % wavePattern.length]));
-    return;
+    const position={};
+    if(wave<=2)position.x=width*(.23+Math.random()*.54);
+    else if(waveProfile==='sides')position.x=width*((step%2?.9:.1)+(Math.random()-.5)*.065);
+    else if(waveProfile==='formation'&&kind==='armored')Object.assign(position,{x:width*(.4+(step%3-1)*.12),vx:0});
+    asteroids.push(makeAsteroid(kind,position));return;
   }
   if (step === 0) {
     const core = makeAsteroid('boss', {
@@ -2378,6 +2410,7 @@ function moveAsteroids(dt) {
   const movingSlow = slowInFlight && slowShot ? slowShotPosition() : null;
   for (const item of asteroids) {
     if (item.hit || item.anchor?.hit) continue;
+    if(item.freezeAfterRepel!==undefined&&elapsed>=item.freezeAfterRepel){delete item.freezeAfterRepel;freezeEnemy(item,gameTempo);}
     item.magneticVX = item.magneticVY = null;
     item.flash = Math.max(0, item.flash - dt);
     const oldX = item.x;
@@ -2393,6 +2426,7 @@ function moveAsteroids(dt) {
       continue;
     }
     item.slowFactor = slowed ? (tech.slowDeep && (inField || (movingSlow && Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y)<=slowTravelRadius()+item.size)) ? .35 : .5) : 1;
+    if(tech.synElectromagnetic&&item.electricSlowUntil>elapsed)item.slowFactor=Math.min(item.slowFactor,.75);
     if (item.anchor) {
       item.orbitAngle += dt * 1.65 * item.slowFactor * enemyTempo();
       const next = orbitPosition(item.anchor, item.orbitAngle);
@@ -2437,7 +2471,7 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4,5,6,7,8,9,10,11].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5,6,7,8,9,10,11,12].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
       saved.health *= 2;
@@ -2457,12 +2491,19 @@ function readCheckpoint() {
     if (saved.version === 8) Object.assign(saved,{version:9,rocketBurn:false});
     if(saved.version===9)Object.assign(saved,{version:10,tech:defaultTech()});
     const defaults=defaultTech();
+    if(saved.version<=11 && saved.tech)for(const key of ["synElectromagnetic","synFirestorm","synCryoPulse","synIonWeapons","synShockwave","synEnergyShield"])saved.tech[key]=false;
     if(!saved.tech||Object.keys(defaults).some(k=>typeof defaults[k]==='boolean'?typeof saved.tech[k]!=='boolean':typeof defaults[k]==='number'?(!Number.isInteger(saved.tech[k])||saved.tech[k]<0):false)||!Array.isArray(saved.tech.shieldDue)||saved.tech.shieldDue.length>2||!saved.tech.shieldDue.every(Number.isFinite)||!(saved.tech.turretRepairAt===null||Number.isFinite(saved.tech.turretRepairAt)))return null;
     if(saved.version===10){
       const due=saved.tech.shieldDue.filter(t=>t>saved.elapsed).sort((a,b)=>a-b);
       if(due.length===2)due[1]=due[0]+shieldRecharge;
       saved.tech.shieldDue=due;saved.version=11;
     }
+    if(saved.version===11){
+      saved.version=12;saved.upgradeOffers=[];saved.investments={};
+      const invested={main:saved.reloadLevel+saved.mainShots-1+Math.round((saved.shotDamage-1)/.7)+Number(saved.piercing),rocket:saved.nextRocketAt===null?0:1+saved.rocketCount-1+Math.max(0,saved.rocketDamage-3),turret:saved.turrets?.length||0,mortar:Number(saved.mortarAt!==null)+saved.tech.mortarPower,slow:Number(saved.slowAt!==null)+saved.tech.slowPower,laser:Number(saved.laserAt!==null)+saved.tech.laserPower,freeze:Number(saved.freezeAt!==null),repel:Number(saved.repelAt!==null)+saved.tech.repelDamage,plasma:Number(saved.plasmaAt!==null)+saved.tech.plasmaImpact+saved.tech.plasmaVoltage,nano:Number(saved.nanobotsAt!==null)};
+      for(const [key,value] of Object.entries(invested))if(Number.isFinite(value)&&value>0)saved.investments[key]=Math.floor(value);
+    }
+    if(!Array.isArray(saved.upgradeOffers)||saved.upgradeOffers.length>3||!saved.upgradeOffers.every(k=>typeof k==='string')||new Set(saved.upgradeOffers).size!==saved.upgradeOffers.length||!saved.investments||typeof saved.investments!=='object'||Array.isArray(saved.investments)||!Object.values(saved.investments).every(v=>Number.isInteger(v)&&v>=0))return null;
     if (typeof saved.rocketBurn !== 'boolean' || (saved.rocketBurn && saved.nextRocketAt===null)) return null;
     if (saved.plasmaAt !== null && !Number.isFinite(saved.plasmaAt)) return null;
     if (typeof saved.gravitySynergy !== 'boolean' || (saved.gravitySynergy && (saved.slowAt === null || saved.repelAt === null))) return null;
@@ -2486,7 +2527,7 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 11, tech, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    version: 12, tech, upgradeOffers, investments, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble, turretShield,
     turrets: turrets.map(turret => Boolean(turret.destroyed)),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
@@ -2518,6 +2559,7 @@ function resumeCheckpoint() {
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
   } = saved);
   tech = {...defaultTech(),...saved.tech};
+  upgradeOffers=saved.upgradeOffers;investments={...saved.investments};
   turrets = saved.turrets.map((destroyed, index) => ({
     position: turretPositions[index], aim: -Math.PI / 2, nextShotAt: elapsed, destroyed
   }));
@@ -2537,6 +2579,7 @@ function finishWave() {
     showStats();
   }
   upgradesRemaining = upgradeAllowance(wave);
+  upgradeOffers=rollUpgradeOffers();
   const phase = wave === campaignLength ? 'victory' : 'upgrade';
   saveCheckpoint(phase);
   setMode(phase);
@@ -2603,9 +2646,14 @@ function explodeRocket(target, fragments, shot, direct = null) {
   const radius = Math.max(36, unit * .12) * (rocketBlastBoost ? 1.25 : 1);
   burst(target.x, target.y, '255,194,114', radius / 2.15, 26);
   for (const item of asteroids) {
-    if (item.hit || item.anchor?.hit || Math.hypot(item.x - target.x, item.y - target.y) > radius + item.size) continue;
-    if (item !== direct) damageAsteroid(item, 1, fragments);
-    if (shot.burning) igniteAsteroid(item);
+    if(item.hit||item.anchor?.hit)continue;
+    const dx=Math.abs(item.x-target.x),dy=target.y-item.y,distance=Math.hypot(dx,dy);
+    const radial=distance<=radius+item.size;
+    const cone=tech.synFirestorm&&shot.burning&&dy>=-item.size&&distance<=radius*1.65+item.size&&dx<=Math.max(0,dy)*Math.tan(Math.PI/6)+item.size;
+    if(!radial&&!cone)continue;
+    if(item!==direct)damageAsteroid(item,1,fragments);
+    if(shot.burning)igniteAsteroid(item);
+    if(tech.synShockwave&&radial&&!bossShielded(item))pushEnemy(item.anchor||item,height*.03*(item.kind==='boss'?.5:1),.18*gameTempo);
   }
   if(tech.rocketCluster) launchCluster(target);
 }
@@ -2733,10 +2781,27 @@ function lowThreat(fraction, allowShield = false, excluded = null) {
 }
 function fireLaserDamage(target,kind,fragments){
   damageAsteroid(target,laserDamage(),fragments);
+  if(tech.synIonWeapons&&!target.hit&&!bossShielded(target))applyIonShock(target);
   if(!tech.laserChain)return;
   let next=null,best=Infinity;
   for(const item of asteroids){if(item===target||item.hit||item.anchor?.hit||bossShielded(item))continue;const d=Math.hypot(item.x-target.x,item.y-target.y);if(d<best&&d<=Math.max(40,unit*.19)){next=item;best=d;}}
-  if(next){laserBeams.push({kind,x:next.x,y:next.y,from:target,until:elapsed+.18});damageAsteroid(next,laserDamage()*.5,fragments);}
+  if(next){laserBeams.push({kind,x:next.x,y:next.y,from:target,until:elapsed+.18});damageAsteroid(next,laserDamage()*.5,fragments);if(tech.synIonWeapons&&!next.hit&&!bossShielded(next))applyIonShock(next);}
+}
+
+function applyIonShock(item){
+  if(!(item.ionUntil>elapsed))item.ionNext=elapsed+gameTempo;
+  item.ionUntil=elapsed+2*gameTempo;
+}
+function updateSynergyEffects(fragments){
+  for(const item of asteroids){
+    if(item.hit||item.anchor?.hit)continue;
+    if(item.ionUntil!==undefined&&item.ionNext<=item.ionUntil+1e-8&&elapsed+1e-8>=item.ionNext){item.ionNext+=gameTempo;damageAsteroid(item,.5,fragments);burst(item.x,item.y,'255,205,80',item.size,3);}
+    if(item.ionUntil!==undefined&&elapsed>=item.ionUntil&&item.ionNext>item.ionUntil+1e-8){delete item.ionUntil;delete item.ionNext;}
+    if(tech.synEnergyShield&&shieldCharges()&&!item.hit){
+      const distance=groundAt(item.x)-42*gunScale()-(item.y+item.size*.65);
+      if(distance>=0&&distance<=height*.10&&(item.shieldShockAt??0)<=elapsed){item.shieldShockAt=elapsed+gameTempo;damageAsteroid(item,.5,fragments);burst(item.x,item.y,'255,205,80',item.size,4);}
+    }
+  }
 }
 
 function fireSpecialWeapons(fragments) {
@@ -2747,7 +2812,8 @@ function fireSpecialWeapons(fragments) {
       const speed=Math.max(340,height*1.5);
       const lead=projectAsteroid(target,Math.hypot(target.x-x,target.y-muzzleY)/speed);
       const angle=Math.atan2(lead.y-muzzleY,lead.x-x);
-      shots.push({kind:'plasma',x,y:muzzleY,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,damage:roundHP(2+.7*tech.plasmaImpact)});
+      shots.push({kind:'plasma',x,y:muzzleY,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,damage:roundHP(2+.7*tech.plasmaImpact),target,phaseShield:tech.synEnergyShield});
+      if(tech.synIonWeapons){const low=lowThreat(1/3);if(low){laserBeams.push({kind:'plasma',x:low.x,y:low.y,from:{x,y:muzzleY},until:elapsed+.18});damageAsteroid(low,1,fragments);}}
       plasmaAt=elapsed+cooldown('plasma');
       playSound('rocket');
     }
@@ -2837,13 +2903,17 @@ function applyFieldRepulsion(item) {
 
 function emitRepelPulse(weak, fragments) {
   repelFlash = {until:elapsed+repelDuration,weak};
-  for (const item of repelTargets()) {
+  const targets=repelTargets(), splash=new Set();
+  for (const item of targets) {
     const distance=height*(repelPower?.25:.15)*(item.kind==='boss'?.5:1)*(weak?.5:1);
     pushEnemy(item,distance);
     if (gravitySynergy) item.pulseSlowUntil = Math.max(item.pulseSlowUntil || 0,elapsed+3*gameTempo);
     burst(item.x,item.y,'130,255,220',item.size,weak?3:5);
     damageAsteroid(item,roundHP((weak?.3:.5)+tech.repelDamage*.3*(weak?.5:1)),fragments);
+    if(tech.synCryoPulse&&!item.hit){item.freezeAfterRepel=elapsed+repelDuration;}
+    if(tech.synShockwave){for(const other of asteroids)if(other!==item&&!other.hit&&!other.anchor?.hit&&Math.hypot(other.x-item.x,other.y-item.y)<=Math.max(24,unit*.08)+other.size)splash.add(other);}
   }
+  for(const item of splash)damageAsteroid(item,weak?.3:.5,fragments);
 }
 
 function updateSpecialWeapons(fragments) {
@@ -2863,7 +2933,8 @@ function updateSpecialWeapons(fragments) {
       const due=slowField.damageAt.get(item);
       if(due===undefined || elapsed>=due){
         slowField.damageAt.set(item,elapsed+gameTempo);
-        damageAsteroid(item,roundHP(.3+.2*tech.slowPower),fragments);
+        damageAsteroid(item,roundHP(.3+.2*tech.slowPower+(tech.synElectromagnetic?.5:0)),fragments);
+        if(tech.synElectromagnetic)burst(item.x,item.y,'255,200,75',item.size,4);
       }
     }
   }
@@ -2888,10 +2959,10 @@ function impactMortar(target,fragments,strength){
     directTarget = item;
     directDistance = distance;
   }
-  if (directTarget) damageAsteroid(directTarget,roundHP((4+tech.mortarPower)*strength),fragments);
+  if (directTarget){damageAsteroid(directTarget,roundHP((4+tech.mortarPower)*strength),fragments);if(tech.synFirestorm)igniteAsteroid(directTarget);}
   for (const item of asteroids) {
     if (item === directTarget || item.hit || item.anchor?.hit) continue;
-    if (mortarCovers(target, item)) damageAsteroid(item,roundHP((2+.5*tech.mortarPower)*strength),fragments);
+    if (mortarCovers(target, item)){damageAsteroid(item,roundHP((2+.5*tech.mortarPower)*strength),fragments);if(tech.synFirestorm)igniteAsteroid(item);}
   }
 }
 
@@ -2899,7 +2970,7 @@ function firstImpact(shot, dt) {
   let target = null;
   let earliest = Infinity;
   for (const item of asteroids) {
-    if (item.hit || item.anchor?.hit) continue;
+    if (item.hit || item.anchor?.hit || item===shot.phasedThrough) continue;
     const time = impactTime(shot, item, dt);
     if (time >= earliest) continue;
     target = item;
@@ -2910,6 +2981,7 @@ function firstImpact(shot, dt) {
 
 function startPlasmaChain(item) {
   const ticks=tech.plasmaDuration?6:4;
+  if(tech.synElectromagnetic)item.electricSlowUntil=elapsed+ticks*shockInterval;
   plasmaChains.push({targets:[{item,from:null,until:elapsed+ticks*shockInterval,next:elapsed+shockInterval,ticks}],visited:new Set([item]),jumps:0,maxJumps:tech.plasmaChain?4:2,ticks,nextJump:elapsed+shockInterval});
 }
 
@@ -2925,6 +2997,7 @@ function updatePlasmaChains(fragments) {
       }
       if(nearest){
         chain.visited.add(nearest);chain.jumps++;
+        if(tech.synElectromagnetic)nearest.electricSlowUntil=elapsed+chain.ticks*shockInterval;
         chain.targets.push({item:nearest,from:source,until:elapsed+chain.ticks*shockInterval,next:elapsed+shockInterval,ticks:chain.ticks,arcUntil:elapsed+shockInterval});
         chain.nextJump=elapsed+shockInterval;
       } else { chain.jumps=chain.maxJumps; }
@@ -2951,6 +3024,7 @@ function hitWithShot(shot, dt, fragments) {
   let item = firstImpact(shot, dt);
   if (!item) return;
   if (shot.kind === 'plasma') {
+    if(shot.phaseShield&&item!==shot.target&&shot.target&&!shot.target.hit&&!shot.target.anchor?.hit){shot.phaseShield=false;shot.phasedThrough=item;burst(item.x,item.y,'110,205,255',item.size,5);item=firstImpact(shot,dt);if(!item)return;}
     shot.hit=true;
     if(!bossShielded(item))startPlasmaChain(item);
     damageAsteroid(item,shot.damage,fragments);
@@ -2959,6 +3033,7 @@ function hitWithShot(shot, dt, fragments) {
   if (shot.kind === 'freeze') {
     shot.hit = true;
     if (!bossShielded(item)) {
+      if(tech.synCryoPulse){item.y-=height*.05*(item.kind==='boss'?.5:1);}
       freezeEnemy(item,(tech.freezeDuration?5:3)*gameTempo);
     }
     return;
@@ -3055,6 +3130,7 @@ function update(dt) {
   const fragments = [];
   updateRegeneratingBoss(dt,fragments);
   updateBurning(fragments);
+  updateSynergyEffects(fragments);
   updateSpecialWeapons(fragments);
   fireSpecialWeapons(fragments);
   for (const shot of shots) {
