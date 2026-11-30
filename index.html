@@ -226,7 +226,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
 <main>
   <header>
     <h1>Planet Defense</h1>
-    <p>Defend the planet through 20 waves.</p>
+    <p>Defend the planet through 30 waves.</p>
   </header>
   <section id="arena" class="terminal" aria-label="Playfield">
     <div class="toolbar">
@@ -252,7 +252,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <div id="weapon-laser2" class="weapon-status" style="--weapon-color:#ffb783" role="img" aria-label="Second Mini Laser" title="Second Mini Laser" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1"/></svg></div>
         <div id="weapon-freeze" class="weapon-status" style="--weapon-color:#b9efff" role="img" aria-label="Freeze Missile" title="Freeze Missile" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></div>
         <div id="weapon-repel" class="weapon-status" style="--weapon-color:#9ff6d9" role="img" aria-label="Repulsion Pulse" title="Repulsion Pulse" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4"/></svg></div>
-        <div id="weapon-plasma" class="weapon-status" style="--weapon-color:#c5a8ff" role="img" aria-label="Electric Plasma" title="Electric Plasma" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/><path d="M2 6h3M19 18h3"/></svg></div>
+        <div id="weapon-plasma" class="weapon-status" style="--weapon-color:#ffcd65" role="img" aria-label="Electric Plasma" title="Electric Plasma" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/><path d="M2 6h3M19 18h3"/></svg></div>
         <div id="weapon-nanobots" class="weapon-status" style="--weapon-color:#a9f77e" role="img" aria-label="Repair Nanobots" title="Repair Nanobots" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M12 8v8M8 12h8M2 9h3m-3 6h3m14-6h3m-3 6h3M9 2v3m6-3v3m-6 14v3m6-3v3"/></svg></div>
       </div>
     </div>
@@ -298,6 +298,10 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <button id="upgrade-rocket-blast" type="button" hidden="">
           <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="7"></circle><path d="M12 1v2m0 18v2M1 12h2m18 0h2"></path></svg>
           <strong>Wider Rocket Blast</strong><span>+25% blast radius.</span>
+        </button>
+        <button id="upgrade-rocket-burn" type="button" hidden>
+          <svg class="upgrade-icon icon-rocket" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 6 7 9 7 14a7 7 0 0 1-14 0c0-3 2-6 4-8 0 4 2 4 3-6zM12 13c-3 3-3 7 0 7s3-4 0-7z"/></svg>
+          <strong>Burning Rockets</strong><span>Ignites all asteroids in the explosion radius for 2s. 0.5 damage every 0.5s.</span>
         </button>
         <button id="upgrade-turret" type="button">
           <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7"></path></svg>
@@ -368,7 +372,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
           <strong>Synergy: Gravity Control</strong><span>Pulse slows threats by 50% for 3s. Slow Field gently pushes each threat once by 2% of the playfield.</span>
         </button>
         <button id="upgrade-plasma" type="button" hidden>
-          <svg class="upgrade-icon" style="color:#c5a8ff" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/><path d="M2 6h3M19 18h3"/></svg>
+          <svg class="upgrade-icon" style="color:#ffcd65" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/><path d="M2 6h3M19 18h3"/></svg>
           <strong>Electric Plasma</strong><span>2 impact damage. Shocks for 2s (0.5 damage every 0.5s). Chains to up to 2 nearby asteroids. Reloads in 5s.</span>
         </button>
         <button id="upgrade-nanobots" type="button" hidden>
@@ -453,6 +457,7 @@ const asteroidTypes = {
   comet: {size: .048, speed: .13, health: 1, fill: '#9c545f', line: '#ff927e', glow: '255,122,101'},
   magnetic: {size: .063, speed: .16, health: 5, fill: '#256a67', line: '#63f4dd', glow: '84,244,220'},
   orbiter: {size: .025, speed: 0, health: 2, fill: '#527d91', line: '#8df7ee', glow: '141,247,238'},
+  regenerating: {size:.091,speed:.095,health:80,fill:'#35483e',line:'#a9f77e',glow:'169,247,126'},
   boss: {size: .091, speed: .11, health: 14, fill: '#803f50', line: '#ffb184', glow: '255,133,95'}
 };
 const cometWarningAt = .42;
@@ -462,7 +467,7 @@ const wavePattern = ['fast', 'armored', 'split', 'fast', 'split', 'armored', 'fa
 const keys = new Set();
 const TAU = 2 * Math.PI;
 const zigzagRate = TAU / 2.65;
-const campaignLength = 20;
+const campaignLength = 30;
 const maxPlanetHealth = 10;
 const perfectBonus = 3;
 const turretPositions = [.23, .77];
@@ -545,7 +550,7 @@ let audio;
 let masterVolume;
 let expandedInPage = false;
 let fullscreenPending = false;
-let rocketBlastBoost = false;
+let rocketBlastBoost = false, rocketBurn = false;
 let turretShield = false;
 let piercing = false;
 let mortarAt = null;
@@ -589,6 +594,7 @@ const supportUpgrades = {
     available: () => turrets.length > 0 && !turretDouble,
     apply: () => { turretDouble = true; }
   },
+  'rocket-burn': {available: () => nextRocketAt !== null && !rocketBurn, apply: () => { rocketBurn = true; }},
   'rocket-blast': {
     available: () => nextRocketAt !== null && !rocketBlastBoost,
     apply: () => { rocketBlastBoost = true; }
@@ -826,7 +832,7 @@ function resize() {
 
 function rock(item) {
   const size = item.size;
-  const type = asteroidTypes[item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind];
+  const type = asteroidTypes[item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind];
   drawFlightCue(item);
   if (item.frozenUntil > elapsed) {
     circle(item.x, item.y, size * 1.22, '#8eeaff40');
@@ -891,6 +897,10 @@ function rock(item) {
     if (item.magneticBoss) {circle(0,0,size*.66,'#153e43');ctx.beginPath();ctx.arc(0,0,size*.60,0,TAU);ctx.strokeStyle='#63f4dd';ctx.stroke();}
     circle(0, 0, size * .42, '#182a38');
     circle(0, 0, size * .20, '#94ffec');
+  }
+  if (item.regeneratingBoss) {
+    for(let i=0;i<6;i++){const a=i*TAU/6;ctx.strokeStyle=item.finalPhase?'#ff9c5c':'#a9f77e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.cos(a)*size*.28,Math.sin(a)*size*.28);ctx.lineTo(Math.cos(a)*size*.78,Math.sin(a)*size*.78);ctx.stroke();}
+    circle(0,0,size*.34,'#263e32');circle(0,0,size*.20,item.finalPhase?'#ffb067':'#d5ffad');
   }
   if (item.kind === 'split' || item.kind === 'boss') {
     if (item.armoredBoss) ctx.globalAlpha = .22 + .78 * (1 - item.health / item.maxHealth);
@@ -1133,7 +1143,7 @@ function drawRocket(shot) {
   ctx.lineTo(-7, 4.8);
   ctx.lineTo(2, 3.4);
   ctx.closePath();
-  ctx.fillStyle = '#ff4858';
+  ctx.fillStyle = shot.burning ? '#ff9a32' : '#ff4858';
   ctx.strokeStyle = '#ffd0d1';
   ctx.lineWidth = 1.1;
   ctx.shadowColor = '#fb283e';
@@ -1210,14 +1220,14 @@ function drawPlasmaMount() {
   if (plasmaAt===null) return;
   const {x,y,size}=plasmaMount();
   ctx.save();ctx.translate(x,y);ctx.scale(size,size);
-  ctx.fillStyle='#2c264a';ctx.strokeStyle='#a894e8';ctx.lineWidth=1.3;
+  ctx.fillStyle='#4b3521';ctx.strokeStyle='#f0ab53';ctx.lineWidth=1.3;
   ctx.fillRect(-10,-13,20,21);ctx.strokeRect(-10,-13,20,21);
   ctx.fillRect(-5,-22,10,11);ctx.strokeRect(-5,-22,10,11);
-  circle(0,-17,5,elapsed>=plasmaAt?'#e7d9ff':'#7868ad');ctx.restore();
+  circle(0,-17,5,elapsed>=plasmaAt?'#fff0a1':'#8d6334');ctx.restore();
 }
 
 function drawPlasmaArcs() {
-  ctx.save();ctx.lineWidth=1.6;ctx.strokeStyle='#dfcaff';ctx.shadowColor='#9974ff';ctx.shadowBlur=8;
+  ctx.save();ctx.lineWidth=1.6;ctx.strokeStyle='#fff09b';ctx.shadowColor='#ff9d32';ctx.shadowBlur=8;
   for(const chain of plasmaChains){
     for(const a of chain.targets){
       const item=a.item;
@@ -1361,6 +1371,7 @@ function draw() {
   drawSpecialEffects();
   for (const item of asteroids) rock(item);
   drawPlasmaArcs();
+  for(const item of asteroids){if(item.burnUntil>elapsed){ctx.save();ctx.strokeStyle='#ff9c32';ctx.shadowColor='#ff6e25';ctx.shadowBlur=8;ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<8;k++){const a=k*TAU/8+elapsed*2;const rr=item.size*(1.07+.14*Math.sin(elapsed*12+k*3));const x=item.x+Math.cos(a)*rr,y=item.y+Math.sin(a)*rr;ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*5,y-7);}ctx.stroke();ctx.restore();}}
   ctx.lineWidth = 3;
   ctx.lineCap = 'round';
   for (const shot of shots) {
@@ -1369,7 +1380,7 @@ function draw() {
       continue;
     }
     if (shot.kind === 'plasma') {
-      circle(shot.x,shot.y,7*gunScale(),'#a685ff55');circle(shot.x,shot.y,4*gunScale(),'#c5a8ff');circle(shot.x,shot.y,2*gunScale(),'#f7efff');continue;
+      circle(shot.x,shot.y,7*gunScale(),'#ff9b3055');circle(shot.x,shot.y,4*gunScale(),'#ffcd65');circle(shot.x,shot.y,2*gunScale(),'#fff5ce');continue;
     }
     if (shot.kind === 'freeze') {
       ctx.beginPath();ctx.moveTo(shot.x-shot.vx*.027,shot.y-shot.vy*.027);ctx.lineTo(shot.x,shot.y);
@@ -1561,7 +1572,11 @@ function isBossWave() {
   return wave % 5 === 0;
 }
 
-function waveSize() { return baseWaveSize() + (wave >= 15 ? 2 : 0); }
+function bossEscortBonus(waveNumber) {
+  if (waveNumber % 5 !== 0) return 0;
+  return [2,3,4,4,5,6][Math.min(5,Math.floor(waveNumber/5)-1)] || 0;
+}
+function waveSize() { return baseWaveSize() + (wave >= 15 ? 2 : 0) + bossEscortBonus(wave); }
 
 function baseWaveSize() {
   if (wave === 1) return 6;
@@ -1577,7 +1592,8 @@ function baseWaveSize() {
 function beginWave() {
   upgradesRemaining = 0;
   const bossProfiles = ['giant', 'shielded', 'splitting'];
-  if (wave === 25) waveProfile = 'magneticBoss';
+  if (wave === 30) waveProfile = 'regeneratingBoss';
+  else if (wave === 25) waveProfile = 'magneticBoss';
   else if (wave === 20) waveProfile = 'armoredBoss';
   else if (isBossWave()) waveProfile = bossProfiles[(wave / 5 - 1) % bossProfiles.length];
   else if (wave % 5 === 3) waveProfile = 'shower';
@@ -1593,6 +1609,7 @@ function beginWave() {
     splitting: 'Giant Splitting Asteroid',
     armoredBoss: 'Giant Armored Asteroid',
     magneticBoss: 'Magnetic Boss • Destroy its escorts',
+    regeneratingBoss: 'Regenerating Core • Freeze to stop regeneration',
     splitOnly: 'Splitting Asteroids',
     mixed: 'Mixed Asteroids',
     sides: 'Two-Sided Attack'
@@ -1644,7 +1661,7 @@ function start() {
   rocketInterval = 5;
   rocketDamage = 3;
   rocketCount = 1;
-  rocketBlastBoost = false;
+  rocketBlastBoost = rocketBurn = false;
   turrets = [];
   turretInterval = 1.2;
   turretDouble = false;
@@ -1736,7 +1753,7 @@ function chooseUpgrade(kind) {
 
 function makeAsteroid(kind, position = {}) {
   const type = asteroidTypes[kind];
-  const size = Math.max(6, unit * type.size * (.91 + Math.random() * .18) * objectScale * (position.magneticBoss ? 1.4 : 1));
+  const size = Math.max(6, unit * type.size * (.91 + Math.random() * .18) * objectScale * (position.magneticBoss ? 1.4 : position.regeneratingBoss ? 1.25 : 1));
   
   let durability = type.health + Math.floor((wave - 1) / 6);
   if (kind === 'boss') {
@@ -1744,6 +1761,7 @@ function makeAsteroid(kind, position = {}) {
     if (wave === 15) durability = 30;
     if (wave === 20) durability = 50;
     if (position.magneticBoss) durability = 60;
+    if (position.regeneratingBoss) durability = 80;
   }
   const item = {
     kind,
@@ -1771,7 +1789,7 @@ function makeAsteroid(kind, position = {}) {
 }
 
 function bossShielded(item) {
-  return item.shields?.some(orbiter => !orbiter.hit);
+  return item.shieldUntil > elapsed || item.shields?.some(orbiter => !orbiter.hit);
 }
 
 function orbitPosition(core, angle) {
@@ -1873,8 +1891,10 @@ function addWaveAsteroid() {
       x: width * (.34 + Math.random() * .32),
       vy: height * asteroidTypes.boss.speed,
       armoredBoss: waveProfile === 'armoredBoss',
-      magneticBoss: waveProfile === 'magneticBoss'
+      magneticBoss: waveProfile === 'magneticBoss',
+      regeneratingBoss: waveProfile === 'regeneratingBoss'
     });
+    if (core.regeneratingBoss) core.vy = height * .095;
     asteroids.push(core);
     if (core.magneticBoss) {
       // Count the three escorts as part of the wave's spawn budget.
@@ -1894,7 +1914,7 @@ function addWaveAsteroid() {
     return;
   }
   const fromLeft = step % 2 === 1;
-  const fragment = makeAsteroid('fragment', {
+  const fragment = makeAsteroid(step > baseWaveSize() && step % 3 === 0 ? 'fast' : 'fragment', {
     x: fromLeft ? -19 : width + 19,
     y: height * (.07 + Math.random() * .16),
     vx: width * (fromLeft ? .18 : -.18)
@@ -1909,6 +1929,7 @@ function magneticSplits(item) {
 }
 
 function splitAsteroid(item) {
+  if (item.regeneratingBoss) return [];
   if (isMagnetic(item)) {
     if (!magneticSplits(item)) return [];
     return [-1,0,1].map(side => makeAsteroid('fragment', {
@@ -1993,6 +2014,8 @@ function fireSupport() {
         vy: -Math.max(240, height * .93),
         damage: rocketDamage,
         retargets: 0,
+        burning: rocketBurn,
+        expires: elapsed + 4*gameTempo,
         target: pod === 14 ? closestThreat(target) || target : target
       });
     }
@@ -2029,7 +2052,8 @@ function guideRocket(shot, dt) {
       shot.retargets = (shot.retargets ?? 0) + 1;
     }
   }
-  if (!shot.target) return;
+  if (!shot.target) {shot.lostAt ??= elapsed;return;}
+  shot.lostAt=null;
   const x = shot.target.x - shot.x;
   const y = shot.target.y - shot.y;
   const distance = Math.hypot(x, y);
@@ -2135,8 +2159,16 @@ function attractAndAbsorb(dt, magnets) {
     if (!nearest) continue;
     const radius=magneticRadius(nearest);
     const dx=nearest.x-item.x,dy=nearest.y-item.y;
-    const pull=Math.min(nearestDistance, width*(.20+.66*Math.max(0,1-nearestDistance/(radius+item.size)))*dt*(item.slowFactor ?? 1));
-    if (nearestDistance > 0) {
+    const guided = (item.kind==='comet'||isSmallFragment(item)) && !(item.repelUntil>elapsed);
+    if(guided && nearestDistance>0){
+      const oldX=item.x-(item.stepX||0),oldY=item.y-(item.stepY||0);
+      const dx=nearest.x-oldX,dy=nearest.y-oldY,d=Math.hypot(dx,dy);
+      const speed=Math.hypot(item.vx,item.vy)*1.2*(item.slowFactor??1);
+      if(d>0){const step=Math.min(d,speed*dt);item.x=oldX+dx/d*step;item.y=oldY+dy/d*step;item.stepX=item.x-oldX;item.stepY=item.y-oldY;}
+      if(dt>0){item.magneticVX=item.stepX/dt;item.magneticVY=item.stepY/dt;}
+    }
+    const pull=guided?0:Math.min(nearestDistance, width*(.20+.66*Math.max(0,1-nearestDistance/(radius+item.size)))*dt*(item.slowFactor ?? 1));
+    if (nearestDistance > 0 && pull>0) {
       const shiftX=dx/nearestDistance*pull, shiftY=dy/nearestDistance*pull;
       item.x+=shiftX;item.y+=shiftY;item.stepX=(item.stepX||0)+shiftX;item.stepY=(item.stepY||0)+shiftY;
       if (item.kind==='zigzag') item.lane+=shiftX/width;
@@ -2159,6 +2191,7 @@ function attractAndAbsorb(dt, magnets) {
 function enemyTempo() { return 1; }
 
 function projectAsteroid(item, travel) {
+  if(item.magneticVX!==null && item.magneticVX!==undefined && !(item.frozenUntil>elapsed)) return {x:item.x+item.magneticVX*travel,y:item.y+item.magneticVY*travel,speed:item.magneticVY};
   const motion = Math.max(0, travel - Math.max(0,(item.frozenUntil ?? 0)-elapsed)) * (item.slowFactor || 1) * enemyTempo();
   const x = motion === 0 ? item.x : item.kind === 'zigzag'
     ? zigzagX(item, item.flightPhase + motion * zigzagRate)
@@ -2172,6 +2205,7 @@ function moveAsteroids(dt) {
   const movingSlow = slowInFlight && slowShot ? slowShotPosition() : null;
   for (const item of asteroids) {
     if (item.hit || item.anchor?.hit) continue;
+    item.magneticVX = item.magneticVY = null;
     item.flash = Math.max(0, item.flash - dt);
     const oldX = item.x;
     const oldY = item.y;
@@ -2230,7 +2264,7 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4,5,6,7,8].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5,6,7,8,9].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
       saved.health *= 2;
@@ -2247,6 +2281,8 @@ function readCheckpoint() {
     }
     if (saved.version === 6) Object.assign(saved,{version:7,gravitySynergy:false});
     if (saved.version === 7) Object.assign(saved,{version:8,plasmaAt:null});
+    if (saved.version === 8) Object.assign(saved,{version:9,rocketBurn:false});
+    if (typeof saved.rocketBurn !== 'boolean' || (saved.rocketBurn && saved.nextRocketAt===null)) return null;
     if (saved.plasmaAt !== null && !Number.isFinite(saved.plasmaAt)) return null;
     if (typeof saved.gravitySynergy !== 'boolean' || (saved.gravitySynergy && (saved.slowAt === null || saved.repelAt === null))) return null;
     if (!Number.isFinite(saved.shotDamage) || saved.shotDamage < 1 || roundHP(saved.shotDamage) !== saved.shotDamage ||
@@ -2269,8 +2305,8 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 8, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
-    rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, turretInterval, turretDouble, turretShield,
+    version: 9, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble, turretShield,
     turrets: turrets.map(turret => Boolean(turret.destroyed)),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
   };
@@ -2297,7 +2333,7 @@ function resumeCheckpoint() {
   if (!saved) return;
   ({
     elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt, rocketInterval,
-    rocketDamage, rocketCount, rocketBlastBoost, turretInterval, turretDouble, turretShield,
+    rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble, turretShield,
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
   } = saved);
   turrets = saved.turrets.map((destroyed, index) => ({
@@ -2325,7 +2361,7 @@ function finishWave() {
 }
 
 function damageAsteroid(item, damage, fragments) {
-  const glow = asteroidTypes[item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind].glow;
+  const glow = asteroidTypes[item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind].glow;
   if (bossShielded(item)) {
     burst(item.x, item.y, asteroidTypes.orbiter.glow, item.size, 5);
     playSound('armor');
@@ -2333,6 +2369,13 @@ function damageAsteroid(item, damage, fragments) {
   }
   if(item.hit || item.anchor?.hit) return;
   item.health = roundHP(item.health - damage);
+  if (item.regeneratingBoss && item.health > 0) {
+    if (item.health < 20) item.finalPhase = true;
+    if (!item.shieldUsed && item.health <= item.maxHealth/2) {
+      item.shieldUsed=true;item.shieldUntil=elapsed+2*gameTempo;
+      markImpact(item.x,item.y,'#d5ffad','Emergency Shield');
+    }
+  }
   if (item.health > 0) {
     item.flash = .085;
     burst(item.x, item.y, glow, item.size, 4);
@@ -2355,13 +2398,30 @@ function damageAsteroid(item, damage, fragments) {
   }
 }
 
-function explodeRocket(target, fragments) {
+function igniteAsteroid(item) {
+  if(item.hit || item.anchor?.hit || bossShielded(item))return;
+  // Refresh the burn without stacking simultaneous damage streams.
+  if(!(item.burnUntil>elapsed)){item.burnNext=elapsed+shockInterval;}
+  item.burnUntil=elapsed+4*shockInterval;
+}
+
+function updateBurning(fragments) {
+  for(const item of asteroids){
+    if(item.hit||item.anchor?.hit||item.burnUntil===undefined)continue;
+    if(item.burnNext<=item.burnUntil+1e-8 && elapsed+1e-8>=item.burnNext){
+      item.burnNext+=shockInterval;damageAsteroid(item,.5,fragments);
+    }
+    if(elapsed>=item.burnUntil && item.burnNext>item.burnUntil+1e-8){delete item.burnUntil;delete item.burnNext;}
+  }
+}
+
+function explodeRocket(target, fragments, shot, direct = null) {
   const radius = Math.max(36, unit * .12) * (rocketBlastBoost ? 1.25 : 1);
   burst(target.x, target.y, '255,194,114', radius / 2.15, 26);
   for (const item of asteroids) {
-    if (item === target || item.hit ||
-        Math.hypot(item.x - target.x, item.y - target.y) > radius + item.size) continue;
-    damageAsteroid(item, 1, fragments);
+    if (item.hit || item.anchor?.hit || Math.hypot(item.x - target.x, item.y - target.y) > radius + item.size) continue;
+    if (item !== direct) damageAsteroid(item, 1, fragments);
+    if (shot.burning) igniteAsteroid(item);
   }
 }
 
@@ -2700,7 +2760,7 @@ function hitWithShot(shot, dt, fragments) {
   }
   shot.hit = true;
   damageAsteroid(item, shot.damage, fragments);
-  if (shot.kind === 'rocket') explodeRocket(item, fragments);
+  if (shot.kind === 'rocket') explodeRocket(item, fragments, shot, item);
 }
 
 function updateNanobots() {
@@ -2710,6 +2770,30 @@ function updateNanobots() {
   nanobotFlashUntil = elapsed + 1.2 * gameTempo;
   markImpact(gunX,groundAt(gunX)-14*gunScale(),'#a9f77e','Planet +1 HP');
   burst(gunX,groundAt(gunX),'169,247,126',18*gunScale(),12);
+}
+
+function updateRegeneratingBoss(dt, fragments) {
+  for(const item of asteroids){
+    if(!item.regeneratingBoss || item.hit || item.y+item.size<0)continue;
+    if(item.regenRemaining===undefined){item.regenRemaining=3*gameTempo;item.spawnRemaining=5*gameTempo;}
+    if(item.frozenUntil>elapsed)continue;
+    if(item.health<20)item.finalPhase=true;
+    if(!item.finalPhase){
+      item.regenRemaining-=dt;
+      if(item.regenRemaining<=1e-8){
+        item.regenRemaining+=3*gameTempo;
+        const gain=Math.min(5,item.maxHealth-item.health);
+        if(gain>0){item.health=roundHP(item.health+gain);burst(item.x,item.y,'169,247,126',item.size,12);markImpact(item.x,item.y,'#a9f77e','+'+roundHP(gain)+' HP');}
+      }
+    }
+    item.spawnRemaining-=dt;
+    if(item.spawnRemaining<=1e-8){
+      item.spawnRemaining+=5*gameTempo;
+      const sides=item.finalPhase?[-1,0,1]:[-1,1];
+      for(const side of sides)fragments.push(makeAsteroid('fragment',{x:Math.max(8,Math.min(width-8,item.x+side*item.size*.95)),y:item.y+item.size*.15,vx:side*width*.16,vy:height*asteroidTypes.fragment.speed}));
+      burst(item.x,item.y,'169,247,126',item.size,8);
+    }
+  }
 }
 
 function update(dt) {
@@ -2736,6 +2820,8 @@ function update(dt) {
   moveAsteroids(dt);
   fireSupport();
   const fragments = [];
+  updateRegeneratingBoss(dt,fragments);
+  updateBurning(fragments);
   updateSpecialWeapons(fragments);
   fireSpecialWeapons(fragments);
   for (const shot of shots) {
@@ -2752,6 +2838,9 @@ function update(dt) {
     shot.x += shot.vx * dt;
     shot.y += shot.vy * dt;
     hitWithShot(shot, dt, fragments);
+    if(shot.kind==='rocket'&&!shot.hit&&(elapsed>=shot.expires || (shot.lostAt!=null&&elapsed-shot.lostAt>=.6*gameTempo) || shot.x<=0||shot.x>=width||shot.y<=0||shot.y>=height)){
+      shot.hit=true;explodeRocket({x:Math.max(0,Math.min(width,shot.x)),y:Math.max(0,Math.min(height,shot.y))},fragments,shot);
+    }
   }
   shots = shots.filter(shot => {
     const padding = shot.kind === 'rocket' ? 32 * gunScale() : 30;
@@ -2770,7 +2859,7 @@ function update(dt) {
     playSound('impact');
     if (canVibrate && vibration.checked) navigator.vibrate(major ? 140 : 65);
     waveTookDamage = true;
-    const damage = major ? (wave === 15 ? health : (item.magneticBoss ? 6 : item.armoredBoss ? 5 : 4)) :
+    const damage = major ? (wave === 15 ? health : (item.regeneratingBoss ? 7 : item.magneticBoss ? 6 : item.armoredBoss ? 5 : 4)) :
       (item.kind === 'metal' || item.kind === 'magnetic' ? 3 : ['armored','split','comet'].includes(item.kind) ? 2 : 1);
     markImpact(item.x, surface, '#ffb09d', `Planet −${Math.min(health, damage)}`);
     planetHitUntil = elapsed + impactDuration;
