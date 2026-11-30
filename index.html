@@ -93,6 +93,12 @@ header p {max-width: 30ch; color: var(--muted); margin: 0}
   font-variant-numeric: tabular-nums;
 }
 #points {color: var(--mint)}
+.planet-label {display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+#shield-hud {display:flex;gap:3px;align-items:center;flex:0 0 auto}
+#shield-hud[hidden] {display:none}
+#shield-hud i {display:block;width:15px;height:9px;border:1px solid #5485b6;border-radius:2px;background:#1b304b;overflow:hidden}
+#shield-hud i::before {content:"";display:block;height:100%;width:var(--charge,0%);background:#75c9ff;box-shadow:0 0 5px #65baff}
+#shield-hud i.ready {border-color:#a2e5ff;box-shadow:0 0 5px #65baff80}
 #integrity {display: flex; gap: 2px; height: 22px; align-items: center}
 #integrity i {height: 10px; width: min(14px, 9%); min-width: 0; flex: 1; background: var(--mint); border-radius: 2px}
 #integrity i.lost {background: #28354a}
@@ -234,7 +240,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <div class="metric"><span>Score</span><output id="points" aria-live="off">0</output></div>
         <div class="metric"><span>Best</span><output id="record" aria-live="off">0</output></div>
         <div class="metric"><span id="wave-mode">Wave</span><output id="wave" aria-live="off">1</output></div>
-        <div class="metric"><span>Planet</span><div id="integrity" role="img" aria-label="Planet health 10 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="metric planet-metric"><div class="planet-label"><span>Planet</span><div id="shield-hud" role="img" aria-label="Force Field 2 of 2" hidden><i></i><i></i></div></div><div id="integrity" role="img" aria-label="Planet health 10 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       </div>
       <div class="arena-buttons">
         <button type="button" id="action">Start Defense</button>
@@ -253,8 +259,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <div id="weapon-freeze" class="weapon-status" style="--weapon-color:#b9efff" role="img" aria-label="Cryo Missile" title="Cryo Missile" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3"/></svg></div>
         <div id="weapon-repel" class="weapon-status" style="--weapon-color:#9ff6d9" role="img" aria-label="Repulsion Pulse" title="Repulsion Pulse" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4"/></svg></div>
         <div id="weapon-plasma" class="weapon-status" style="--weapon-color:#ffcd65" role="img" aria-label="Electric Shock" title="Electric Shock" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/><path d="M2 6h3M19 18h3"/></svg></div>
-        <div id="weapon-nanobots" class="weapon-status" style="--weapon-color:#a9f77e" role="img" aria-label="Repair Nanobots" title="Repair Nanobots" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M12 8v8M8 12h8M2 9h3m-3 6h3m14-6h3m-3 6h3M9 2v3m6-3v3m-6 14v3m6-3v3"/></svg></div>
-        <div id="weapon-shield" class="weapon-status" style="--weapon-color:#72bfff;position:relative" role="img" aria-label="Force Field" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/></svg><span id="shield-count" style="position:absolute;bottom:-3px;right:0;font-size:9px;color:#bce8ff;background:#101625;border-radius:4px;padding:0 2px"></span></div>
+        <div id="weapon-nanobots" class="weapon-status" style="--weapon-color:#a9f77e" role="img" aria-label="Repair Nanobots" title="Repair Nanobots" hidden><svg class="weapon-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.5"/><circle class="ring-progress" cx="18" cy="18" r="15.5" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><svg class="weapon-symbol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/><circle cx="4" cy="4" r="1.2"/><circle cx="20" cy="4" r="1.2"/><circle cx="4" cy="20" r="1.2"/><circle cx="20" cy="20" r="1.2"/></svg></div>
       </div>
     </div>
     <div class="stage">
@@ -377,7 +382,7 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
           <strong>Electric Shock</strong><span>2 impact damage. Shocks for 2s (0.5 damage every 0.5s). Chains to up to 2 nearby asteroids. Reloads in 5s.</span>
         </button>
         <button id="upgrade-nanobots" type="button" hidden>
-          <svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M12 8v8M8 12h8M2 9h3m-3 6h3m14-6h3m-3 6h3M9 2v3m6-3v3m-6 14v3m6-3v3"/></svg>
+          <svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/><circle cx="4" cy="4" r="1.2"/><circle cx="20" cy="4" r="1.2"/><circle cx="4" cy="20" r="1.2"/><circle cx="20" cy="20" r="1.2"/></svg>
           <strong>Repair Nanobots</strong><span>Automatically restore 1 planet HP every 20s. Holds a charge at full health.</span>
         </button>
         <button id="upgrade-rocket-cluster" type="button" hidden><svg class="upgrade-icon" style="color:#ff9d83" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 12 5l8 13M12 5v16M7 10h10"/></svg><strong>Missile – Cluster Warhead</strong><span>Explosion releases 3 small projectiles, each dealing 1 damage.</span></button>
@@ -407,10 +412,10 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         <button id="upgrade-plasma-chain" type="button" hidden><svg class="upgrade-icon" style="color:#ffcd65" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 12 5l8 13M12 5v16M7 10h10"/></svg><strong>Electric Shock – Extended Chain</strong><span>Chain to four additional enemies.</span></button>
         <button id="upgrade-plasma-duration" type="button" hidden><svg class="upgrade-icon" style="color:#ffcd65" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 12 5l8 13M12 5v16M7 10h10"/></svg><strong>Electric Shock – Extended Shock</strong><span>Shock lasts 3s instead of 2.</span></button>
         <button id="upgrade-plasma-speed" type="button" hidden><svg class="upgrade-icon" style="color:#ffcd65" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 12 5l8 13M12 5v16M7 10h10"/></svg><strong>Electric Shock – Rapid Reload</strong><span>Reloads in 4s instead of 5.</span></button>
-        <button id="upgrade-nano-speed" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 12 5l8 13M12 5v16M7 10h10"/></svg><strong>Nanobots – Rapid Repair</strong><span>Heal every 15s instead of 20.</span></button>
-        <button id="upgrade-nano-power" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 12 5l8 13M12 5v16M7 10h10"/></svg><strong>Nanobots – Enhanced Repair</strong><span>Restore 2 planet HP per repair.</span></button>
-        <button id="upgrade-nano-turret" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 12 5l8 13M12 5v16M7 10h10"/></svg><strong>Nanobots – Turret Repair</strong><span>Rebuild one destroyed turret every 30s.</span></button>
-        <button id="upgrade-force-field" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></svg><strong>Force Field</strong><span>Blocks 2 impacts. Each charge regenerates after 30s.</span></button>
+        <button id="upgrade-nano-speed" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 8v5h4M9 2h6M4 5l2 2M20 5l-2 2"/><path d="M2 13h2M20 13h2"/></svg><strong>Nanobots – Rapid Repair</strong><span>Heal every 15s instead of 20.</span></button>
+        <button id="upgrade-nano-power" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M6 12h12"/><circle cx="12" cy="12" r="3.5"/></svg><strong>Nanobots – Enhanced Repair</strong><span>Restore 2 planet HP per repair.</span></button>
+        <button id="upgrade-nano-turret" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 20v-5h10v5M9 15V9h4l5-5 3 3-8 8"/><path d="M4 3v6M1 6h6"/></svg><strong>Nanobots – Turret Repair</strong><span>Rebuild one destroyed turret every 30s.</span></button>
+        <button id="upgrade-force-field" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></svg><strong>Force Field</strong><span>Blocks 2 impacts. Restores one charge every 30s, sequentially.</span></button>
         <button id="upgrade-repair" type="button">
           <svg class="upgrade-icon icon-repair" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M7 12h10"></path></svg>
           <strong>Planet Repair</strong><span id="repair-details">+1 planet health.</span>
@@ -452,7 +457,7 @@ const arena = document.getElementById('arena');
 const fullscreenButton = document.getElementById('fullscreen');
 const resumeSave = document.getElementById('resume-save');
 const specialStatus = document.getElementById('special-status');
-const weaponIndicators = Object.fromEntries(["main","rocket","turret1","turret2","mortar","slow","laser","laser2","freeze","repel","plasma","nanobots","shield"].map(key => {
+const weaponIndicators = Object.fromEntries(["main","rocket","turret1","turret2","mortar","slow","laser","laser2","freeze","repel","plasma","nanobots"].map(key => {
   const node = document.getElementById('weapon-' + key);
   return [key, {node, ring: node.querySelector('.ring-progress'), progress: -1, label: ''}];
 }));
@@ -613,7 +618,10 @@ function cooldown(kind) {
 function laserDamage(){return roundHP(1+.3*tech.laserPower);}
 function laserRange(){return tech.laserRange?.5:1/3;}
 function pulseRange(){return tech.repelRange?.5:1/3;}
+const shieldRecharge = 30*gameTempo;
 function shieldCharges(){return tech.forceField?2-tech.shieldDue.length:0;}
+function rechargeShield(){tech.shieldDue=tech.shieldDue.filter(t=>t>elapsed);}
+function queueShieldCharge(){const last=tech.shieldDue[tech.shieldDue.length-1]??elapsed;tech.shieldDue.push(Math.max(elapsed,last)+shieldRecharge);}
 const supportUpgrades = {
   'rocket-cluster':{available:()=>(nextRocketAt!==null)&&!tech.rocketCluster,apply:()=>{tech.rocketCluster=true;}},
   'rocket-incendiary':{available:()=>(rocketBurn)&&!tech.rocketIncendiary,apply:()=>{tech.rocketIncendiary=true;}},
@@ -1607,8 +1615,19 @@ function showSpecials() {
   ]) updateWeaponIndicator(kind, label, readyAt, cooldown(kind === 'laser2' ? 'laser' : kind));
   updateWeaponIndicator('plasma', 'Electric Shock', plasmaAt, cooldown('plasma'));
   updateWeaponIndicator('nanobots', 'Repair Nanobots', nanobotsAt, cooldown('nano'));
-  updateWeaponIndicator('shield',`Force Field ${shieldCharges()}/2`,tech.forceField?(shieldCharges()===2?elapsed:Math.min(...tech.shieldDue)):null,30*gameTempo);
-  const shieldCount=document.getElementById('shield-count');shieldCount.textContent=tech.forceField?`${shieldCharges()}/2`:'';
+  const shieldHud=document.getElementById('shield-hud');
+  shieldHud.hidden=!tech.forceField;
+  if(tech.forceField){
+    const charges=shieldCharges();
+    shieldHud.setAttribute('aria-label',`Force Field ${charges} of 2 charges`);
+    shieldHud.title=`Force Field ${charges}/2`+(charges<2?` · Next in ${Math.max(0,Math.ceil((tech.shieldDue[0]-elapsed)/gameTempo))}s`:'');
+    Array.from(shieldHud.children).forEach((part,index)=>{
+      const ready=index<charges;
+      const progress=ready?100:index===charges?Math.max(0,Math.min(100,100*(1-(tech.shieldDue[0]-elapsed)/shieldRecharge))):0;
+      part.style.setProperty('--charge',progress+'%');
+      part.classList.toggle('ready',ready);
+    });
+  }
 }
 
 function releaseControls() {
@@ -2352,7 +2371,7 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4,5,6,7,8,9,10].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5,6,7,8,9,10,11].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
       saved.health *= 2;
@@ -2373,6 +2392,11 @@ function readCheckpoint() {
     if(saved.version===9)Object.assign(saved,{version:10,tech:defaultTech()});
     const defaults=defaultTech();
     if(!saved.tech||Object.keys(defaults).some(k=>typeof defaults[k]==='boolean'?typeof saved.tech[k]!=='boolean':typeof defaults[k]==='number'?(!Number.isInteger(saved.tech[k])||saved.tech[k]<0):false)||!Array.isArray(saved.tech.shieldDue)||saved.tech.shieldDue.length>2||!saved.tech.shieldDue.every(Number.isFinite)||!(saved.tech.turretRepairAt===null||Number.isFinite(saved.tech.turretRepairAt)))return null;
+    if(saved.version===10){
+      const due=saved.tech.shieldDue.filter(t=>t>saved.elapsed).sort((a,b)=>a-b);
+      if(due.length===2)due[1]=due[0]+shieldRecharge;
+      saved.tech.shieldDue=due;saved.version=11;
+    }
     if (typeof saved.rocketBurn !== 'boolean' || (saved.rocketBurn && saved.nextRocketAt===null)) return null;
     if (saved.plasmaAt !== null && !Number.isFinite(saved.plasmaAt)) return null;
     if (typeof saved.gravitySynergy !== 'boolean' || (saved.gravitySynergy && (saved.slowAt === null || saved.repelAt === null))) return null;
@@ -2396,7 +2420,7 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 10, tech, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    version: 11, tech, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble, turretShield,
     turrets: turrets.map(turret => Boolean(turret.destroyed)),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
@@ -2921,7 +2945,7 @@ function updateRegeneratingBoss(dt, fragments) {
 
 function blockWithForceField(item){
   if(!shieldCharges()||item.hit)return false;
-  tech.shieldDue.push(elapsed+30*gameTempo);
+  queueShieldCharge();
   item.hit=true;
   burst(item.x,item.y,'110,205,255',item.size,22);
   markImpact(item.x,item.y,'#a2e5ff','Force Field blocked');
@@ -2942,7 +2966,7 @@ function update(dt) {
   const previousPoints = points;
   const previousHealth = health;
   elapsed += dt;
-  tech.shieldDue=tech.shieldDue.filter(t=>t>elapsed);
+  rechargeShield();
   updateNanobots();
   pulse = Math.max(0, pulse - dt * 2);
   if (impactMarks.length) impactMarks = impactMarks.filter(mark => elapsed < mark.until);
