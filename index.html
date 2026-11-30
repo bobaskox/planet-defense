@@ -350,14 +350,6 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
           <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5M8 15V6h3v9m2 0V6h3v9M9.5 2v1m5 0V2"></path></svg>
           <strong>Turret – Double Shot</strong><span>+1 shot per turret volley.</span>
         </button>
-          <button id="upgrade-turret-shield" type="button" hidden="">
-          <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 4 3 8 8 11 5-3 8-7 8-11V5zM8 12l3 3 5-6"></path></svg>
-          <strong>Turret – Shield</strong><span>Blocks the first hit on each turret per wave.</span>
-        </button>
-          <button id="upgrade-turret-rebuild" type="button" hidden="">
-          <svg class="upgrade-icon icon-turret" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20l2-5h10l2 5m-7-6V4M7 9h10"></path></svg>
-          <strong>Turret – Rebuild</strong><span>Restore one destroyed turret.</span>
-        </button>
           </div>
         </section>
         <section class="upgrade-group" style="--group-color:#e6b6ff" aria-label="Mortar">
@@ -463,7 +455,6 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
         </button>
           <button id="upgrade-nano-speed" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0 0) scale(.74)"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/><circle cx="4" cy="4" r="1.2"/><circle cx="20" cy="4" r="1.2"/><circle cx="4" cy="20" r="1.2"/><circle cx="20" cy="20" r="1.2"/></g><g transform="translate(14 14)" stroke-width="1.35"><circle cx="4" cy="4" r="3.4"/><path d="M4 2v2l2 1"/></g></svg><strong>Nanobots – Rapid Repair</strong><span>Heal every 15s instead of 20.</span></button>
           <button id="upgrade-nano-power" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0 0) scale(.74)"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/><circle cx="4" cy="4" r="1.2"/><circle cx="20" cy="4" r="1.2"/><circle cx="4" cy="20" r="1.2"/><circle cx="20" cy="20" r="1.2"/></g><g transform="translate(14 14)" stroke-width="1.35"><path d="M4 1v6M1 4h6"/></g></svg><strong>Nanobots – Enhanced Repair</strong><span>Restore 2 planet HP per repair.</span></button>
-          <button id="upgrade-nano-turret" type="button" hidden><svg class="upgrade-icon" style="color:#a9f77e" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(0 0) scale(.74)"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M7 12h10"/><circle cx="4" cy="4" r="1.2"/><circle cx="20" cy="4" r="1.2"/><circle cx="4" cy="20" r="1.2"/><circle cx="20" cy="20" r="1.2"/></g><g transform="translate(14 14)" stroke-width="1.35"><path d="M1 4a3 3 0 1 1 2 3M1 1v3h3"/></g></svg><strong>Nanobots – Turret Repair</strong><span>Rebuild one destroyed turret every 30s.</span></button>
           </div>
         </section>
         <section class="upgrade-group" style="--group-color:#9ff6d9" aria-label="Planet Defense">
@@ -659,7 +650,6 @@ let masterVolume;
 let expandedInPage = false;
 let fullscreenPending = false;
 let rocketBlastBoost = false, rocketBurn = false;
-let turretShield = false;
 let piercing = false;
 let mortarAt = null;
 let slowAt = null;
@@ -676,7 +666,7 @@ let laserBeams = [], repelFlash = null, repelEchoAt = null;
 let recentKills = [];
 let comboUntil = 0;
 
-const defaultTech = () => ({"synElectromagnetic":false,"synFirestorm":false,"synCryoPulse":false,"synIonWeapons":false,"synShockwave":false,"synEnergyShield":false,"rocketCluster":false,"rocketIncendiary":false,"mortarWide":false,"mortarSpeed":false,"mortarEcho":false,"slowDuration":false,"slowWide":false,"slowDeep":false,"laserRange":false,"laserSpeed":false,"laserChain":false,"freezeDuration":false,"freezeDouble":false,"freezeFragile":false,"freezeBlast":false,"repelRange":false,"repelSpeed":false,"plasmaChain":false,"plasmaDuration":false,"plasmaSpeed":false,"nanoSpeed":false,"nanoPower":false,"nanoTurret":false,"forceField":false,"mortarPower":0,"slowPower":0,"laserPower":0,"repelDamage":0,"plasmaImpact":0,"plasmaVoltage":0,"shieldDue":[],"turretRepairAt":null});
+const defaultTech = () => ({"synElectromagnetic":false,"synFirestorm":false,"synCryoPulse":false,"synIonWeapons":false,"synShockwave":false,"synEnergyShield":false,"rocketCluster":false,"rocketIncendiary":false,"mortarWide":false,"mortarSpeed":false,"mortarEcho":false,"slowDuration":false,"slowWide":false,"slowDeep":false,"laserRange":false,"laserSpeed":false,"laserChain":false,"freezeDuration":false,"freezeDouble":false,"freezeFragile":false,"freezeBlast":false,"repelRange":false,"repelSpeed":false,"plasmaChain":false,"plasmaDuration":false,"plasmaSpeed":false,"nanoSpeed":false,"nanoPower":false,"forceField":false,"mortarPower":0,"slowPower":0,"laserPower":0,"repelDamage":0,"plasmaImpact":0,"plasmaVoltage":0,"shieldDue":[]});
 let tech=defaultTech(), mortarEchoShot=null;
 let upgradeOffers=[], investments={}, randomWaveKinds=[];
 function cooldown(kind) {
@@ -730,7 +720,6 @@ const supportUpgrades = {
   'plasma-speed':{available:()=>(plasmaAt!==null)&&!tech.plasmaSpeed,apply:()=>{tech.plasmaSpeed=true;}},
   'nano-speed':{available:()=>(nanobotsAt!==null)&&!tech.nanoSpeed,apply:()=>{tech.nanoSpeed=true;}},
   'nano-power':{available:()=>(nanobotsAt!==null)&&!tech.nanoPower,apply:()=>{tech.nanoPower=true;}},
-  'nano-turret':{available:()=>(nanobotsAt!==null && turrets.length>0)&&!tech.nanoTurret,apply:()=>{tech.nanoTurret=true;tech.turretRepairAt=elapsed+30*gameTempo;}},
   'force-field':{available:()=>(!tech.forceField),apply:()=>{tech.forceField=true;tech.shieldDue=[];}},
 
   'main-power': {available: () => true, apply: () => { shotDamage = nextWeaponDamage(shotDamage); }},
@@ -762,14 +751,6 @@ const supportUpgrades = {
   'rocket-blast': {
     available: () => nextRocketAt !== null && !rocketBlastBoost,
     apply: () => { rocketBlastBoost = true; }
-  },
-  'turret-rebuild': {
-    available: () => turrets.some(turret => turret.destroyed),
-    apply: () => { turrets.find(turret => turret.destroyed).destroyed = false; }
-  },
-  'turret-shield': {
-    available: () => turrets.length > 0 && !turretShield,
-    apply: () => { turretShield = true; }
   },
   piercing: {
     available: () => !piercing,
@@ -1216,22 +1197,11 @@ function drawTurret(turret) {
   ctx.lineTo(12, 3);
   ctx.lineTo(17, 11);
   ctx.closePath();
-  ctx.fillStyle = turret.destroyed ? '#2c2537' : '#192f4c';
-  ctx.strokeStyle = turret.destroyed ? '#94666a' : '#5680ad';
+  ctx.fillStyle = '#192f4c';
+  ctx.strokeStyle = '#5680ad';
   ctx.lineWidth = 1.1;
   ctx.fill();
   ctx.stroke();
-  if (turret.destroyed) {
-    ctx.restore();
-    return;
-  }
-  if (turret.shielded) {
-    ctx.beginPath();
-    ctx.arc(0, 0, 21, Math.PI, TAU);
-    ctx.strokeStyle = '#82f0e5aa';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  }
   ctx.save();
   ctx.rotate(turret.aim);
   for (const barrel of turretDouble ? [-4, 4] : [0]) {
@@ -1681,7 +1651,7 @@ function showSpecials() {
   for (let i = 0; i < turretPositions.length; i++) {
     const turret = turrets[i];
     updateWeaponIndicator('turret' + (i + 1), i === 0 ? 'Left Auto Turret' : 'Right Auto Turret',
-      turret ? turret.nextShotAt : null, turretInterval, Boolean(turret?.destroyed));
+      turret ? turret.nextShotAt : null, turretInterval);
   }
   for (const [kind, label, readyAt] of [
     ['mortar', 'Mortar', mortarAt],
@@ -1843,7 +1813,6 @@ function beginWave() {
   comboNote.hidden = true;
   turrets.forEach((turret, index) => {
     turret.nextShotAt = elapsed + .38 + index * .55;
-    turret.shielded = turretShield && !turret.destroyed;
   });
   waveNote.textContent = titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`;
   waveNoteUntil = elapsed + 4 * gameTempo;
@@ -1874,7 +1843,6 @@ function start() {
   turrets = [];
   turretInterval = 1.2;
   turretDouble = false;
-  turretShield = false;
   piercing = false;
   mortarAt = slowAt = laserAt = laser2At = freezeAt = repelAt = null;
   slowInFlight = repelPower = repelDouble = gravitySynergy = false;
@@ -1905,50 +1873,58 @@ function weightedChoice(items,weight){
   for(const key of items){roll-=weight(key);if(roll<0)return key;}
   return items[items.length-1];
 }
-// Keep a maximum of one cannon offer and two offers from any other family.
-function offerFits(key, result){
-  const family=familyOf(key);
-  return !result.includes(key)&&result.filter(k=>familyOf(k)===family).length<(family==='main'?1:2);
+// One choice per weapon family. Build an arsenal of three distinct support weapons first.
+function offerFits(key,result){
+  return !result.some(k=>familyOf(k)===familyOf(key));
 }
-function needsFirstSupport(eligible){
-  return Object.keys(unlockFamilies).filter(key=>key!=='nanobots').every(key=>eligible.includes(key))&&turrets.length===0;
+function supportWeaponCount(){
+  return Number(nextRocketAt!==null)+Number(turrets.length>0)+Number(mortarAt!==null)+Number(slowAt!==null)+Number(laserAt!==null)+Number(freezeAt!==null)+Number(repelAt!==null)+Number(plasmaAt!==null);
+}
+function earlyArsenal(eligible){
+  return supportWeaponCount()<3&&eligible.filter(k=>offerCategory(k)==='new').length>=2;
 }
 function rollUpgradeOffers(keep=[]){
-  const eligible=eligibleUpgrades(), result=[];
-  const needNew=needsFirstSupport(eligible);
+  const eligible=eligibleUpgrades(),result=[];
+  const early=earlyArsenal(eligible);
   for(const key of keep){
     if(result.length>=3)break;
     if(eligible.includes(key)&&offerFits(key,result))result.push(key);
   }
-  // Old saves may have a full set without a new weapon; retain two valid choices.
-  if(needNew&&result.length===3&&!result.some(k=>offerCategory(k)==='new'))result.pop();
+  // Preserve valid existing choices while making room for the two early unlock slots.
+  if(early){
+    while(result.filter(k=>offerCategory(k)!=='new').length>1){
+      const idx=result.map(k=>offerCategory(k)).lastIndexOf('owned');
+      const remove=idx>=0?idx:result.map(k=>offerCategory(k)==='new').lastIndexOf(false);
+      result.splice(remove,1);
+    }
+  }
   while(result.length<3){
     let pool=eligible.filter(key=>offerFits(key,result));
-    if(needNew&&result.length===2&&!result.some(k=>offerCategory(k)==='new')){
-      const fresh=pool.filter(key=>offerCategory(key)==='new');
+    if(early&&result.filter(k=>offerCategory(k)==='new').length<2){
+      const fresh=pool.filter(k=>offerCategory(k)==='new');
       if(fresh.length)pool=fresh;
+    }else if(early){
+      const other=pool.filter(k=>offerCategory(k)!=='new');
+      if(other.length)pool=other;
     }
     if(!pool.length)break;
     const categories=['owned','new','utility'].filter(cat=>pool.some(key=>offerCategory(key)===cat));
-    const category=weightedChoice(categories,cat=>({owned:65,new:25,utility:10+(health<=3?20:health<=5?10:0)})[cat]);
+    const category=weightedChoice(categories,cat=>({owned:75,new:15,utility:10+(health<=3?25:health<=5?10:0)})[cat]);
     const choices=pool.filter(key=>offerCategory(key)===category);
     const key=weightedChoice(choices,k=>{
       if(k==='repair')return health<=3?8:health<=5?3:1;
-      const family=familyOf(k), count=choices.filter(x=>familyOf(x)===family).length;
-      const investment=investments[family]||0;
+      const family=familyOf(k),count=choices.filter(x=>familyOf(x)===family).length;
       const base=family==='main'?.65:1;
-      return (base+Math.min(3,investment*.35))/count;
+      return (base+Math.min(.8,(investments[family]||0)*.16))/count;
     });
     result.push(key);
   }
   return result;
 }
 function ensureUpgradeOffers(){
-  const eligible=eligibleUpgrades(), accepted=[];
-  for(const key of upgradeOffers){
-    if(eligible.includes(key)&&offerFits(key,accepted))accepted.push(key);
-  }
-  if(accepted.length===3&&(!needsFirstSupport(eligible)||accepted.some(k=>offerCategory(k)==='new')))return;
+  const eligible=eligibleUpgrades(),accepted=[];
+  for(const key of upgradeOffers)if(eligible.includes(key)&&offerFits(key,accepted))accepted.push(key);
+  if(accepted.length===3&&(!earlyArsenal(eligible)||accepted.filter(k=>offerCategory(k)==='new').length>=2))return;
   upgradeOffers=rollUpgradeOffers(accepted);
 }
 function showUpgrades() {
@@ -2255,7 +2231,6 @@ function fireSupport() {
   }
   const speed = Math.max(370, height * 2.45);
   for (const turret of turrets) {
-    if (turret.destroyed) continue;
     const preferredTarget = closestThreat(null, turret.position < .5 ? -1 : 1) || target;
     const {x, y} = turretPosition(turret);
     const travel = Math.hypot(preferredTarget.x - x, preferredTarget.y - y) / speed;
@@ -2497,7 +2472,7 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4,5,6,7,8,9,10,11,12].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5,6,7,8,9,10,11,12,13].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
       saved.health *= 2;
@@ -2518,7 +2493,7 @@ function readCheckpoint() {
     if(saved.version===9)Object.assign(saved,{version:10,tech:defaultTech()});
     const defaults=defaultTech();
     if(saved.version<=11 && saved.tech)for(const key of ["synElectromagnetic","synFirestorm","synCryoPulse","synIonWeapons","synShockwave","synEnergyShield"])saved.tech[key]=false;
-    if(!saved.tech||Object.keys(defaults).some(k=>typeof defaults[k]==='boolean'?typeof saved.tech[k]!=='boolean':typeof defaults[k]==='number'?(!Number.isInteger(saved.tech[k])||saved.tech[k]<0):false)||!Array.isArray(saved.tech.shieldDue)||saved.tech.shieldDue.length>2||!saved.tech.shieldDue.every(Number.isFinite)||!(saved.tech.turretRepairAt===null||Number.isFinite(saved.tech.turretRepairAt)))return null;
+    if(!saved.tech||Object.keys(defaults).some(k=>typeof defaults[k]==='boolean'?typeof saved.tech[k]!=='boolean':typeof defaults[k]==='number'?(!Number.isInteger(saved.tech[k])||saved.tech[k]<0):false)||!Array.isArray(saved.tech.shieldDue)||saved.tech.shieldDue.length>2||!saved.tech.shieldDue.every(Number.isFinite))return null;
     if(saved.version===10){
       const due=saved.tech.shieldDue.filter(t=>t>saved.elapsed).sort((a,b)=>a-b);
       if(due.length===2)due[1]=due[0]+shieldRecharge;
@@ -2530,6 +2505,12 @@ function readCheckpoint() {
       for(const [key,value] of Object.entries(invested))if(Number.isFinite(value)&&value>0)saved.investments[key]=Math.floor(value);
     }
     if(!Array.isArray(saved.upgradeOffers)||saved.upgradeOffers.length>3||!saved.upgradeOffers.every(k=>typeof k==='string')||new Set(saved.upgradeOffers).size!==saved.upgradeOffers.length||!saved.investments||typeof saved.investments!=='object'||Array.isArray(saved.investments)||!Object.values(saved.investments).every(v=>Number.isInteger(v)&&v>=0))return null;
+    if(saved.version===12){
+      saved.version=13;
+      delete saved.tech.nanoTurret;delete saved.tech.turretRepairAt;delete saved.turretShield;
+      if(Array.isArray(saved.turrets))saved.turrets=saved.turrets.map(()=>false);
+      if(Array.isArray(saved.upgradeOffers))saved.upgradeOffers=saved.upgradeOffers.filter(k=>!['turret-shield','turret-rebuild','nano-turret'].includes(k));
+    }
     if (typeof saved.rocketBurn !== 'boolean' || (saved.rocketBurn && saved.nextRocketAt===null)) return null;
     if (saved.plasmaAt !== null && !Number.isFinite(saved.plasmaAt)) return null;
     if (typeof saved.gravitySynergy !== 'boolean' || (saved.gravitySynergy && (saved.slowAt === null || saved.repelAt === null))) return null;
@@ -2553,9 +2534,9 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 12, tech, upgradeOffers, investments, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
-    rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble, turretShield,
-    turrets: turrets.map(turret => Boolean(turret.destroyed)),
+    version: 13, tech, upgradeOffers, investments, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
+    turrets: turrets.map(()=>false),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
   };
   try { localStorage.setItem(checkpointKey, JSON.stringify(saved)); } catch (error) {}
@@ -2581,13 +2562,13 @@ function resumeCheckpoint() {
   if (!saved) return;
   ({
     elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt, rocketInterval,
-    rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble, turretShield,
+    rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
   } = saved);
   tech = {...defaultTech(),...saved.tech};
   upgradeOffers=saved.upgradeOffers;investments={...saved.investments};
-  turrets = saved.turrets.map((destroyed, index) => ({
-    position: turretPositions[index], aim: -Math.PI / 2, nextShotAt: elapsed, destroyed
+  turrets = saved.turrets.map((_, index) => ({
+    position: turretPositions[index], aim: -Math.PI / 2, nextShotAt: elapsed
   }));
   resumeSave.hidden = true;
   activateAudio();
@@ -2688,32 +2669,6 @@ function launchCluster(origin){
   const nearby=asteroids.filter(a=>!a.hit&&!a.anchor?.hit&&!bossShielded(a)&&Math.hypot(a.x-origin.x,a.y-origin.y)<=unit*.55).sort((a,b)=>Math.hypot(a.x-origin.x,a.y-origin.y)-Math.hypot(b.x-origin.x,b.y-origin.y));
   const speed=Math.max(220,height*.9);
   for(let i=0;i<3;i++){const target=nearby[i%nearby.length];const angle=target?Math.atan2(target.y-origin.y,target.x-origin.x):(-Math.PI/2+(i-1)*.8);shots.push({kind:'cluster',x:origin.x,y:origin.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,damage:1,expires:elapsed+gameTempo});}
-}
-
-function interceptAtTurret(item, dt, fragments) {
-  for (const turret of turrets) {
-    if (turret.destroyed) continue;
-    const {x, y} = turretPosition(turret);
-    const radius = item.size + (turret.shielded ? 19 : 9) * gunScale();
-    if (impactTime({x, y, vx: 0, vy: 0}, item, dt, radius) === Infinity) continue;
-    if(blockWithForceField(item))return true;
-    const shielded = turret.shielded;
-    if (shielded) turret.shielded = false;
-    else turret.destroyed = true;
-    item.hit = true;
-    if (shielded) {
-      burst(x, y, '137,220,255', 14, 16);
-      markImpact(x, y, '#a2e5ff', 'Shield blocked');
-    } else {
-      burst(x, y, '255,167,99', 22, 28);
-      markImpact(x, y, '#ffd09f', 'Turret lost');
-    }
-    playSound('impact');
-    if (item.kind === 'boss' || item.kind === 'metal' || magneticSplits(item)) fragments.push(...splitAsteroid(item));
-    showStats();
-    return true;
-  }
-  return false;
 }
 
 function markImpact(x, y, color, label) {
@@ -3077,7 +3032,6 @@ function hitWithShot(shot, dt, fragments) {
 }
 
 function updateNanobots() {
-  if(tech.nanoTurret && elapsed>=tech.turretRepairAt){const t=turrets.find(t=>t.destroyed);if(t){t.destroyed=false;t.shielded=turretShield;t.nextShotAt=elapsed;tech.turretRepairAt=elapsed+30*gameTempo;const {x,y}=turretPosition(t);markImpact(x,y,'#a9f77e','Turret restored');burst(x,y,'169,247,126',16,12);}}
   if (nanobotsAt === null || elapsed < nanobotsAt || health <= 0 || health >= maxPlanetHealth) return;
   const heal=Math.min(maxPlanetHealth-health,tech.nanoPower?2:1);
   health += heal;
@@ -3187,7 +3141,7 @@ function update(dt) {
     if (item.hit || item.anchor) continue;
     if (item.repelUntil > elapsed && item.repelVelocity > 0) continue;
     if(shieldCharges() && item.y+item.size*.65>=groundAt(item.x)-42*gunScale() && blockWithForceField(item))continue;
-    if (interceptAtTurret(item, dt, fragments) || item.y + item.size * .65 < groundAt(item.x)) continue;
+    if (item.y + item.size * .65 < groundAt(item.x)) continue;
     item.hit = true;
     const major = item.kind === 'boss';
     const surface = groundAt(item.x);
