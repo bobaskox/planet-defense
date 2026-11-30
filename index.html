@@ -2078,7 +2078,7 @@ function fire() {
 function closestThreat(excluded = null, side = 0) {
   let target = null;
   for (const asteroid of asteroids) {
-    if (asteroid === excluded || asteroid.hit || bossShielded(asteroid) || asteroid.y + asteroid.size < 0 ||
+    if (asteroid === excluded || (excluded instanceof Set && excluded.has(asteroid)) || asteroid.hit || bossShielded(asteroid) || asteroid.y + asteroid.size < 0 ||
         asteroid.x + asteroid.size < 0 || asteroid.x - asteroid.size > width) continue;
     if ((side < 0 && asteroid.x > gunX) || (side > 0 && asteroid.x < gunX)) continue;
     if (!target || asteroid.y + asteroid.size > target.y + target.size) target = asteroid;
@@ -2091,7 +2091,9 @@ function fireSupport() {
   const target = closestThreat();
   if (!target) return;
   if (nextRocketAt !== null && elapsed >= nextRocketAt) {
-    for (const pod of rocketCount === 2 ? [-14, 14] : [-14]) {
+    const assigned=new Set();
+    for (const pod of rocketCount === 3 ? [-14, 0, 14] : rocketCount === 2 ? [-14, 14] : [-14]) {
+      const candidate=closestThreat(assigned)||target;assigned.add(candidate);
       shots.push({
         kind: 'rocket',
         x: gunX + pod * gunScale(),
@@ -2102,7 +2104,7 @@ function fireSupport() {
         retargets: 0,
         burning: rocketBurn,
         expires: elapsed + 4*gameTempo,
-        target: pod === -14 ? target : closestThreat(target, pod===14?1:-1) || closestThreat(target) || target
+        target: candidate
       });
     }
     playSound('rocket');
@@ -2883,7 +2885,7 @@ function hitWithShot(shot, dt, fragments) {
 }
 
 function updateNanobots() {
-  if(tech.nanoTurret && elapsed>=tech.turretRepairAt){const t=turrets.find(t=>t.destroyed);if(t){t.destroyed=false;t.shielded=turretShield;t.nextShotAt=elapsed;tech.turretRepairAt=elapsed+30*gameTempo;}}
+  if(tech.nanoTurret && elapsed>=tech.turretRepairAt){const t=turrets.find(t=>t.destroyed);if(t){t.destroyed=false;t.shielded=turretShield;t.nextShotAt=elapsed;tech.turretRepairAt=elapsed+30*gameTempo;const {x,y}=turretPosition(t);markImpact(x,y,'#a9f77e','Turret restored');burst(x,y,'169,247,126',16,12);}}
   if (nanobotsAt === null || elapsed < nanobotsAt || health <= 0 || health >= maxPlanetHealth) return;
   const heal=Math.min(maxPlanetHealth-health,tech.nanoPower?2:1);
   health += heal;
