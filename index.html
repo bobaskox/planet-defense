@@ -1905,25 +1905,51 @@ function weightedChoice(items,weight){
   for(const key of items){roll-=weight(key);if(roll<0)return key;}
   return items[items.length-1];
 }
-function rollUpgradeOffers(){
-  const pool=eligibleUpgrades(), result=[];
-  while(result.length<3 && pool.length){
+// Keep a maximum of one cannon offer and two offers from any other family.
+function offerFits(key, result){
+  const family=familyOf(key);
+  return !result.includes(key)&&result.filter(k=>familyOf(k)===family).length<(family==='main'?1:2);
+}
+function needsFirstSupport(eligible){
+  return Object.keys(unlockFamilies).filter(key=>key!=='nanobots').every(key=>eligible.includes(key))&&turrets.length===0;
+}
+function rollUpgradeOffers(keep=[]){
+  const eligible=eligibleUpgrades(), result=[];
+  const needNew=needsFirstSupport(eligible);
+  for(const key of keep){
+    if(result.length>=3)break;
+    if(eligible.includes(key)&&offerFits(key,result))result.push(key);
+  }
+  // Old saves may have a full set without a new weapon; retain two valid choices.
+  if(needNew&&result.length===3&&!result.some(k=>offerCategory(k)==='new'))result.pop();
+  while(result.length<3){
+    let pool=eligible.filter(key=>offerFits(key,result));
+    if(needNew&&result.length===2&&!result.some(k=>offerCategory(k)==='new')){
+      const fresh=pool.filter(key=>offerCategory(key)==='new');
+      if(fresh.length)pool=fresh;
+    }
+    if(!pool.length)break;
     const categories=['owned','new','utility'].filter(cat=>pool.some(key=>offerCategory(key)===cat));
     const category=weightedChoice(categories,cat=>({owned:65,new:25,utility:10+(health<=3?20:health<=5?10:0)})[cat]);
     const choices=pool.filter(key=>offerCategory(key)===category);
     const key=weightedChoice(choices,k=>{
       if(k==='repair')return health<=3?8:health<=5?3:1;
       const family=familyOf(k), count=choices.filter(x=>familyOf(x)===family).length;
-      return (1+Math.min(3,(investments[family]||0)*.35))/count;
+      const investment=investments[family]||0;
+      const base=family==='main'?.65:1;
+      return (base+Math.min(3,investment*.35))/count;
     });
-    result.push(key);pool.splice(pool.indexOf(key),1);
+    result.push(key);
   }
   return result;
 }
 function ensureUpgradeOffers(){
-  const eligible=new Set(eligibleUpgrades());
-  if(upgradeOffers.length===3&&new Set(upgradeOffers).size===3&&upgradeOffers.every(key=>eligible.has(key)))return;
-  upgradeOffers=rollUpgradeOffers();
+  const eligible=eligibleUpgrades(), accepted=[];
+  for(const key of upgradeOffers){
+    if(eligible.includes(key)&&offerFits(key,accepted))accepted.push(key);
+  }
+  if(accepted.length===3&&(!needsFirstSupport(eligible)||accepted.some(k=>offerCategory(k)==='new')))return;
+  upgradeOffers=rollUpgradeOffers(accepted);
 }
 function showUpgrades() {
   upgradeTitle.textContent = `Wave ${wave} Cleared`;
@@ -2970,7 +2996,7 @@ function firstImpact(shot, dt) {
   let target = null;
   let earliest = Infinity;
   for (const item of asteroids) {
-    if (item.hit || item.anchor?.hit || item===shot.phasedThrough) continue;
+    if (item.hit || item.anchor?.hit || item===shot.phasedThrough || item===shot.piercedThrough) continue;
     const time = impactTime(shot, item, dt);
     if (time >= earliest) continue;
     target = item;
@@ -3040,6 +3066,7 @@ function hitWithShot(shot, dt, fragments) {
   }
   if (shot.piercing && isSmallFragment(item)) {
     shot.piercing = false;
+    shot.piercedThrough = item; // Exclude the already hit fragment for the rest of this shot's flight.
     damageAsteroid(item, shot.damage, fragments);
     item = firstImpact(shot, dt);
     if (!item) return;
