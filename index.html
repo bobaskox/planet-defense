@@ -523,7 +523,12 @@ button.secondary,.upgrade-options button{background:#24374c;border:1px solid #58
         <section class="upgrade-group" style="--group-color:#9ff6d9" aria-label="Planet Defense">
           <h3 class="upgrade-group-title">Planet Defense</h3>
           <div class="upgrade-group-options">
-          <button id="upgrade-force-field" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></svg><strong>Force Field</strong><span>Blocks 2 impacts. Restores one charge every 30s, sequentially.</span></button>
+          <button id="upgrade-force-field" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="m8 12 3 3 5-6"/></svg><strong>Force Field</strong><span>Starts with 2 charges. Blocks normal enemies; bosses take 10 damage and are pushed back. One charge restores every 30s.</span></button>
+          <button id="upgrade-shield-capacity" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="M12 8v8m-4-4h8"/></svg><strong>Force Field – Expanded Capacity</strong><span>Add one maximum charge, immediately filled. Maximum 5.</span></button>
+          <button id="upgrade-shield-speed" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="m13 7-5 6h4l-1 5 5-7h-4z"/></svg><strong>Force Field – Rapid Recharge</strong><span>Reduce recharge by 5 seconds, minimum 15s.</span></button>
+          <button id="upgrade-shield-emergency" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="M12 7v5l3 2M8 5h8"/></svg><strong>Force Field – Emergency Recharge</strong><span>When empty, the current recharge finishes twice as fast.</span></button>
+          <button id="upgrade-shield-overload" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="M12 6v3m0 6v3M6 12h3m6 0h3m-9-3 2 2m4 4 2 2"/></svg><strong>Force Field – Shield Overload</strong><span>Shield kills deal 2 damage to nearby enemies.</span></button>
+          <button id="upgrade-shield-reinforced" type="button" hidden><svg class="upgrade-icon" style="color:#72bfff" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 6v6c0 5-5 8-9 10-4-2-9-5-9-10V6z"/><path d="M8 9l4-2 4 2v4l-4 3-4-3z"/></svg><strong>Force Field – Reinforced Shield</strong><span>20% chance to block a normal enemy without spending a charge.</span></button>
           <button id="upgrade-repair" type="button">
           <svg class="upgrade-icon icon-repair" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v10M7 12h10"></path></svg>
           <strong>Planet Repair</strong><span id="repair-details">+1 planet health.</span>
@@ -678,6 +683,11 @@ const names = Object.freeze({
     "nano-speed": "Repair Nanobots – Rapid Repair",
     "nano-power": "Repair Nanobots – Enhanced Repair",
     "force-field": "Force Field",
+    "shield-capacity": "Force Field – Expanded Capacity",
+    "shield-speed": "Force Field – Rapid Recharge",
+    "shield-emergency": "Force Field – Emergency Recharge",
+    "shield-overload": "Force Field – Shield Overload",
+    "shield-reinforced": "Force Field – Reinforced Shield",
     "repair": "Planet Repair",
     "syn-electromagnetic": "Synergy: Electromagnetic Field",
     "syn-firestorm": "Synergy: Firestorm",
@@ -856,7 +866,7 @@ let laserBeams = [], repelFlash = null, repelEchoAt = null;
 let recentKills = [];
 let comboUntil = 0;
 
-const defaultTech = () => ({"synElectromagnetic":false,"synFirestorm":false,"synCryoPulse":false,"synIonWeapons":false,"synShockwave":false,"synEnergyShield":false,"rocketCluster":false,"rocketIncendiary":false,"mortarWide":false,"mortarSpeed":false,"mortarEcho":false,"slowDuration":false,"slowWide":false,"slowDeep":false,"laserRange":false,"laserSpeed":false,"laserChain":false,"freezeDuration":false,"freezeDouble":false,"freezeFragile":false,"freezeBlast":false,"repelRange":false,"repelSpeed":false,"plasmaChain":false,"plasmaDuration":false,"plasmaSpeed":false,"nanoSpeed":false,"nanoPower":false,"forceField":false,"mortarPower":0,"slowPower":0,"laserPower":0,"repelDamage":0,"plasmaImpact":0,"plasmaVoltage":0,"shieldDue":[]});
+const defaultTech = () => ({"synElectromagnetic":false,"synFirestorm":false,"synCryoPulse":false,"synIonWeapons":false,"synShockwave":false,"synEnergyShield":false,"rocketCluster":false,"rocketIncendiary":false,"mortarWide":false,"mortarSpeed":false,"mortarEcho":false,"slowDuration":false,"slowWide":false,"slowDeep":false,"laserRange":false,"laserSpeed":false,"laserChain":false,"freezeDuration":false,"freezeDouble":false,"freezeFragile":false,"freezeBlast":false,"repelRange":false,"repelSpeed":false,"plasmaChain":false,"plasmaDuration":false,"plasmaSpeed":false,"nanoSpeed":false,"nanoPower":false,"forceField":false,"shieldCapacity":2,"shieldSpeed":0,"shieldEmergency":false,"shieldOverload":false,"shieldReinforced":false,"shieldCycleDuration":30*gameTempo,"mortarPower":0,"slowPower":0,"laserPower":0,"repelDamage":0,"plasmaImpact":0,"plasmaVoltage":0,"shieldDue":[]});
 let tech=defaultTech(), mortarEchoShot=null;
 let upgradeOffers=[], investments={}, randomWaveKinds=[];
 let waveSpawnGaps=new Map(), waveGroupX=null;
@@ -871,10 +881,42 @@ function cooldown(kind) {
 function laserDamage(){return roundHP(1+.3*tech.laserPower);}
 function laserRange(){return tech.laserRange?.5:1/3;}
 function pulseRange(){return tech.repelRange?.5:1/3;}
-const shieldRecharge = 30*gameTempo;
-function shieldCharges(){return tech.forceField?2-tech.shieldDue.length:0;}
-function rechargeShield(){tech.shieldDue=tech.shieldDue.filter(t=>t>elapsed);}
-function queueShieldCharge(){const last=tech.shieldDue[tech.shieldDue.length-1]??elapsed;tech.shieldDue.push(Math.max(elapsed,last)+shieldRecharge);}
+const shieldRecharge = 30*gameTempo; // legacy save migration
+function shieldCapacity(){return tech.shieldCapacity;}
+function shieldInterval(){return (30-5*tech.shieldSpeed)*gameTempo;}
+function shieldCharges(){return tech.forceField?Math.max(0,shieldCapacity()-tech.shieldDue.length):0;}
+function rechargeShield(){
+  while(tech.shieldDue.length&&tech.shieldDue[0]<=elapsed){
+    tech.shieldDue.shift();tech.shieldCycleDuration=shieldInterval();
+  }
+}
+function rebuildShieldQueue(first){
+  tech.shieldDue=tech.shieldDue.map((_,i)=>first+i*shieldInterval());
+}
+function accelerateEmptyShield(){
+  if(!tech.shieldEmergency||!tech.shieldDue.length||shieldCharges()!==0)return;
+  // Do not repeatedly halve an already accelerated cycle.
+  if(tech.shieldCycleDuration<=shieldInterval()*.5+1e-8)return;
+  const remaining=Math.max(0,tech.shieldDue[0]-elapsed);
+  tech.shieldCycleDuration*=.5;
+  rebuildShieldQueue(elapsed+remaining*.5);
+}
+function queueShieldCharge(){
+  rechargeShield();if(shieldCharges()<=0)return false;
+  const last=tech.shieldDue.at(-1)??elapsed;
+  if(!tech.shieldDue.length)tech.shieldCycleDuration=shieldInterval();
+  tech.shieldDue.push(Math.max(elapsed,last)+shieldInterval());
+  accelerateEmptyShield();return true;
+}
+function upgradeShieldSpeed(){
+  rechargeShield();const previous=shieldInterval();
+  tech.shieldSpeed++;
+  const ratio=shieldInterval()/previous;
+  if(tech.shieldDue.length){
+    tech.shieldCycleDuration*=ratio;
+    rebuildShieldQueue(elapsed+Math.max(0,tech.shieldDue[0]-elapsed)*ratio);
+  }else tech.shieldCycleDuration=shieldInterval();
+}
 const supportUpgrades = {
   'syn-electromagnetic':{available:()=>(plasmaAt!==null&&slowAt!==null)&&!tech.synElectromagnetic,apply:()=>{tech.synElectromagnetic=true;}},
   'syn-firestorm':{available:()=>(mortarAt!==null&&rocketBurn)&&!tech.synFirestorm,apply:()=>{tech.synFirestorm=true;}},
@@ -911,7 +953,12 @@ const supportUpgrades = {
   'plasma-speed':{available:()=>(plasmaAt!==null)&&!tech.plasmaSpeed,apply:()=>{tech.plasmaSpeed=true;}},
   'nano-speed':{available:()=>(nanobotsAt!==null)&&!tech.nanoSpeed,apply:()=>{tech.nanoSpeed=true;}},
   'nano-power':{available:()=>(nanobotsAt!==null)&&!tech.nanoPower,apply:()=>{tech.nanoPower=true;}},
-  'force-field':{available:()=>(!tech.forceField),apply:()=>{tech.forceField=true;tech.shieldDue=[];}},
+  'force-field':{available:()=>!tech.forceField,apply:()=>{tech.forceField=true;tech.shieldDue=[];tech.shieldCycleDuration=shieldInterval();}},
+  'shield-capacity':{available:()=>tech.forceField&&shieldCapacity()<5,apply:()=>{rechargeShield();tech.shieldCapacity++;}},
+  'shield-speed':{available:()=>tech.forceField&&tech.shieldSpeed<3,apply:upgradeShieldSpeed},
+  'shield-emergency':{available:()=>tech.forceField&&!tech.shieldEmergency,apply:()=>{tech.shieldEmergency=true;rechargeShield();accelerateEmptyShield();}},
+  'shield-overload':{available:()=>tech.forceField&&!tech.shieldOverload,apply:()=>{tech.shieldOverload=true;}},
+  'shield-reinforced':{available:()=>tech.forceField&&!tech.shieldReinforced,apply:()=>{tech.shieldReinforced=true;}},
 
   'main-power': {available: () => true, apply: () => { shotDamage = nextWeaponDamage(shotDamage); }},
   'turret-power': {available: () => turrets.length > 0, apply: () => { turretDamage = nextWeaponDamage(turretDamage); }},
@@ -1956,16 +2003,20 @@ function showSpecials(){
   for(const [kind,readyAt,count] of [['mortar',mortarAt,1],['slow',slowAt,1],['freeze',freezeAt,tech.freezeDouble?2:1],['repel',repelAt,1]])updateWeaponIndicator(kind,weaponName(kind),readyAt,cooldown(kind),count);
   updateWeaponIndicator('plasma',weaponName('plasma'),plasmaAt,cooldown('plasma'));
   updateWeaponIndicator('nanobots',weaponName('nanobots'),nanobotsAt,cooldown('nano'));
-  const charges=shieldCharges(),due=tech.shieldDue[0];
+  const charges=shieldCharges(),due=tech.shieldDue[0],capacity=shieldCapacity();
   const shieldHud=document.getElementById('shield-hud');
   shieldHud.hidden=!tech.forceField;
   if(tech.forceField){
-    const description=weaponName('force-field')+' · '+charges+'/2 charges'+(charges<2?' · Next in '+Math.max(0,Math.ceil((due-elapsed)/gameTempo))+'s':'');
+    const description=weaponName('force-field')+' · '+charges+'/'+capacity+' charges'+(charges<capacity?' · Next in '+Math.max(0,Math.ceil((due-elapsed)/gameTempo))+'s':'');
     if(shieldHud.title!==description){shieldHud.title=description;shieldHud.setAttribute('aria-label',description);}
     const count=document.getElementById('shield-count');
-    if(count.textContent!==charges+'/2')count.textContent=charges+'/2';
-    Array.from(shieldHud.querySelectorAll('i')).forEach((part,index)=>{
-      const ready=index<charges,progress=ready?100:index===charges?Math.max(0,Math.min(100,100*(1-(due-elapsed)/shieldRecharge))):0;
+    const label=charges+'/'+capacity;
+    if(count.textContent!==label)count.textContent=label;
+    let parts=Array.from(shieldHud.querySelectorAll('i'));
+    while(parts.length<capacity){const part=document.createElement('i');shieldHud.append(part);parts.push(part);}
+    while(parts.length>capacity)parts.pop().remove();
+    parts.forEach((part,index)=>{
+      const ready=index<charges,progress=ready?100:index===charges?Math.max(0,Math.min(100,100*(1-(due-elapsed)/tech.shieldCycleDuration))):0;
       part.style.setProperty('--charge',progress+'%');part.classList.toggle('ready',ready);
     });
   }
@@ -2185,6 +2236,7 @@ const unlockFamilies={rocket:'rocket',turret:'turret',mortar:'mortar',slow:'slow
 function familyOf(key){
   if(['speed','main','main-power','piercing'].includes(key))return 'main';
   if(key==='nanobots')return 'nano';
+  if(key==='force-field'||key.startsWith('shield-'))return 'shield';
   return key.split('-')[0];
 }
 function eligibleUpgrades(){
@@ -2290,7 +2342,7 @@ function showUpgrades() {
     ? weaponName('turret')+' – Second Unit' : weaponName('turret');
   document.getElementById('turret-details').textContent = upgradeTurret.disabled
     ? 'Both turrets installed.' : '+1 turret that aims and fires automatically.';
-  const dynamic = {'rocket-power':`Damage per hit: ${rocketDamage} → ${rocketDamage+1}.`,'mortar-power':`Direct: ${4+tech.mortarPower} → ${5+tech.mortarPower}; area: ${roundHP(2+.5*tech.mortarPower)} → ${roundHP(2.5+.5*tech.mortarPower)}.`,'slow-power':`Damage/s: ${roundHP(.3+.2*tech.slowPower)} → ${roundHP(.5+.2*tech.slowPower)}.`,'laser-power':`Damage: ${laserDamage()} → ${roundHP(laserDamage()+.3)}.`,'repel-damage':`Main pulse: ${roundHP(.5+.3*tech.repelDamage)} → ${roundHP(.8+.3*tech.repelDamage)}.`,'plasma-impact':`Impact: ${roundHP(2+.7*tech.plasmaImpact)} → ${roundHP(2.7+.7*tech.plasmaImpact)}.`,'plasma-voltage':`Shock tick: ${roundHP(.5+.2*tech.plasmaVoltage)} → ${roundHP(.7+.2*tech.plasmaVoltage)}.`};
+  const dynamic = {'shield-capacity':`Capacity: ${shieldCapacity()} → ${Math.min(5,shieldCapacity()+1)}. New slot is charged.`,'shield-speed':`Recharge: ${30-5*tech.shieldSpeed}s → ${Math.max(15,25-5*tech.shieldSpeed)}s per charge.`,'rocket-power':`Damage per hit: ${rocketDamage} → ${rocketDamage+1}.`,'mortar-power':`Direct: ${4+tech.mortarPower} → ${5+tech.mortarPower}; area: ${roundHP(2+.5*tech.mortarPower)} → ${roundHP(2.5+.5*tech.mortarPower)}.`,'slow-power':`Damage/s: ${roundHP(.3+.2*tech.slowPower)} → ${roundHP(.5+.2*tech.slowPower)}.`,'laser-power':`Damage: ${laserDamage()} → ${roundHP(laserDamage()+.3)}.`,'repel-damage':`Main pulse: ${roundHP(.5+.3*tech.repelDamage)} → ${roundHP(.8+.3*tech.repelDamage)}.`,'plasma-impact':`Impact: ${roundHP(2+.7*tech.plasmaImpact)} → ${roundHP(2.7+.7*tech.plasmaImpact)}.`,'plasma-voltage':`Shock tick: ${roundHP(.5+.2*tech.plasmaVoltage)} → ${roundHP(.7+.2*tech.plasmaVoltage)}.`};
   for(const [key,desc] of Object.entries(dynamic))document.querySelector('#upgrade-'+key+' span').textContent=desc;
   for (const [kind, upgrade] of Object.entries(supportUpgrades)) {
     document.getElementById(`upgrade-${kind}`).hidden = !upgrade.available();
@@ -2883,7 +2935,7 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
       saved.health *= 2;
@@ -2903,8 +2955,9 @@ function readCheckpoint() {
     if (saved.version === 8) Object.assign(saved,{version:9,rocketBurn:false});
     if(saved.version===9)Object.assign(saved,{version:10,tech:defaultTech()});
     const defaults=defaultTech();
+    if(saved.version<=16&&saved.tech){for(const k of ['shieldCapacity','shieldSpeed','shieldEmergency','shieldOverload','shieldReinforced','shieldCycleDuration'])saved.tech[k]=defaults[k];}
     if(saved.version<=11 && saved.tech)for(const key of ["synElectromagnetic","synFirestorm","synCryoPulse","synIonWeapons","synShockwave","synEnergyShield"])saved.tech[key]=false;
-    if(!saved.tech||Object.keys(defaults).some(k=>typeof defaults[k]==='boolean'?typeof saved.tech[k]!=='boolean':typeof defaults[k]==='number'?(!Number.isInteger(saved.tech[k])||saved.tech[k]<0):false)||!Array.isArray(saved.tech.shieldDue)||saved.tech.shieldDue.length>2||!saved.tech.shieldDue.every(Number.isFinite))return null;
+    if(!saved.tech||Object.keys(defaults).some(k=>typeof defaults[k]==='boolean'?typeof saved.tech[k]!=='boolean':typeof defaults[k]==='number'?(k==='shieldCycleDuration'?(!Number.isFinite(saved.tech[k])||saved.tech[k]<=0):(!Number.isInteger(saved.tech[k])||saved.tech[k]<0)):false)||!Array.isArray(saved.tech.shieldDue)||saved.tech.shieldCapacity<2||saved.tech.shieldCapacity>5||saved.tech.shieldSpeed>3||saved.tech.shieldDue.length>saved.tech.shieldCapacity||!saved.tech.shieldDue.every(Number.isFinite))return null;
     if(saved.version===10){
       const due=saved.tech.shieldDue.filter(t=>t>saved.elapsed).sort((a,b)=>a-b);
       if(due.length===2)due[1]=due[0]+shieldRecharge;
@@ -2936,6 +2989,12 @@ function readCheckpoint() {
         if(saved.waveKinds.length===oldCount)while(saved.waveKinds.length<waveSize(saved.wave,profileForWave(saved.wave)))saved.waveKinds.push('fast');
       }
     }
+    if(saved.version===16){
+      saved.version=17;
+      if(saved.tech.forceField){saved.investments.shield=(saved.investments.shield||0)+(saved.investments.force||1);delete saved.investments.force;}
+    }
+    const interval=(30-5*saved.tech.shieldSpeed)*gameTempo;
+    if(saved.tech.shieldCycleDuration<interval*.5-1e-8||saved.tech.shieldCycleDuration>interval+1e-8)return null;
     if(saved.waveKinds!==null&&!validWavePlan(saved.wave,saved.waveKinds))return null;
     if (typeof saved.rocketBurn !== 'boolean' || (saved.rocketBurn && saved.nextRocketAt===null)) return null;
     if (saved.plasmaAt !== null && !Number.isFinite(saved.plasmaAt)) return null;
@@ -2960,7 +3019,7 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 16, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    version: 17, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
     turrets: turrets.map(()=>false),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
@@ -3062,13 +3121,13 @@ function updateEnemyAbilities(dt){
 function damageAsteroid(item, damage, fragments, source='environment') {
   if(!enemyHasEntered(item)||item.hit||item.anchor?.hit)return;
   const glow = asteroidTypes[item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind].glow;
-  if (bossShielded(item)) {
+  if (source!=='shieldImpact'&&bossShielded(item)) {
     burst(item.x, item.y, asteroidTypes.orbiter.glow, item.size, 5);
     playSound('armor');
     return;
   }
   if(item.hit || item.anchor?.hit) return;
-  if(tech.freezeFragile && item.frozenUntil>elapsed)damage*=1.25;
+  if(source!=='shieldImpact'&&tech.freezeFragile && item.frozenUntil>elapsed)damage*=1.25;
   if(item.kind==='adaptive'&&source!=='environment'&&damage>0){
     const previous=item.resistance[source]||0;
     damage*=1-previous;
@@ -3596,26 +3655,53 @@ function updateRegeneratingBoss(dt, fragments) {
   }
 }
 
+function shieldOverload(item,fragments){
+  if(!tech.shieldOverload)return;
+  const radius=width*.12;
+  burst(item.x,item.y,'101,207,255',radius*.5,18);
+  for(const other of asteroids){
+    if(other!==item&&!other.hit&&!other.anchor?.hit&&Math.hypot(other.x-item.x,other.y-item.y)<=radius+other.size)
+      damageAsteroid(other,2,fragments,'shield');
+  }
+}
 function blockWithForceField(item,fragments){
   if(!enemyHasEntered(item)||!shieldCharges()||item.hit)return false;
-  queueShieldCharge();
+  const boss=item.kind==='boss',free=!boss&&tech.shieldReinforced&&Math.random()<.20;
+  if(!free&&!queueShieldCharge())return false;
   shieldVisualHit={x:item.x,at:elapsed};
-  item.hit=true;
-  if(item.kind==='volatile')detonateVolatile(item,fragments);
-  burst(item.x,item.y,'110,205,255',item.size,22);
-  markImpact(item.x,item.y,'#a2e5ff','Force Field blocked');
-  playSound('armor');
-  return true;
+  if(boss){
+    damageAsteroid(item,10,fragments,'shieldImpact');
+    if(item.hit)shieldOverload(item,fragments);
+    else{
+      // Move the entire formation clear of the boundary, even if frozen.
+      const distance=Math.max(0,item.y+item.size*.65-(groundAt(item.x)-42*gunScale()))+2;
+      item.y-=distance;item.stepY=(item.stepY||0)-distance;
+      item.frozenUntil=elapsed;
+      for(const orbiter of item.shields||[])if(!orbiter.hit){orbiter.y-=distance;orbiter.stepY=(orbiter.stepY||0)-distance;}
+      pushEnemy(item,height*.12,.40*gameTempo);
+    }
+    burst(item.x,item.y,'110,205,255',item.size,22);
+    markImpact(item.x,item.y,'#a2e5ff','Shield −10 HP');
+  }else{
+    item.hit=true;
+    if(item.kind==='volatile')detonateVolatile(item,fragments);
+    shieldOverload(item,fragments);
+    burst(item.x,item.y,'110,205,255',item.size,22);
+    markImpact(item.x,item.y,'#a2e5ff',free?'Reinforced Shield':'Force Field blocked');
+  }
+  playSound('armor');return true;
 }
+
+
 function drawForceField(){
-  const charges=shieldCharges(),elevation=42*gunScale(),hit=shieldVisualHit;
+  const charges=shieldCharges(),elevation=42*gunScale(),hit=shieldVisualHit,full=charges===shieldCapacity();
   const age=hit?elapsed-hit.at:Infinity,flash=age>=0&&age<.55;
   if(!charges&&!flash)return;
   ctx.save();
   if(charges){
     ctx.beginPath();for(let i=0;i<=60;i++){const x=width*i/60,y=groundAt(x)-elevation;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
-    ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.closePath();ctx.fillStyle=charges===2?'#459dff17':'#459dff0b';ctx.fill();
-    ctx.save();ctx.clip();ctx.strokeStyle=charges===2?'#70baff24':'#70baff13';ctx.lineWidth=.7;
+    ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.closePath();ctx.fillStyle=full?'#459dff17':'#459dff0b';ctx.fill();
+    ctx.save();ctx.clip();ctx.strokeStyle=full?'#70baff24':'#70baff13';ctx.lineWidth=.7;
     const size=12*gunScale(),dy=size*Math.sqrt(3);
     ctx.beginPath();
     for(let col=0;col<=Math.ceil(width/(size*1.5));col++){
@@ -3626,7 +3712,7 @@ function drawForceField(){
       }
     }ctx.stroke();ctx.restore();
     ctx.beginPath();for(let i=0;i<=60;i++){const x=width*i/60,y=groundAt(x)-elevation;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
-    ctx.shadowColor='#57baff';ctx.shadowBlur=10;ctx.strokeStyle=charges===2?'#8ddaff':'#70baff99';ctx.lineWidth=charges===2?2.5:1.6;ctx.stroke();ctx.shadowBlur=0;
+    ctx.shadowColor='#57baff';ctx.shadowBlur=10;ctx.strokeStyle=full?'#8ddaff':'#70baff99';ctx.lineWidth=full?2.5:1.6;ctx.stroke();ctx.shadowBlur=0;
     if(tech.synEnergyShield){ctx.save();ctx.setLineDash([2,10]);ctx.strokeStyle='#ffcd6588';ctx.lineWidth=1;ctx.stroke();ctx.restore();}
   }
   if(flash){
