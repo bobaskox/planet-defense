@@ -376,7 +376,14 @@ function rock(item) {
   ctx.fillStyle=trail;ctx.beginPath();ctx.moveTo(-size*.25,-size*.72);
   ctx.bezierCurveTo(tail*.28,-size*.54,tail*.72,-size*.20,tail,0);
   ctx.bezierCurveTo(tail*.72,size*.18,tail*.28,size*.58,-size*.25,size*.72);ctx.closePath();ctx.fill();
-  if(item.kind==='comet'||item.boosted){ctx.strokeStyle='#ffe2bdad';ctx.lineWidth=Math.max(.6,size*.11);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(tail*.43,size*.13,tail*.78,0);ctx.stroke();}
+  // Comet exhaust has a soft colored trail, with no rigid centerline.
+  if(item.kind==='comet'||item.boosted){
+    const glow=ctx.createLinearGradient(0,0,tail,0);
+    glow.addColorStop(0,'#ffdbb79c');glow.addColorStop(.38,'#ffad7938');glow.addColorStop(1,'#ffad7900');
+    ctx.fillStyle=glow;ctx.beginPath();ctx.moveTo(-size*.12,-size*.30);
+    ctx.bezierCurveTo(tail*.24,-size*.28,tail*.55,-size*.09,tail*.82,0);
+    ctx.bezierCurveTo(tail*.55,size*.09,tail*.24,size*.28,-size*.12,size*.30);ctx.closePath();ctx.fill();
+  }
   ctx.rotate(item.frozenUntil > elapsed ? item.frozenTwist : item.twist + elapsed * item.spin);
   ctx.beginPath();
   for (let i = 0; i < 7; i += 1) {
