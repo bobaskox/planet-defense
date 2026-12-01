@@ -1,6 +1,118 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Planet Defense — Atlas</title><style>
 *{box-sizing:border-box}body{margin:0;background:#080e1d;color:#e5efff;font:16px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:20px}header{padding:10px 0 24px}h1{font-size:clamp(25px,5vw,40px);margin:10px 0;color:#a5ffe8}h2{font-size:21px;border-bottom:1px solid #293953;padding-bottom:12px;margin:32px 0 16px}p{color:#aabbd1;line-height:1.5}a{color:#a5ffe8}nav{display:flex;flex-wrap:wrap;gap:12px}nav a,button{background:#17263b;border:1px solid #38516f;color:#c6efff;border-radius:8px;padding:8px 12px;text-decoration:none;font:inherit;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}article{min-width:0;background:#101b2c;border:1px solid #263a53;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}article h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0;min-height:32px}canvas{display:block;width:100%;height:auto;background:#080e1d;border-radius:6px}article p{font-size:12px;margin:0;flex:1}.icon{width:26px;height:26px;flex-shrink:0}.weapon-symbol{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}footer{margin-top:32px;color:#91a5bd;font-size:12px}
 </style></head><body><main><header><a href="./">← Wróć do gry</a><h1>Planet Defense — Atlas</h1><p>Oryginalne modele rysowane funkcjami Canvas z wersji 3.5. Powiększone kadry, bez generowania ilustracji przez AI. Kształty asteroid są losowe jak w grze.</p><nav><a href="#weapons">Broń i obrona</a><a href="#enemies">Przeciwnicy</a><a href="#bosses">Bossowie</a><a href="#states">Stany specjalne</a></nav></header><h2>Broń i obrona</h2><section class="grid" id="weapons"></section><h2>Przeciwnicy</h2><section class="grid" id="enemies"></section><h2>Bossowie</h2><section class="grid" id="bosses"></section><h2>Stany specjalne</h2><section class="grid" id="states"></section><footer>Źródło: oryginalny kod Planet Defense, wersja 3.5, blob 8e12b1b12922. Atlas jest oddzielną stroną i nie modyfikuje rozgrywki.</footer></main><script>'use strict';
+// Canonical English display names; stable internal IDs remain compatible with existing checkpoints.
+const names = Object.freeze({
+  "weapons": {
+    "main": "Main Cannon",
+    "rocket": "Homing Missile",
+    "turret": "Auto Turret",
+    "mortar": "Mortar",
+    "slow": "Slow Field",
+    "laser": "Mini Laser",
+    "freeze": "Cryo Missile",
+    "repel": "Repulsion Pulse",
+    "plasma": "Electric Shock",
+    "nanobots": "Repair Nanobots",
+    "force-field": "Force Field",
+    "repair": "Planet Repair"
+  },
+  "enemies": {
+    "fast": "Fast Asteroid",
+    "armored": "Armored Asteroid",
+    "split": "Splitting Asteroid",
+    "fragment": "Fragment",
+    "metal": "Metal Asteroid",
+    "metalShard": "Metal Shard",
+    "zigzag": "Zigzag Asteroid",
+    "comet": "Comet",
+    "magnetic": "Magnetic Asteroid",
+    "orbiter": "Orbiter",
+    "shieldRock": "Shield Asteroid",
+    "volatile": "Volatile Asteroid",
+    "repairRock": "Repair Asteroid",
+    "phaseRock": "Phase Asteroid",
+    "adaptive": "Adaptive Crystal"
+  },
+  "bosses": {
+    "giant": "Giant Asteroid",
+    "shielded": "Shielded Boss",
+    "splitting": "Giant Splitting Asteroid",
+    "armoredBoss": "Giant Armored Asteroid",
+    "magneticBoss": "Magnetic Boss",
+    "regeneratingBoss": "Regenerating Core"
+  },
+  "upgrades": {
+    "speed": "Main Cannon – Rapid Fire",
+    "main": "Main Cannon – Double Shot",
+    "main-power": "Main Cannon – Damage Boost",
+    "piercing": "Main Cannon – Piercing Ammo",
+    "rocket": "Homing Missile",
+    "rocket-power": "Homing Missile – Damage Boost",
+    "rocket-speed": "Homing Missile – Rapid Reload",
+    "rocket-double": "Homing Missile – Twin Launch",
+    "rocket-triple": "Homing Missile – Triple Launch",
+    "rocket-blast": "Homing Missile – Blast Radius",
+    "rocket-cluster": "Homing Missile – Cluster Warhead",
+    "rocket-burn": "Homing Missile – Incendiary Warhead",
+    "rocket-incendiary": "Homing Missile – Stronger Incendiary",
+    "turret": "Auto Turret",
+    "turret-power": "Auto Turret – Damage Boost",
+    "turret-speed": "Auto Turret – Rapid Fire",
+    "turret-double": "Auto Turret – Double Shot",
+    "mortar": "Mortar",
+    "mortar-power": "Mortar – Damage Boost",
+    "mortar-wide": "Mortar – Wide Cone",
+    "mortar-speed": "Mortar – Rapid Reload",
+    "mortar-echo": "Mortar – Double Impact",
+    "slow": "Slow Field",
+    "slow-power": "Slow Field – Damage Boost",
+    "slow-flight": "Slow Field – Moving Field",
+    "slow-duration": "Slow Field – Extended Duration",
+    "slow-wide": "Slow Field – Expanded Field",
+    "slow-deep": "Slow Field – Deep Slow",
+    "laser": "Mini Laser",
+    "laser-double": "Mini Laser – Second Unit",
+    "laser-power": "Mini Laser – Damage Boost",
+    "laser-range": "Mini Laser – Extended Range",
+    "laser-speed": "Mini Laser – Rapid Fire",
+    "laser-chain": "Mini Laser – Chain Beam",
+    "freeze": "Cryo Missile",
+    "freeze-duration": "Cryo Missile – Deep Freeze",
+    "freeze-double": "Cryo Missile – Twin Launch",
+    "freeze-fragile": "Cryo Missile – Fragile Ice",
+    "freeze-blast": "Cryo Missile – Frost Explosion",
+    "repel": "Repulsion Pulse",
+    "repel-power": "Repulsion Pulse – Power Boost",
+    "repel-damage": "Repulsion Pulse – Damage Boost",
+    "repel-double": "Repulsion Pulse – Echo",
+    "repel-range": "Repulsion Pulse – Extended Range",
+    "repel-speed": "Repulsion Pulse – Rapid Reload",
+    "plasma": "Electric Shock",
+    "plasma-impact": "Electric Shock – Impact Boost",
+    "plasma-voltage": "Electric Shock – Voltage Boost",
+    "plasma-chain": "Electric Shock – Extended Chain",
+    "plasma-duration": "Electric Shock – Extended Shock",
+    "plasma-speed": "Electric Shock – Rapid Reload",
+    "nanobots": "Repair Nanobots",
+    "nano-speed": "Repair Nanobots – Rapid Repair",
+    "nano-power": "Repair Nanobots – Enhanced Repair",
+    "force-field": "Force Field",
+    "repair": "Planet Repair",
+    "syn-electromagnetic": "Synergy: Electromagnetic Field",
+    "syn-firestorm": "Synergy: Firestorm",
+    "syn-cryo-pulse": "Synergy: Cryo Pulse",
+    "syn-ion-weapons": "Synergy: Ion Weapons",
+    "syn-shockwave": "Synergy: Shockwave",
+    "syn-energy-shield": "Synergy: Energy Shield",
+    "gravity-synergy": "Synergy: Gravity Control"
+  }
+});
+function weaponName(id){return names.weapons[id];}
+function enemyName(id){return names.enemies[id];}
+function bossName(id){return names.bosses[id];}
+function upgradeName(id){return names.upgrades[id];}
+
 let width=390,height=600,unit=390,scale=2,gunX=195,planetRadius=663,planetY=600-Math.max(33,390*.087)+663,gunY=600-Math.max(33,390*.087)-Math.max(12,390*.027);
 let ctx,elapsed=1,wave=1,aim=-Math.PI/2,mainShots=1,nextRocketAt=null,rocketCount=1,turretDouble=false,mortarAt=0,slowAt=0,laserAt=0,laser2At=null,freezeAt=0,plasmaAt=0,plasmaChains=[],nanobotsAt=0,nanobotFlashUntil=0,repelAt=0,repelFlash=null,repelDouble=false,tech={slowWide:false,mortarWide:false};
 function shieldCharges(){return 2;}
@@ -708,9 +820,9 @@ function drawForceField(){
 const sky=makeSky();
 const icons={"main":"<span class=\"icon\" style=\"color:#92f4d6\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 18h16M8 18v-6m8 6v-6M8 8V3m8 5V3\"></path></svg></span>","rocket":"<span class=\"icon\" style=\"color:#ff9d83\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3c3-2 6-2 7-2 0 2 0 5-2 8l-6 7-5-5zM9 8H5l-3 4 6 1m8 1v4l-4 3-1-6M7 16l-4 4\"></path><circle cx=\"16\" cy=\"7\" r=\"1.5\"></circle></svg></span>","turret":"<span class=\"icon\" style=\"color:#a2d1ff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7\"></path></svg></span>","mortar":"<span class=\"icon\" style=\"color:#e6b6ff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20h16m-13 0 2-5h6l2 5M9 15l4-10 5 2-3 8m-4-11 8 3M20 2h1\"></path></svg></span>","slow":"<span class=\"icon\" style=\"color:#79caff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 12l3.5-2V6m12.5 6-3.5 2v4\"></path></svg></span>","laser":"<span class=\"icon\" style=\"color:#ffb783\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1\"/></svg></span>","laser2":"<span class=\"icon\" style=\"color:#ffb783\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1\"/></svg></span>","freeze":"<span class=\"icon\" style=\"color:#b9efff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3\"/></svg></span>","repel":"<span class=\"icon\" style=\"color:#9ff6d9\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4\"/></svg></span>","plasma":"<span class=\"icon\" style=\"color:#ffcd65\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 5 13h6l-1 9 9-12h-6z\"/><path d=\"M2 6h3M19 18h3\"/></svg></span>","nanobots":"<span class=\"icon\" style=\"color:#a9f77e\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v10M7 12h10\"/><circle cx=\"4\" cy=\"4\" r=\"1.2\"/><circle cx=\"20\" cy=\"4\" r=\"1.2\"/><circle cx=\"4\" cy=\"20\" r=\"1.2\"/><circle cx=\"20\" cy=\"20\" r=\"1.2\"/></svg></span>"};
 const enemyList=[
-['fast','Fast Asteroid',1],['armored','Armored Asteroid',2],['split','Splitting Asteroid',2],['fragment','Fragment',2],['metal','Metal Asteroid',7],['metalShard','Metal Shard',7],['zigzag','Zigzag Asteroid',8],['comet','Comet',9],['magnetic','Magnetic Asteroid',12],['orbiter','Orbiter',10],['shieldRock','Shield Asteroid',8],['volatile','Volatile Asteroid',11],['repairRock','Repair Asteroid',14],['phaseRock','Phase Asteroid',17],['adaptive','Adaptive Crystal',21]
+['fast',enemyName('fast'),1],['armored',enemyName('armored'),2],['split',enemyName('split'),2],['fragment',enemyName('fragment'),2],['metal',enemyName('metal'),7],['metalShard',enemyName('metalShard'),7],['zigzag',enemyName('zigzag'),8],['comet',enemyName('comet'),9],['magnetic',enemyName('magnetic'),12],['orbiter',enemyName('orbiter'),10],['shieldRock',enemyName('shieldRock'),8],['volatile',enemyName('volatile'),11],['repairRock',enemyName('repairRock'),14],['phaseRock',enemyName('phaseRock'),17],['adaptive',enemyName('adaptive'),21]
 ];
-const bossList=[[5,'Giant Asteroid',{}],[10,'Shielded Boss',{}],[15,'Giant Splitting Asteroid',{}],[20,'Giant Armored Asteroid',{armoredBoss:true}],[25,'Magnetic Boss',{magneticBoss:true}],[30,'Regenerating Core',{regeneratingBoss:true}]];
+const bossList=[[5,bossName('giant'),{}],[10,bossName('shielded'),{}],[15,bossName('splitting'),{}],[20,bossName('armoredBoss'),{armoredBoss:true}],[25,bossName('magneticBoss'),{magneticBoss:true}],[30,bossName('regeneratingBoss'),{regeneratingBoss:true}]];
 function tile(section,name,note,iconKey,region,render){
   const card=document.createElement('article');
   const title=document.createElement('h3');title.textContent=name;
@@ -741,19 +853,19 @@ for(const [n,name,flags] of bossList){
 }
 const surface=(x,w=100)=>[x-w/2,groundAt(x)-w*.45,w,w*.65625];
 function weapon(name,note,key,x,render,w=100){tile('weapons',name,note,key,surface(x,w),render);}
-weapon('Main Cannon','Podstawowe działo','main',gunX,()=>drawGun());
+weapon(weaponName('main'),'Podstawowe działo','main',gunX,()=>drawGun());
 weapon('Main Cannon — Quad Shot','Wariant czterech luf','main',gunX,()=>{mainShots=4;drawGun();mainShots=1;});
-weapon('Auto Turret','Jedno działko','turret',width*.23,()=>drawTurret({position:.23,aim:-Math.PI/2}));
+weapon(weaponName('turret'),'Jedno działko','turret',width*.23,()=>drawTurret({position:.23,aim:-Math.PI/2}));
 weapon('Auto Turret — Double Shot','Dwie lufy','turret',width*.77,()=>{turretDouble=true;drawTurret({position:.77,aim:-Math.PI/2});turretDouble=false;});
-weapon('Homing Missile','Wyrzutnia przy głównym dziale','rocket',gunX,()=>{nextRocketAt=0;drawGun();nextRocketAt=null;});
+weapon(weaponName('rocket'),'Wyrzutnia przy głównym dziale','rocket',gunX,()=>{nextRocketAt=0;drawGun();nextRocketAt=null;});
 tile('weapons','Homing Missile — pocisk','Oryginalny model rakiety','rocket',[155,220,80,52.5],()=>drawRocket({x:195,y:245,vx:0,vy:-100,burning:false}));
 tile('weapons','Incendiary Missile','Rakieta zapalająca','rocket',[155,220,80,52.5],()=>drawRocket({x:195,y:245,vx:0,vy:-100,burning:true}));
-weapon('Mortar','Moździerz','mortar',width*.365,()=>drawSpecialMount('mortar'));
-weapon('Slow Field','Generator pola','slow',width*.635,()=>drawSpecialMount('slow'));
-weapon('Mini Laser','Wieżyczka laserowa','laser',width*.105,()=>drawAuxiliaryMount('laser'));
-weapon('Cryo Missile','Wyrzutnia mrożąca','freeze',width*.895,()=>drawAuxiliaryMount('freeze'));
-weapon('Electric Shock','Generator elektryczny','plasma',width*.31,()=>drawPlasmaMount());
-weapon('Repulsion Pulse','Generator impulsu','repel',gunX,()=>drawRepelGenerator());
-weapon('Repair Nanobots','Nanoboty podczas naprawy','nanobots',gunX,()=>{nanobotFlashUntil=elapsed+1;drawNanobots();},390);
-weapon('Force Field','Pole siłowe z dwoma ładunkami',null,gunX,()=>{drawGun();drawForceField();},390);
+weapon(weaponName('mortar'),'Moździerz','mortar',width*.365,()=>drawSpecialMount('mortar'));
+weapon(weaponName('slow'),'Generator pola','slow',width*.635,()=>drawSpecialMount('slow'));
+weapon(weaponName('laser'),'Wieżyczka laserowa','laser',width*.105,()=>drawAuxiliaryMount('laser'));
+weapon(weaponName('freeze'),'Wyrzutnia mrożąca','freeze',width*.895,()=>drawAuxiliaryMount('freeze'));
+weapon(weaponName('plasma'),'Generator elektryczny','plasma',width*.31,()=>drawPlasmaMount());
+weapon(weaponName('repel'),'Generator impulsu','repel',gunX,()=>drawRepelGenerator());
+weapon(weaponName('nanobots'),'Nanoboty podczas naprawy','nanobots',gunX,()=>{nanobotFlashUntil=elapsed+1;drawNanobots();},390);
+weapon(weaponName('force-field'),'Pole siłowe z dwoma ładunkami',null,gunX,()=>{drawGun();drawForceField();},390);
 </script></body></html>
