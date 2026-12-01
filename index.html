@@ -271,6 +271,7 @@ dialog {background:linear-gradient(140deg,#1b2c40,#101a2b 57%,#0c1421);border-co
 #shield-hud i.ready{border-color:#b7e9ff}
 @media(max-width:480px){.hud{gap:4px;padding:5px 6px}.metric{padding:5px 5px 4px}.special-status{gap:2px;padding:3px 4px 5px}.weapon-status{width:clamp(23px,calc((100vw - 56px) / 11),33px);height:clamp(23px,calc((100vw - 56px) / 11),33px);border-radius:6px}.weapon-count{font-size:8px;min-width:11px}}
 @media(max-width:340px){.metric span{font-size:8px}.metric output{font-size:15px}#planet-hp{font-size:9px}.weapon-count{font-size:7px}#shield-hud i{width:5px;height:3px}}
+.weapon-status.has-piercing {border-bottom-color:#ffd781}.weapon-status.has-piercing .weapon-symbol {filter:drop-shadow(0 1px 1px #000c) drop-shadow(0 0 2px #ffc9669c)}
 </style>
 </head>
 <body>
@@ -334,7 +335,7 @@ dialog {background:linear-gradient(140deg,#1b2c40,#101a2b 57%,#0c1421);border-co
         </button>
           <button id="upgrade-piercing" type="button" hidden="">
           <svg class="upgrade-icon icon-main" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-4-4 4 4-4 4M8 6l4-2 3 4m0 8-3 4-4-2"></path></svg>
-          <strong>Main Cannon – Piercing Ammo</strong><span>Cannon shots pass through one small fragment.</span>
+          <strong>Main Cannon – Piercing Ammo</strong><span>Each cannon shot damages and passes through one Fragment or Metal Shard, even if it survives. The next enemy stops the shot.</span>
         </button>
           </div>
         </section>
@@ -1818,8 +1819,10 @@ function draw() {
     ctx.beginPath();
     ctx.moveTo(shot.x - shot.vx * .021, shot.y - shot.vy * .021);
     ctx.lineTo(shot.x, shot.y);
-    ctx.strokeStyle = shot.kind === 'turret' ? '#a2d1ff' : shot.piercing ? '#fff0a5' : '#a5ffe8';
-    ctx.shadowColor = shot.kind === 'turret' ? '#73aafa' : '#45f7ca';
+    const gold=shot.kind==='main'&&shot.piercing;
+    ctx.strokeStyle = shot.kind === 'turret' ? '#a2d1ff' : gold ? (shot.piercesRemaining>0?'#ffe184':'#fff4cf') : '#a5ffe8';
+    ctx.shadowColor = shot.kind === 'turret' ? '#73aafa' : gold?'#ffc654':'#45f7ca';
+    ctx.lineWidth=gold?(shot.piercesRemaining>0?3.5:2.4):3;
     ctx.shadowBlur = 10;
     ctx.stroke();
   }
@@ -1939,7 +1942,8 @@ function updateWeaponIndicator(key,label,readyAt,interval,count=1,details='',rea
 }
 function showSpecials(){
   if(specialStatus.hidden){specialStatus.hidden=false;arena.classList.add('has-specials');}
-  updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots);
+  updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,piercing?'Piercing Ammo active':'');
+  weaponIndicators.main.node.classList.toggle('has-piercing',piercing);
   updateWeaponIndicator('rocket',weaponName('rocket'),nextRocketAt,rocketInterval,rocketCount);
   const turretTimes=turrets.map(t=>t.nextShotAt);
   updateWeaponIndicator('turret',weaponName('turret'),turretTimes.length?Math.min(...turretTimes):null,turretInterval,turretTimes.length);
@@ -2512,8 +2516,10 @@ function fire() {
       y: gunY + Math.cos(aim) * side,
       vx: dx * speed,
       vy: dy * speed,
+      kind: 'main',
       damage: shotDamage,
-      piercing
+      piercing,
+      piercesRemaining: piercing ? 1 : 0
     });
   }
 }
@@ -2618,21 +2624,16 @@ function isSmallFragment(item) {
   return item.kind === 'fragment' || item.kind === 'metalShard';
 }
 
-function impactTime(shot, item, dt, radius = isSmallFragment(item) ? Math.max(7, item.size * 1.1) : item.size) {
-  const x = shot.x - item.x;
-  const y = shot.y - item.y;
-  const dx = shot.vx * dt - (item.stepX ?? item.vx * dt);
-  const dy = shot.vy * dt - (item.stepY ?? item.vy * dt);
-  const startX = x - dx;
-  const startY = y - dy;
-  const distanceSquared = startX * startX + startY * startY - radius * radius;
-  if (distanceSquared <= 0) return 0;
-  const lengthSquared = dx * dx + dy * dy;
-  const approach = startX * dx + startY * dy;
-  const discriminant = approach * approach - lengthSquared * distanceSquared;
-  if (lengthSquared === 0 || discriminant < 0 || approach >= 0) return Infinity;
-  const time = (-approach - Math.sqrt(discriminant)) / lengthSquared;
-  return time >= 0 && time <= 1 ? time : Infinity;
+function impactTime(shot,item,dt,radius=isSmallFragment(item)?Math.max(7,item.size*1.1):item.size,from=0){
+  // Solve the remaining relative-motion segment, not the already travelled part.
+  const dx=shot.vx*dt-(item.stepX??item.vx*dt),dy=shot.vy*dt-(item.stepY??item.vy*dt);
+  const sx=shot.x-item.x-dx*(1-from),sy=shot.y-item.y-dy*(1-from);
+  const c=sx*sx+sy*sy-radius*radius;
+  if(c<=0)return from;
+  const a=dx*dx+dy*dy,b=sx*dx+sy*dy,disc=b*b-a*c;
+  if(a===0||b>=0||disc<0)return Infinity;
+  const t=from+(-b-Math.sqrt(disc))/a;
+  return t>=from&&t<=1?t:Infinity;
 }
 
 function groundAt(x) {
@@ -3428,17 +3429,15 @@ function impactMortar(target,fragments,strength){
   }
 }
 
-function firstImpact(shot, dt) {
-  let target = null;
-  let earliest = Infinity;
-  for (const item of asteroids) {
-    if (!enemyHasEntered(item)||item.hit || item.anchor?.hit || phaseActive(item) || item===shot.phasedThrough || item===shot.piercedThrough) continue;
-    const time = impactTime(shot, item, dt);
-    if (time >= earliest) continue;
-    target = item;
-    earliest = time;
+function firstImpact(shot,dt,from=0){
+  let target=null,earliest=Infinity;
+  for(const item of asteroids){
+    if(!enemyHasEntered(item)||item.hit||item.anchor?.hit||phaseActive(item)||item===shot.phasedThrough||item===shot.piercedThrough)continue;
+    const time=impactTime(shot,item,dt,undefined,from);
+    if(time>=earliest)continue;
+    target=item;earliest=time;
   }
-  return target;
+  return target?{item:target,time:earliest}:null;
 }
 
 function startPlasmaChain(item) {
@@ -3483,19 +3482,23 @@ function freezeEnemy(item,duration){
   item.repelUntil=0;item.repelVelocity=0;
   burst(item.x,item.y,'160,235,255',item.size,10);
 }
-function hitWithShot(shot, dt, fragments) {
-  let item = firstImpact(shot, dt);
-  if (!item) return;
-  if (shot.kind === 'plasma') {
-    if(shot.phaseShield&&item!==shot.target&&shot.target&&!shot.target.hit&&!shot.target.anchor?.hit){shot.phaseShield=false;shot.phasedThrough=item;burst(item.x,item.y,'110,205,255',item.size,5);item=firstImpact(shot,dt);if(!item)return;}
+function hitWithShot(shot,dt,fragments){
+  if(shot.hit)return;
+  let collision=firstImpact(shot,dt);
+  if(!collision)return;
+  let {item,time}=collision;
+  if(shot.kind==='plasma'){
+    if(shot.phaseShield&&item!==shot.target&&shot.target&&!shot.target.hit&&!shot.target.anchor?.hit){
+      shot.phaseShield=false;shot.phasedThrough=item;burst(item.x,item.y,'110,205,255',item.size,5);
+      collision=firstImpact(shot,dt,time);if(!collision)return;item=collision.item;
+    }
     shot.hit=true;
     if(!bossShielded(item))startPlasmaChain(item);
-    damageAsteroid(item,shot.damage,fragments,shot.kind==='cluster'?'rocket':shot.kind||'main');
-    return;
+    damageAsteroid(item,shot.damage,fragments,'plasma');return;
   }
-  if (shot.kind === 'freeze') {
-    shot.hit = true;
-    if (!bossShielded(item)) {
+  if(shot.kind==='freeze'){
+    shot.hit=true;
+    if(!bossShielded(item)){
       if(tech.synCryoPulse){
         const body=item.anchor||item,shift=height*.05*(body.kind==='boss'?.5:1);
         body.y-=shift;body.stepY=(body.stepY||0)-shift;
@@ -3505,16 +3508,24 @@ function hitWithShot(shot, dt, fragments) {
     }
     return;
   }
-  if (shot.piercing && isSmallFragment(item)) {
-    shot.piercing = false;
-    shot.piercedThrough = item; // Exclude the already hit fragment for the rest of this shot's flight.
-    damageAsteroid(item, shot.damage, fragments,shot.kind==='cluster'?'rocket':shot.kind||'main');
-    item = firstImpact(shot, dt);
-    if (!item) return;
+  const source=shot.kind==='cluster'?'rocket':shot.kind||'main';
+  if(source==='main'&&(shot.piercesRemaining??Number(Boolean(shot.piercing)))>0&&isSmallFragment(item)&&!bossShielded(item)){
+    // Consume a penetration, NOT the bullet. The fragment may survive.
+    // Its object identity remains excluded for the full lifetime of the bullet.
+    shot.piercesRemaining=0;
+    shot.piercedThrough=item;
+    damageAsteroid(item,shot.damage,fragments,'main');
+    const x=shot.x-shot.vx*dt*(1-time),y=shot.y-shot.vy*dt*(1-time);
+    burst(x,y,'255,226,125',Math.max(5,item.size*.75),7);
+    if(!impactMarks.some(mark=>mark.label==='Pierced'))markImpact(x,y,'#ffe28b','Pierced');
+    // Resume exactly from the first collision, not from the start of the frame.
+    collision=firstImpact(shot,dt,time);
+    if(!collision)return;
+    item=collision.item;
   }
-  shot.hit = true;
-  damageAsteroid(item, shot.damage, fragments,shot.kind==='cluster'?'rocket':shot.kind||'main');
-  if (shot.kind === 'rocket') explodeRocket(item, fragments, shot, item);
+  shot.hit=true;
+  damageAsteroid(item,shot.damage,fragments,source);
+  if(shot.kind==='rocket')explodeRocket(item,fragments,shot,item);
 }
 
 function updateNanobots() {
