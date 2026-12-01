@@ -1,6 +1,6 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Planet Defense — Atlas</title><style>
 *{box-sizing:border-box}body{margin:0;background:#080e1d;color:#e5efff;font:16px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:20px}header{padding:10px 0 24px}h1{font-size:clamp(25px,5vw,40px);margin:10px 0;color:#a5ffe8}h2{font-size:21px;border-bottom:1px solid #293953;padding-bottom:12px;margin:32px 0 16px}p{color:#aabbd1;line-height:1.5}a{color:#a5ffe8}nav{display:flex;flex-wrap:wrap;gap:12px}nav a,button{background:#17263b;border:1px solid #38516f;color:#c6efff;border-radius:8px;padding:8px 12px;text-decoration:none;font:inherit;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}article{min-width:0;background:#101b2c;border:1px solid #263a53;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}article h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0;min-height:32px}canvas{display:block;width:100%;height:auto;background:#080e1d;border-radius:6px}article p{font-size:12px;margin:0;flex:1}.icon{width:26px;height:26px;flex-shrink:0}.weapon-symbol{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}footer{margin-top:32px;color:#91a5bd;font-size:12px}
-</style></head><body><main><header><a href="./">← Wróć do gry</a><h1>Planet Defense — Atlas</h1><p>Oryginalne modele rysowane funkcjami Canvas z wersji 3.5. Powiększone kadry, bez generowania ilustracji przez AI. Kształty asteroid są losowe jak w grze.</p><nav><a href="#weapons">Broń i obrona</a><a href="#enemies">Przeciwnicy</a><a href="#bosses">Bossowie</a><a href="#states">Stany specjalne</a></nav></header><h2>Broń i obrona</h2><section class="grid" id="weapons"></section><h2>Przeciwnicy</h2><section class="grid" id="enemies"></section><h2>Bossowie</h2><section class="grid" id="bosses"></section><h2>Stany specjalne</h2><section class="grid" id="states"></section><footer>Źródło: oryginalny kod Planet Defense, wersja 3.5, blob 8e12b1b12922. Atlas jest oddzielną stroną i nie modyfikuje rozgrywki.</footer></main><script>'use strict';
+</style></head><body><main><header><a href="./">← Wróć do gry</a><h1>Planet Defense — Atlas</h1><p>Oryginalne modele rysowane funkcjami Canvas z wersji 3.6. Powiększone kadry, bez generowania ilustracji przez AI. Kształty asteroid są losowe jak w grze.</p><nav><a href="#weapons">Broń i obrona</a><a href="#enemies">Przeciwnicy</a><a href="#bosses">Bossowie</a><a href="#states">Stany specjalne</a></nav></header><h2>Broń i obrona</h2><section class="grid" id="weapons"></section><h2>Przeciwnicy</h2><section class="grid" id="enemies"></section><h2>Bossowie</h2><section class="grid" id="bosses"></section><h2>Stany specjalne</h2><section class="grid" id="states"></section><footer>Źródło: oryginalny kod Planet Defense, wersja 3.6, aktualizacja modeli broni. Atlas jest oddzielną stroną i nie modyfikuje rozgrywki.</footer></main><script>'use strict';
 // Canonical English display names; stable internal IDs remain compatible with existing checkpoints.
 const names = Object.freeze({
   "weapons": {
@@ -432,142 +432,116 @@ function specialMount(kind) {
   return {x, y, size, muzzleX: x + (mortar ? 8 * size : 0), muzzleY: y - 23 * size};
 }
 
-function drawSpecialMount(kind) {
-  const mortar = kind === 'mortar';
-  const readyAt = mortar ? mortarAt : slowAt;
-  if (readyAt === null) return;
-  const {x, y, size} = specialMount(kind);
-  const ready = elapsed >= readyAt;
-  const accent = mortar ? '#e6b6ff' : '#9ee9ff';
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size, size);
-  ctx.beginPath();
-  ctx.moveTo(-21, 10);
-  ctx.lineTo(-15, 1);
-  ctx.lineTo(15, 1);
-  ctx.lineTo(21, 10);
-  ctx.closePath();
-  ctx.fillStyle = mortar ? '#322344' : '#163347';
-  ctx.strokeStyle = mortar ? '#9060ac' : '#4c9bb9';
-  ctx.lineWidth = 1.5;
-  ctx.fill();
-  ctx.stroke();
-
-  if (mortar) {
-    ctx.save();
-    ctx.translate(8, -23);
-    ctx.rotate(.33);
-    ctx.fillStyle = '#76519a';
-    ctx.fillRect(-8, 0, 16, 24);
-    ctx.fillStyle = '#b28cdb';
-    ctx.fillRect(-10, -2, 20, 6);
-    ctx.fillStyle = '#2d183d';
-    ctx.fillRect(-6, -1, 12, 3);
-    ctx.restore();
-  } else {
-    ctx.beginPath();
-    ctx.moveTo(-15, -11);
-    ctx.lineTo(-9, 4);
-    ctx.lineTo(9, 4);
-    ctx.lineTo(15, -11);
-    ctx.lineTo(12, -22);
-    ctx.lineTo(7, -17);
-    ctx.lineTo(6, -8);
-    ctx.lineTo(-6, -8);
-    ctx.lineTo(-7, -17);
-    ctx.lineTo(-12, -22);
-    ctx.closePath();
-    ctx.fillStyle = '#316982';
-    ctx.fill();
-    ctx.stroke();
-    circle(0, -18, 5, ready ? accent : '#3f7893');
-  }
-
-  circle(0, 6, 3, ready ? accent : (mortar ? '#734c94' : '#386984'));
-  ctx.restore();
+// Weapon artwork. Coordinates are local to the existing mechanical mounts.
+function artPoly(points,fill,stroke,w=1){
+  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}
+}
+function artLine(points,color,w=1){
+  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+}
+function artBox(x,y,w,h,top,bottom,edge){
+  const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,top);g.addColorStop(1,bottom);
+  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.8;ctx.strokeRect(x,y,w,h);}
+}
+function artGlow(x,y,r,color,core=color){
+  ctx.save();ctx.shadowColor=color;ctx.shadowBlur=5;circle(x,y,r,color);ctx.shadowBlur=0;circle(x,y,r*.46,core);ctx.restore();
+}
+function artArc(x,y,rx,ry,start,end,color,line=1){
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,start,end);ctx.strokeStyle=color;ctx.lineWidth=line;ctx.stroke();
+}
+function artCharge(at,interval){return at===null?0:Math.max(0,Math.min(1,1-(at-elapsed)/Math.max(.001,interval)));}
+function artRecoil(at,interval){
+  if(reducedMotion||!at)return 0;const age=elapsed-(at-interval);return age>=0&&age<.09?1-age/.09:0;
+}
+function artBase(w,top,bottom,edge,accent){
+  artPoly([[-w,11],[-w+6,3],[w-6,3],[w,11],[w,14],[-w,14]],bottom,edge);
+  artBox(-w+7,5,2*w-14,4,top,bottom);
+  for(const s of [-1,1]){circle(s*(w-5),10,1.3,edge);artLine([[s*(w-11),12],[s*(w-5),12]],accent,1.6);}
+}
+function artPower(p,x,y,color){for(let i=0;i<Math.min(3,p);i++)artBox(x+i*3.1,y,2,4,color,'#233342');}
+function drawSpecialMount(kind){
+  const mortar=kind==='mortar',at=mortar?mortarAt:slowAt;if(at===null)return;
+  const {x,y,size}=specialMount(kind),p=artCharge(at,cooldown(kind));
+  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+  if(mortar){
+    artBase(21,'#654881','#2b203e','#a27bc4','#e6b6ff');
+    artPoly([[-15,5],[-10,-11],[8,-13],[17,5]],'#4b355f','#ad8bcb');
+    artLine([[-15,4],[-7,-13]],'#9c81b7',3);artLine([[15,4],[8,-13]],'#9c81b7',3);
+    ctx.save();ctx.translate(8,-23+artRecoil(at,cooldown(kind))*2);ctx.rotate(.33);
+    artBox(-9,0,18,24,'#a781cb','#46335c','#c09de5');
+    artBox(-11,-1,22,6,'#a989cd','#664987','#dabaf6');
+    ctx.fillStyle='#241831';ctx.fillRect(-7,-.5,14,3);
+    ctx.fillStyle='rgba(230,182,255,'+(.15+.85*p)+')';ctx.fillRect(-6,0,12,2);
+    for(let i=0;i<3+(tech.mortarSpeed?1:0);i++)artLine([[-8,8+i*3],[8,8+i*3]],'#46345c',1);
+    artPower(tech.mortarPower,-5,18,'#e6b6ff');ctx.restore();
+    artGlow(0,5,2.4,p>=1?'#e6b6ff':'#8765a9');
+    if(tech.mortarWide){artLine([[-16,-3],[-18,-9]],'#e6b6ff',2);artLine([[16,-3],[18,-9]],'#e6b6ff',2);}
+    if(tech.synFirestorm)artLine([[-9,2],[9,2]],'#ff9a49',1.8);
+  }else{
+    artBase(20,'#38667c','#173347','#62b9da','#91eaff');const spread=tech.slowWide?2:0;
+    for(const s of [-1,1]){
+      artPoly([[s*7,4],[s*(14+spread),-6],[s*(16+spread),-22],[s*(11+spread),-25],[s*8,-18],[s*9,-7]],'#366b80','#8edaf1');
+      artLine([[s*(13+spread),-8],[s*(13+spread),-19]],'#b2f3ff',1.3);
+    }
+    const phase=reducedMotion?0:elapsed*(1+p*2);circle(0,-14,8,'#2c83b957');
+    artArc(0,-14,12,4+2*Math.sin(phase),0,TAU,'#79caff88');
+    artArc(0,-14,4+2*Math.cos(phase),10,0,TAU,'#79caff77');
+    artGlow(0,-14,4+2*p,p>=1?'#a1edff':'#4c9dcb','#d4faff');
+    artPower(tech.slowPower,-5,2,'#9ee9ff');
+    if(gravitySynergy||tech.synElectromagnetic)artArc(0,-14,11,11,0,TAU,gravitySynergy?'#a0ffe4':'#ffcd65',1.2);
+  }ctx.restore();
 }
 
 function mainBarrelAngle(spread) {
   return aim + spread;
 }
 
-function drawTurret(turret) {
-  const {x, y} = turretPosition(turret);
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(gunScale(), gunScale());
-  ctx.beginPath();
-  ctx.moveTo(-17, 11);
-  ctx.lineTo(-12, 3);
-  ctx.lineTo(12, 3);
-  ctx.lineTo(17, 11);
-  ctx.closePath();
-  ctx.fillStyle = '#192f4c';
-  ctx.strokeStyle = '#5680ad';
-  ctx.lineWidth = 1.1;
-  ctx.fill();
-  ctx.stroke();
-  ctx.save();
-  ctx.rotate(turret.aim);
-  for (const barrel of turretDouble ? [-4, 4] : [0]) {
-    const thickness = turretDouble ? 5 : 7;
-    ctx.fillStyle = '#45688a';
-    ctx.fillRect(0, barrel - thickness / 2, 19, thickness);
-    ctx.fillStyle = '#a2d1ff';
-    ctx.fillRect(14, barrel - thickness / 2 - 1, 5, thickness + 2);
-  }
-  ctx.restore();
-  circle(0, 0, 8, '#233c5a');
-  circle(0, 0, 4, '#a2d1ff');
-  ctx.restore();
+function drawTurret(turret){
+  const {x,y}=turretPosition(turret),s=gunScale(),recoil=artRecoil(turret.nextShotAt,turretInterval)*1.5;
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  artBase(17,'#3b5f80','#192e47','#709cc3','#9ed2ff');
+  artPoly([[-12,5],[-13,-5],[-7,-10],[7,-10],[13,-5],[12,5]],'#304f70','#89b4da');
+  artBox(-8,-6,16,9,'#496d92','#20354e');
+  ctx.save();ctx.rotate(turret.aim);
+  for(const barrel of turretDouble?[-4,4]:[0]){
+    const t=turretDouble?5:7;
+    artBox(1-recoil,barrel-t/2,18,t,'#91b5d5','#36516c','#97b4cd');
+    for(let k=0;k<3;k++)artLine([[7+k*2-recoil,barrel-t/2],[7+k*2-recoil,barrel+t/2]],'#263b53',.8);
+    artBox(14-recoil,barrel-t/2-1,5,t+2,turretInterval<turretBaseInterval*.7?'#ffc093':'#b1d9ff','#557997','#9cc9ef');
+  }ctx.restore();circle(0,0,8,'#1b3148');artGlow(0,0,4,'#a2d1ff','#e1f3ff');
+  artPower(Math.round((turretDamage-1)/.7),-5,6,'#a2d1ff');ctx.restore();
 }
-
-function drawGun() {
-  ctx.save();
-  ctx.translate(gunX, gunY);
-  ctx.scale(gunScale(), gunScale());
-  ctx.beginPath();
-  ctx.moveTo(-29, 15);
-  ctx.lineTo(-21, 5);
-  ctx.lineTo(21, 5);
-  ctx.lineTo(29, 15);
-  ctx.closePath();
-  ctx.fillStyle = '#172f45';
-  ctx.strokeStyle = '#548ca4';
-  ctx.lineWidth = 1.2;
-  ctx.fill();
-  ctx.stroke();
-  if (nextRocketAt !== null) {
-    for (const pod of rocketCount === 3 ? [-14, 0, 14] : rocketCount === 2 ? [-14, 14] : [-14]) {
-      ctx.fillStyle = '#755147';
-      ctx.fillRect(pod - 4, -9, 7, 17);
-      ctx.fillStyle = '#ff6066';
-      ctx.fillRect(pod - 4, -10, 7, 4);
-    }
-  }
-  ctx.save();
-  ctx.rotate(aim);
-  const steel = ctx.createLinearGradient(0, -7, 0, 7);
-  steel.addColorStop(0, '#9ad1e5');
-  steel.addColorStop(.35, '#4b7991');
-  steel.addColorStop(1, '#28425e');
-  for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
-    ctx.save();
-    ctx.translate(0, barrel);
-    ctx.rotate(mainBarrelAngle(spread) - aim);
-    const thickness = mainShots === 1 ? 12 : 7;
-    ctx.fillStyle = steel;
-    ctx.fillRect(0, -thickness / 2, 30, thickness);
-    ctx.fillStyle = '#8cf8df';
-    ctx.fillRect(23, -thickness / 2 - 1, 7, thickness + 2);
+function drawGun(){
+  ctx.save();ctx.translate(gunX,gunY);ctx.scale(gunScale(),gunScale());
+  artBase(29,'#3f657a','#172f45','#6f9cb5','#91f6db');
+  artPoly([[-19,7],[-20,-7],[-13,-13],[13,-13],[20,-7],[19,7]],'#38566b','#7ba8bc');
+  artLine([[-19,3],[-12,-11]],'#a3bdc9',3);artLine([[19,3],[12,-11]],'#a3bdc9',3);
+  const recoil=artRecoil(nextShot,mainReload())*2.7;
+  ctx.save();ctx.rotate(aim);
+  for(const [barrel,spread] of mainBarrels[mainShots-1]){
+    ctx.save();ctx.translate(-recoil,barrel);ctx.rotate(mainBarrelAngle(spread)-aim);
+    const t=mainShots===1?12:7;
+    artBox(0,-t/2,30,t,'#a5cfdf','#2f4d65','#8caebe');
+    artBox(6,-t/2-1,10,t+2,'#618ca3','#385970','#789bb1');
+    artLine([[16,-t/2+2],[23,-t/2+2]],'#91f6db',1.4);
+    artBox(23,-t/2-1,7,t+2,'#b8ffea','#4e9e9a','#a1f3db');
+    artPower(Math.round((shotDamage-1)/.7),7,-1,'#91f6db');
+    for(let k=0;k<Math.min(4,reloadLevel);k++)artLine([[10+k*2,t/2-1],[10+k*2,t/2+1]],'#ffc48c',.9);
     ctx.restore();
-  }
-  ctx.restore();
-  circle(0, 0, 12, '#233f5a');
-  circle(0, 0, 7, '#9dfce4');
-  circle(0, 0, 3, '#368593');
-  ctx.restore();
+  }ctx.restore();circle(0,0,12,'#233f5a');artArc(0,0,10,10,0,TAU,'#729cb2',1);artGlow(0,0,6,'#9dfce4','#e0fff3');
+  if(nextRocketAt!==null){
+    const p=artCharge(nextRocketAt,rocketInterval),age=elapsed-(nextRocketAt-rocketInterval);
+    for(const pod of rocketCount===3?[-14,0,14]:rocketCount===2?[-14,14]:[-14]){
+      artBox(pod-4.8,-11,9.6,18,'#8b6970','#47333e','#ad838d');
+      artArc(pod,-11,4.8,2.5,0,TAU,'#ffc1b7',1.1);
+      if(p>=.93)artPoly([[pod-2.6,-11],[pod-2.6,-16],[pod,-19],[pod+2.6,-16],[pod+2.6,-11]],rocketBurn?'#ff9a32':'#ff6066','#ffd0d1',.8);
+      else artBox(pod-4.5,-13,9,3,'#9f838c','#543b46');
+      artLine([[pod-3,-3],[pod+3,-3]],'#48303e',1);artGlow(pod,3,1.5,p>=.93?'#ff9292':'#87525d');
+      if(!reducedMotion&&age>=0&&age<.25&&p<.1){ctx.save();ctx.globalAlpha=(1-age/.25)*.45;for(let i=0;i<3;i++)circle(pod+(i-1)*3,-13-age*28-i*2,2+i,'#c7c9d0');ctx.restore();}
+      if(tech.synFirestorm||tech.synShockwave)artLine([[pod-3,6],[pod+3,6]],tech.synFirestorm?'#ffb45c':'#a0ffe4',1.4);
+    }
+  }ctx.restore();
 }
 
 function drawRocket(shot) {
@@ -639,16 +613,33 @@ function auxiliaryMount(kind) {
   return {x, y: groundAt(x) - 8 * size, size};
 }
 
-function drawAuxiliaryMount(kind) {
-  const readyAt = kind === 'laser' ? laserAt : kind === 'laser2' ? laser2At : freezeAt;
-  if (readyAt === null) return;
-  const {x,y,size} = auxiliaryMount(kind);
-  const color = kind.startsWith('laser') ? '#ffab82' : '#a9efff';
-  ctx.save(); ctx.translate(x,y); ctx.scale(size,size);
-  ctx.fillStyle = '#203449'; ctx.strokeStyle = color; ctx.lineWidth = 1.4;
-  ctx.beginPath(); ctx.moveTo(-13,9); ctx.lineTo(-9,0); ctx.lineTo(9,0); ctx.lineTo(13,9); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillRect(-5,-14,10,17); ctx.strokeRect(-5,-14,10,17);
-  circle(0,-13,3,elapsed >= readyAt ? color : '#526b7b'); ctx.restore();
+function drawAuxiliaryMount(kind){
+  const laser=kind.startsWith('laser'),at=kind==='laser'?laserAt:kind==='laser2'?laser2At:freezeAt;if(at===null)return;
+  const {x,y,size}=auxiliaryMount(kind),p=artCharge(at,cooldown(laser?'laser':'freeze'));
+  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+  artBase(13,laser?'#705d54':'#3e677e','#203449',laser?'#b08a73':'#8fc6db',laser?'#ffb783':'#b9efff');
+  if(laser){
+    artPoly([[-9,4],[-9,-10],[-5,-14],[5,-14],[9,-10],[9,4]],'#4b4c52','#d4a080');
+    artPoly([[-5,-9],[-8,-18],[8,-18],[5,-9]],'#7a6255','#ffb783');
+    artArc(0,-18,6.5,3.4,0,TAU,'#ffb783',2);artGlow(0,-17,2+p*2,'#ff9b60','#fff1d2');
+    for(const s of [-1,1])for(let i=0;i<3+(tech.laserSpeed?1:0);i++)artLine([[s*5,-7+i*2.6],[s*10,-7+i*2.6]],'#d18b65',1.4);
+    artPower(tech.laserPower,-5,1,'#ffb783');
+    if(tech.laserRange)artLine([[-9,-12],[-12,-18]],'#ffb783',1.5);
+    if(tech.synIonWeapons)artArc(0,-17,9,5,0,TAU,'#ffdc65',1);
+  }else{
+    artBox(-9,-16,18,20,'#608da4','#284357','#a9efff');
+    for(const s of [-1,1])artLine([[s*9,-14],[s*11,-10],[s*11,1]],'#d2f6ff',1.4);
+    for(const o of tech.freezeDouble?[-4,4]:[0]){
+      artPoly([[o-3,-6],[o-3,-18],[o,-23],[o+3,-18],[o+3,-6]],p>.9?'#b9efff':'#6495ac','#e0faff',.8);
+      artPoly([[o-3,-11],[o-5,-7],[o-3,-5]],'#9ac4da','#b9efff',.6);
+      artPoly([[o+3,-11],[o+5,-7],[o+3,-5]],'#9ac4da','#b9efff',.6);
+    }
+    for(let i=0;i<(tech.freezeDuration?6:3);i++){
+      const phase=reducedMotion?i:elapsed*.8+i*2.1,fx=Math.sin(phase)*11,fy=-10+Math.cos(phase)*9;
+      artLine([[fx-1.6,fy],[fx+1.6,fy]],'#e5fbff',.7);artLine([[fx,fy-1.6],[fx,fy+1.6]],'#e5fbff',.7);
+    }
+    if(tech.synCryoPulse)artLine([[-8,4],[8,4]],'#a0ffe4',1.8);
+  }ctx.restore();
 }
 
 function plasmaMount() {
@@ -656,14 +647,19 @@ function plasmaMount() {
   return {x,y:groundAt(x)+8*size,size};
 }
 
-function drawPlasmaMount() {
-  if (plasmaAt===null) return;
-  const {x,y,size}=plasmaMount();
-  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
-  ctx.fillStyle='#4b3521';ctx.strokeStyle='#f0ab53';ctx.lineWidth=1.3;
-  ctx.fillRect(-10,-13,20,21);ctx.strokeRect(-10,-13,20,21);
-  ctx.fillRect(-5,-22,10,11);ctx.strokeRect(-5,-22,10,11);
-  circle(0,-17,5,elapsed>=plasmaAt?'#fff0a1':'#8d6334');ctx.restore();
+function drawPlasmaMount(){
+  if(plasmaAt===null)return;
+  const {x,y,size}=plasmaMount(),p=artCharge(plasmaAt,cooldown('plasma'));
+  ctx.save();ctx.translate(x,y);ctx.scale(size,size);artBase(15,'#89643a','#493724','#bc965c','#ffcd65');
+  for(const side of [-1,1]){
+    const tx=side*7;artBox(tx-3,-19,6,24,'#92704d','#4b3521','#c49b62');
+    for(let i=0;i<4+(tech.plasmaChain?1:0);i++)artBox(tx-5,-16+i*3.4,10,2.4,'#ffc477','#9e5d30','#eab471');
+    artGlow(tx,-20,3.6,p>.9?'#ffdf84':'#b58449','#fff1b1');
+  }
+  if(p>.45){const phase=reducedMotion?0:elapsed*20;artLine([[-7,-20],[-3,-23+Math.sin(phase)*2],[0,-17+Math.cos(phase)*2],[3,-24],[7,-20]],p>.9?'#fff1a1':'#d99b48',1.3);}
+  artPower(tech.plasmaImpact+tech.plasmaVoltage,-4,4,'#ffcd65');
+  if(tech.synElectromagnetic||tech.synEnergyShield||tech.synIonWeapons)artLine([[-10,7],[10,7]],tech.synIonWeapons?'#ffb783':'#79caff',1.6);
+  ctx.restore();
 }
 
 function drawPlasmaArcs() {
@@ -695,42 +691,31 @@ function drawPlasmaArcs() {
   ctx.restore();
 }
 
-function drawNanobots() {
-  if (nanobotsAt === null) return;
-  const active = elapsed < nanobotFlashUntil;
-  const s=gunScale();
-  ctx.save();
-  for (let i=0;i<5;i++) {
-    const phase=elapsed*1.6+i*1.25;
-    const x=width*(.13+i*.185)+Math.sin(phase)*7*s;
-    const y=groundAt(x)+8*s+(active?-12*Math.abs(Math.sin(phase))*s:0);
-    ctx.globalAlpha=active?1:.7;
-    circle(x,y,3.1*s,'#25483c');
-    circle(x,y,1.8*s,active?'#ddffba':'#a9f77e');
-    if(active){ctx.strokeStyle='#a9f77e';ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(x-4*s,y);ctx.lineTo(x+4*s,y);ctx.moveTo(x,y-4*s);ctx.lineTo(x,y+4*s);ctx.stroke();}
-  }
+function drawNanobots(){
+  if(nanobotsAt===null)return;const active=elapsed<nanobotFlashUntil,s=gunScale();ctx.save();
+  for(let i=0;i<5;i++){
+    const phase=(reducedMotion?0:elapsed*1.6)+i*1.25,x=width*(.13+i*.185)+Math.sin(phase)*7*s,y=groundAt(x)+8*s-(active?12*Math.abs(Math.sin(phase))*s:0);
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=active?1:.83;
+    artPoly([[-5,0],[-3,-3],[3,-3],[5,0],[3,3],[-3,3]],'#2f5145','#a9f77e',.9);
+    artGlow(0,0,1.8,active?'#ddffba':'#a9f77e');
+    artLine([[-1.3,0],[1.3,0]],'#25483c',.7);artLine([[0,-1.3],[0,1.3]],'#25483c',.7);
+    if(active){artLine([[-3,3],[-5,12]],'#a9f77e88',1);artLine([[3,3],[5,12]],'#a9f77e88',1);}
+    if(tech.nanoPower)artLine([[-4,-3],[4,-3]],'#ddffba',.9);ctx.restore();
+  }ctx.restore();
+}
+function drawRepelGenerator(){
+  if(repelAt===null)return;
+  const s=gunScale(),x=gunX,y=groundAt(x)+12*s,p=artCharge(repelAt,cooldown('repel')),color=p>=1||repelFlash?'#a0ffe4':'#4e9e8e';
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);artBase(27,'#3c7375','#173d43','#75b7aa','#9ff6d9');
+  artPoly([[-25,8],[-19,-7],[-13,-11],[13,-11],[19,-7],[25,8]],'#2b6268','#84cfbb');
+  artArc(0,-9,17,5,0,TAU,'#69baab',1.4);artArc(0,-11,13,4,0,TAU,color,1.7);artGlow(0,-9,4,color,'#d5fff3');
+  for(const side of [-1,1])for(let i=0;i<3;i++)artLine([[side*(16+i*2),-4+i*3],[side*(22+i),-4+i*3]],color,1.5);
+  artPower(tech.repelDamage,-4,4,'#a0ffe4');
+  if(repelDouble){artGlow(-10,6,2.5,color);artGlow(10,6,2.5,color);}
+  if(tech.repelRange)artArc(0,-9,22,6,Math.PI,TAU,color,1);
+  if(gravitySynergy||tech.synCryoPulse||tech.synShockwave)artArc(0,-9,17,7,Math.PI,TAU,tech.synShockwave?'#ff9d83':'#b9efff',1.3);
   ctx.restore();
 }
-
-function drawRepelGenerator() {
-  if (repelAt === null) return;
-  const s = gunScale(), x = gunX, y = groundAt(x) + 12 * s;
-  const ready = elapsed >= repelAt;
-  const active = Boolean(repelFlash);
-  const accent = active || ready ? '#a0ffe4' : '#4e9e8e';
-  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
-  ctx.lineWidth=1.3; ctx.strokeStyle='#62a899'; ctx.fillStyle='#173d43';
-  ctx.beginPath();ctx.moveTo(-27,10);ctx.lineTo(-22,-7);ctx.lineTo(-15,-11);ctx.lineTo(15,-11);ctx.lineTo(22,-7);ctx.lineTo(27,10);ctx.closePath();ctx.fill();ctx.stroke();
-  ctx.fillStyle='#245960';ctx.fillRect(-15,-7,30,14);ctx.strokeRect(-15,-7,30,14);
-  for (const side of [-1,1]) {
-    ctx.strokeStyle=accent;ctx.lineWidth=2;
-    for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(side*(17+i*2),-5+i*4);ctx.lineTo(side*(22+i),-5+i*4);ctx.stroke();}
-  }
-  circle(0,0,7,accent);circle(0,0,3,'#d5fff3');
-  if (repelDouble) {circle(-10,7,2.5,accent);circle(10,7,2.5,accent);}
-  ctx.restore();
-}
-
 
 function makeAsteroid(kind, position = {}) {
   const type = asteroidTypes[kind];
@@ -807,15 +792,50 @@ function repairRadius(){return Math.max(32,unit*.22);}
 function volatileRadius(){return width*.15;}
 
 function drawForceField(){
-  if(!shieldCharges())return;
-  const elevation=42*gunScale();
-  ctx.save();ctx.beginPath();
-  for(let i=0;i<=60;i++){const x=width*i/60,y=groundAt(x)-elevation;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
-  ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.closePath();ctx.fillStyle=shieldCharges()===2?'#459dff17':'#459dff0b';ctx.fill();
-  ctx.beginPath();for(let i=0;i<=60;i++){const x=width*i/60,y=groundAt(x)-elevation;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
-  ctx.shadowColor='#57baff';ctx.shadowBlur=14;ctx.strokeStyle=shieldCharges()===2?'#8ddaff':'#70baff99';ctx.lineWidth=shieldCharges()===2?3:1.6;ctx.stroke();ctx.restore();
+  const charges=shieldCharges(),elevation=42*gunScale(),hit=shieldVisualHit;
+  const age=hit?elapsed-hit.at:Infinity,flash=age>=0&&age<.55;
+  if(!charges&&!flash)return;
+  ctx.save();
+  if(charges){
+    ctx.beginPath();for(let i=0;i<=60;i++){const x=width*i/60,y=groundAt(x)-elevation;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.closePath();ctx.fillStyle=charges===2?'#459dff17':'#459dff0b';ctx.fill();
+    ctx.save();ctx.clip();ctx.strokeStyle=charges===2?'#70baff24':'#70baff13';ctx.lineWidth=.7;
+    const size=12*gunScale(),dy=size*Math.sqrt(3);
+    ctx.beginPath();
+    for(let col=0;col<=Math.ceil(width/(size*1.5));col++){
+      const x=col*size*1.5,base=groundAt(x)-elevation;
+      for(let row=-1;row<=3;row++){
+        const y=base+row*dy+(col%2)*dy*.5;
+        for(let j=0;j<=6;j++){const a=j*Math.PI/3,px=x+Math.cos(a)*size,py=y+Math.sin(a)*size;j?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+      }
+    }ctx.stroke();ctx.restore();
+    ctx.beginPath();for(let i=0;i<=60;i++){const x=width*i/60,y=groundAt(x)-elevation;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.shadowColor='#57baff';ctx.shadowBlur=10;ctx.strokeStyle=charges===2?'#8ddaff':'#70baff99';ctx.lineWidth=charges===2?2.5:1.6;ctx.stroke();ctx.shadowBlur=0;
+    if(tech.synEnergyShield){ctx.save();ctx.setLineDash([2,10]);ctx.strokeStyle='#ffcd6588';ctx.lineWidth=1;ctx.stroke();ctx.restore();}
+  }
+  if(flash){
+    const progress=reducedMotion?0:age/.55,radius=18+width*.28*progress;
+    ctx.globalAlpha=1-age/.55;ctx.shadowColor='#8ddaff';ctx.shadowBlur=12;ctx.beginPath();
+    const start=Math.max(0,hit.x-radius),end=Math.min(width,hit.x+radius);
+    for(let i=0;i<=24;i++){const x=start+(end-start)*i/24,y=groundAt(x)-elevation;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    ctx.strokeStyle='#d5faff';ctx.lineWidth=3;ctx.stroke();ctx.shadowBlur=0;artGlow(hit.x,groundAt(hit.x)-elevation,4*(1-progress),'#a2e5ff','#fff');
+  }ctx.restore();
 }
 
+
+const reducedMotion=false;let nextShot=0,reloadLevel=0,shotDamage=1,turretDamage=1,turretInterval=.9*gameTempo,rocketInterval=5,rocketBurn=false,gravitySynergy=false,shieldVisualHit=null;const turretBaseInterval=.9*gameTempo;
+const specialCooldown = {mortar: 12, slow: 15, laser: .8, freeze: 8, repel: 15};
+function mainReload() { return .075 + .085 * .82 ** reloadLevel; }
+function cooldown(kind) {
+  if(kind==='plasma')return (tech.plasmaSpeed?4:5)*gameTempo;
+  if(kind==='nano')return (tech.nanoSpeed?15:20)*gameTempo;
+  if(kind==='mortar')return specialCooldown.mortar*(tech.mortarSpeed?.8:1);
+  if(kind==='laser')return specialCooldown.laser/(tech.laserSpeed?1.2:1);
+  if(kind==='repel')return specialCooldown.repel*(tech.repelSpeed?.8:1);
+  return specialCooldown[kind];
+}
+
+Object.assign(tech,{mortarPower:0,slowPower:0,laserPower:0,repelDamage:0,plasmaImpact:0,plasmaVoltage:0});
 
 const sky=makeSky();
 const icons={"main":"<span class=\"icon\" style=\"color:#92f4d6\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 18h16M8 18v-6m8 6v-6M8 8V3m8 5V3\"></path></svg></span>","rocket":"<span class=\"icon\" style=\"color:#ff9d83\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3c3-2 6-2 7-2 0 2 0 5-2 8l-6 7-5-5zM9 8H5l-3 4 6 1m8 1v4l-4 3-1-6M7 16l-4 4\"></path><circle cx=\"16\" cy=\"7\" r=\"1.5\"></circle></svg></span>","turret":"<span class=\"icon\" style=\"color:#a2d1ff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7\"></path></svg></span>","mortar":"<span class=\"icon\" style=\"color:#e6b6ff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20h16m-13 0 2-5h6l2 5M9 15l4-10 5 2-3 8m-4-11 8 3M20 2h1\"></path></svg></span>","slow":"<span class=\"icon\" style=\"color:#79caff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 12l3.5-2V6m12.5 6-3.5 2v4\"></path></svg></span>","laser":"<span class=\"icon\" style=\"color:#ffb783\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1\"/></svg></span>","laser2":"<span class=\"icon\" style=\"color:#ffb783\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1\"/></svg></span>","freeze":"<span class=\"icon\" style=\"color:#b9efff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3\"/></svg></span>","repel":"<span class=\"icon\" style=\"color:#9ff6d9\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4\"/></svg></span>","plasma":"<span class=\"icon\" style=\"color:#ffcd65\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 5 13h6l-1 9 9-12h-6z\"/><path d=\"M2 6h3M19 18h3\"/></svg></span>","nanobots":"<span class=\"icon\" style=\"color:#a9f77e\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v10M7 12h10\"/><circle cx=\"4\" cy=\"4\" r=\"1.2\"/><circle cx=\"20\" cy=\"4\" r=\"1.2\"/><circle cx=\"4\" cy=\"20\" r=\"1.2\"/><circle cx=\"20\" cy=\"20\" r=\"1.2\"/></svg></span>"};
@@ -868,4 +888,10 @@ weapon(weaponName('plasma'),'Generator elektryczny','plasma',width*.31,()=>drawP
 weapon(weaponName('repel'),'Generator impulsu','repel',gunX,()=>drawRepelGenerator());
 weapon(weaponName('nanobots'),'Nanoboty podczas naprawy','nanobots',gunX,()=>{nanobotFlashUntil=elapsed+1;drawNanobots();},390);
 weapon(weaponName('force-field'),'Pole siłowe z dwoma ładunkami',null,gunX,()=>{drawGun();drawForceField();},390);
+
+weapon('Homing Missile — Triple Launch','Trzy wyrzutnie z głowicami zapalającymi','rocket',gunX,()=>{nextRocketAt=0;rocketCount=3;rocketBurn=true;drawGun();nextRocketAt=null;rocketCount=1;rocketBurn=false;});
+weapon('Main Cannon — Damage Boost + Rapid Fire','Dodatkowe moduły energetyczne i radiatory','main',gunX,()=>{shotDamage=3.1;reloadLevel=4;drawGun();shotDamage=1;reloadLevel=0;});
+weapon('Electric Shock — Extended Chain','Dodatkowe uzwojenia i wyładowania','plasma',width*.31,()=>{tech.plasmaChain=true;tech.plasmaVoltage=3;drawPlasmaMount();tech.plasmaChain=false;tech.plasmaVoltage=0;});
+weapon('Cryo Missile — Deep Freeze + Twin Launch','Dwie rakiety i dodatkowe kryształki lodu','freeze',width*.895,()=>{tech.freezeDuration=true;tech.freezeDouble=true;drawAuxiliaryMount('freeze');tech.freezeDuration=false;tech.freezeDouble=false;});
+
 </script></body></html>
