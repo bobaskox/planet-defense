@@ -2353,21 +2353,45 @@ function attractAndAbsorb(dt, magnets) {
   for (const item of asteroids) {
     if (item.hit || item.anchor || ['boss','magnetic','orbiter'].includes(item.kind) || item.frozenUntil > elapsed) continue;
     let nearest = null, nearestDistance = Infinity;
-    for (const magnet of magnets) {
-      if (magnet.hit || magnet.frozenUntil > elapsed) continue;
-      const d = Math.hypot(magnet.x-item.x, magnet.y-item.y);
-      if (d <= magneticRadius(magnet) + item.size && d < nearestDistance) {
-        nearest=magnet; nearestDistance=d;
+    // Once captured, a comet keeps homing on this magnet rather than escaping
+    // the field on the next frame. Repulsion and freezing can interrupt capture.
+    const repelled=item.repelUntil>elapsed;
+    if(item.kind==='comet'){
+      const locked=item.magneticTarget;
+      if(!repelled&&locked&&magnets.includes(locked)&&!locked.hit&&!(locked.frozenUntil>elapsed)){
+        nearest=locked;
+        nearestDistance=Math.hypot(locked.x-item.x,locked.y-item.y);
+      }else item.magneticTarget=null;
+    }
+    if(!nearest){
+      for (const magnet of magnets) {
+        if (magnet.hit || magnet.frozenUntil > elapsed) continue;
+        const d = Math.hypot(magnet.x-item.x, magnet.y-item.y);
+        // Also detect a comet crossing the magnetic field between frames.
+        let inRange=d<=magneticRadius(magnet)+item.size;
+        if(!inRange&&item.kind==='comet'&&!repelled){
+          const dx=(item.stepX||0)-(magnet.stepX||0),dy=(item.stepY||0)-(magnet.stepY||0);
+          const sx=item.x-magnet.x-dx,sy=item.y-magnet.y-dy;
+          const len=dx*dx+dy*dy;
+          const t=len?Math.max(0,Math.min(1,-(sx*dx+sy*dy)/len)):0;
+          inRange=Math.hypot(sx+dx*t,sy+dy*t)<=magneticRadius(magnet)+item.size;
+        }
+        if(inRange&&d<nearestDistance){nearest=magnet;nearestDistance=d;}
       }
     }
     if (!nearest) continue;
+    if(item.kind==='comet'&&!repelled)item.magneticTarget=nearest;
     const radius=magneticRadius(nearest);
     const dx=nearest.x-item.x,dy=nearest.y-item.y;
     const guided = (item.kind==='comet'||isSmallFragment(item)) && !(item.repelUntil>elapsed);
     if(guided && nearestDistance>0){
       const oldX=item.x-(item.stepX||0),oldY=item.y-(item.stepY||0);
       const dx=nearest.x-oldX,dy=nearest.y-oldY,d=Math.hypot(dx,dy);
-      const speed=Math.hypot(item.vx,item.vy)*1.2*(item.slowFactor??1);
+      const factor=item.slowFactor??1;
+      const baseSpeed=Math.hypot(item.vx,item.vy)*1.2*factor;
+      const magnetSpeed=dt>0?Math.hypot(nearest.stepX??nearest.vx*dt,nearest.stepY??nearest.vy*dt)/dt:Math.hypot(nearest.vx,nearest.vy);
+      // A slow, unboosted comet must be able to catch a faster moving magnet.
+      const speed=item.kind==='comet'?Math.max(baseSpeed,magnetSpeed+height*.20*factor):baseSpeed;
       if(d>0){const step=Math.min(d,speed*dt);item.x=oldX+dx/d*step;item.y=oldY+dy/d*step;item.stepX=item.x-oldX;item.stepY=item.y-oldY;}
       if(dt>0){item.magneticVX=item.stepX/dt;item.magneticVY=item.stepY/dt;}
     }
