@@ -286,6 +286,16 @@ dialog {background:linear-gradient(140deg,#1b2c40,#101a2b 57%,#0c1421);border-co
 dialog{background:#142234;border:1px solid #59778b;border-radius:6px}
 button.secondary,.upgrade-options button{background:#24374c;border:1px solid #58758a;box-shadow:none;border-radius:5px}
 .upgrade-icon{background:#122133;box-shadow:none;border:1px solid #3c566c;border-radius:4px}
+/* Defensive shield charges belong with planet health, not the arsenal. */
+.planet-metric{gap:3px}
+#shield-hud{position:static;display:flex;align-items:center;width:100%;height:11px;gap:2px;min-width:0;left:auto;bottom:auto}
+#shield-hud[hidden]{display:none}
+#shield-hud .shield-label{display:flex;align-items:center;gap:2px;flex-shrink:0;overflow:visible;color:#a6e2ff}
+#shield-hud svg{width:10px;height:10px;display:block}
+#shield-count{font:700 8px/1 ui-monospace,monospace;letter-spacing:0}
+#shield-hud i{width:auto;height:7px;min-width:0;flex:1;background:#0d1928;border:1px solid #5783a2;border-radius:1px;box-shadow:none}
+#shield-hud i::before{background:#70c8ff;box-shadow:none}
+#shield-hud i.ready{border-color:#b7e9ff;box-shadow:none}
 </style>
 </head>
 <body>
@@ -300,7 +310,7 @@ button.secondary,.upgrade-options button{background:#24374c;border:1px solid #58
         <div class="metric"><span>Score</span><output id="points" aria-live="off">0</output></div>
         <div class="metric"><span>Best</span><output id="record" aria-live="off">0</output></div>
         <div class="metric"><span id="wave-mode">Wave</span><output id="wave" aria-live="off">1</output></div>
-        <div class="metric planet-metric"><div class="planet-label"><span>Planet HP</span><output id="planet-hp">10/10</output></div><div id="integrity" role="img" aria-label="Planet health 10 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="metric planet-metric"><div class="planet-label"><span>Planet HP</span><output id="planet-hp">10/10</output></div><div id="shield-hud" role="img" aria-label="Force Field: 2 of 2 charges" hidden><span class="shield-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14 4v4.5c0 3-3.4 5.2-6 6-2.6-.8-6-3-6-6V4z" fill="#284c69" stroke="#9cdfff" stroke-width="1.2"/><path d="m8 4 3.4 1.5v3L8 11l-3.4-2.5v-3z" fill="#79caff"/></svg><b id="shield-count">2/2</b></span><i></i><i></i></div><div id="integrity" role="img" aria-label="Planet health 10 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       </div>
       <div class="arena-buttons">
         <button type="button" id="action">Start Defense</button>
@@ -318,7 +328,6 @@ button.secondary,.upgrade-options button{background:#24374c;border:1px solid #58
         <div id="weapon-repel" class="weapon-status" style="--weapon-color:#9ff6d9" role="img" aria-label="Repulsion Pulse" title="Repulsion Pulse" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-repel-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-repel-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#9ff6d9"/><stop offset=".58" stop-color="#9ff6d9"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-repel-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#9ff6d9"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M3 25 8 21h16l5 4v3H3zM7 23l3-8h12l3 8z" fill="url(#hud-repel-metal)" stroke="#99dac9"/><ellipse cx="16" cy="15" rx="8" ry="3.5" fill="#243f49" stroke="#a0ffe4"/><ellipse cx="16" cy="14" rx="4" ry="2" fill="url(#hud-repel-glow)"/><path d="M8 11Q16 3 24 11M4 8Q16-2 28 8" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M11 23h10" stroke="currentColor" stroke-width="2"/></svg><span class="weapon-count" hidden></span></div>
         <div id="weapon-plasma" class="weapon-status" style="--weapon-color:#ffcd65" role="img" aria-label="Electric Shock" title="Electric Shock" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-plasma-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-plasma-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffcd65"/><stop offset=".58" stop-color="#ffcd65"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-plasma-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ffcd65"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M5 25 9 21h14l4 4v3H5zM8 7h5v17H8zm11 0h5v17h-5z" fill="url(#hud-plasma-metal)" stroke="#b88e61"/><path d="M7 11h7v2H7zm0 4h7v2H7zm0 4h7v2H7zm11-8h7v2h-7zm0 4h7v2h-7zm0 4h7v2h-7z" fill="url(#hud-plasma-accent)" stroke="#ffdc8c" stroke-width=".5"/><circle cx="10.5" cy="6" r="3" fill="url(#hud-plasma-glow)"/><circle cx="21.5" cy="6" r="3" fill="url(#hud-plasma-glow)"/><path d="m11 5 3-3 2 7 3-6 3 3" fill="none" stroke="#fff1b1" stroke-width="1.3"/></svg><span class="weapon-count" hidden></span></div>
         <div id="weapon-nanobots" class="weapon-status" style="--weapon-color:#a9f77e" role="img" aria-label="Repair Nanobots" title="Repair Nanobots" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-nanobots-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-nanobots-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a9f77e"/><stop offset=".58" stop-color="#a9f77e"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-nanobots-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#a9f77e"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="m3 15 6-7h14l6 7-6 7H9zM7 13l5-7h8l5 7-3 9H10z" fill="url(#hud-nanobots-metal)" stroke="#a3c6b0"/><circle cx="16" cy="15" r="6" fill="#233d3a" stroke="#a9f77e"/><path d="M16 11v8m-4-4h8" stroke="#bfff96" stroke-width="2.7"/><path d="M7 23 5 28m20-5 2 5" stroke="#a9f77e" stroke-width="1.5"/><circle cx="5" cy="15" r="1.6" fill="currentColor"/><circle cx="27" cy="15" r="1.6" fill="currentColor"/></svg><span class="weapon-count" hidden></span></div>
-        <div id="weapon-force-field" class="weapon-status" style="--weapon-color:#79caff" role="img" aria-label="Force Field" title="Force Field" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-force-field-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-force-field-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#79caff"/><stop offset=".58" stop-color="#79caff"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-force-field-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#79caff"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="m16 2 11 5v10c0 6-6 10-11 13C11 27 5 23 5 17V7z" fill="url(#hud-force-field-metal)" stroke="#a7d6f1" stroke-width="1.2"/><path d="m16 6 8 3v8c0 4-4 8-8 10-4-2-8-6-8-10V9z" fill="#245a85" stroke="#83d8ff"/><path d="m16 10 5 3v6l-5 3-5-3v-6z" fill="url(#hud-force-field-glow)" stroke="#bbf0ff"/><path d="m16 10 0 6 5 3m-5-3-5 3" fill="none" stroke="#d5faff" stroke-width=".8"/></svg><span class="weapon-count" hidden></span><span id="shield-hud" aria-hidden="true"><i></i><i></i></span></div>
       </div>
     </div>
     <div class="stage">
@@ -691,7 +700,7 @@ const arena = document.getElementById('arena');
 const fullscreenButton = document.getElementById('fullscreen');
 const resumeSave = document.getElementById('resume-save');
 const specialStatus = document.getElementById('special-status');
-const weaponIndicators = Object.fromEntries(["main","rocket","turret","mortar","slow","laser","freeze","repel","plasma","nanobots","force-field"].map(key => {
+const weaponIndicators = Object.fromEntries(["main","rocket","turret","mortar","slow","laser","freeze","repel","plasma","nanobots"].map(key => {
   const node = document.getElementById('weapon-' + key);
   return [key, {node, ring: node.querySelector('.ring-progress'), countNode:node.querySelector('.weapon-count'), countText:'', progress: -1, label: ''}];
 }));
@@ -1948,11 +1957,14 @@ function showSpecials(){
   updateWeaponIndicator('plasma',weaponName('plasma'),plasmaAt,cooldown('plasma'));
   updateWeaponIndicator('nanobots',weaponName('nanobots'),nanobotsAt,cooldown('nano'));
   const charges=shieldCharges(),due=tech.shieldDue[0];
-  const shieldTime=!tech.forceField?null:charges===2?elapsed:due;
-  updateWeaponIndicator('force-field',weaponName('force-field'),shieldTime,shieldRecharge,1,charges+'/2 charges'+(charges<2&&tech.forceField?' · Next in '+Math.max(0,Math.ceil((due-elapsed)/gameTempo))+'s':''),charges>0,charges+'/2');
+  const shieldHud=document.getElementById('shield-hud');
+  shieldHud.hidden=!tech.forceField;
   if(tech.forceField){
-    const shieldHud=document.getElementById('shield-hud');
-    Array.from(shieldHud.children).forEach((part,index)=>{
+    const description=weaponName('force-field')+' · '+charges+'/2 charges'+(charges<2?' · Next in '+Math.max(0,Math.ceil((due-elapsed)/gameTempo))+'s':'');
+    if(shieldHud.title!==description){shieldHud.title=description;shieldHud.setAttribute('aria-label',description);}
+    const count=document.getElementById('shield-count');
+    if(count.textContent!==charges+'/2')count.textContent=charges+'/2';
+    Array.from(shieldHud.querySelectorAll('i')).forEach((part,index)=>{
       const ready=index<charges,progress=ready?100:index===charges?Math.max(0,Math.min(100,100*(1-(due-elapsed)/shieldRecharge))):0;
       part.style.setProperty('--charge',progress+'%');part.classList.toggle('ready',ready);
     });
