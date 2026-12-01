@@ -105,6 +105,10 @@ Names in this registry are the official names for UI, atlas, documentation and d
 | Electric Shock – Extended Chain | `plasma-chain` |
 | Electric Shock – Extended Shock | `plasma-duration` |
 | Electric Shock – Rapid Reload | `plasma-speed` |
+| Electric Shock – Extended Range | `plasma-range` |
+| Electric Shock – Dual Discharge | `plasma-dual` |
+| Electric Shock – Paralyzing Shock | `plasma-paralyze` |
+| Electric Shock – Conductive Field | `plasma-conductive` |
 | Repair Nanobots | `nanobots` |
 | Repair Nanobots – Rapid Repair | `nano-speed` |
 | Repair Nanobots – Enhanced Repair | `nano-power` |
