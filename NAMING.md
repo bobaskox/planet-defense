@@ -109,6 +109,11 @@ Names in this registry are the official names for UI, atlas, documentation and d
 | Repair Nanobots – Rapid Repair | `nano-speed` |
 | Repair Nanobots – Enhanced Repair | `nano-power` |
 | Force Field | `force-field` |
+| Force Field – Expanded Capacity | `shield-capacity` |
+| Force Field – Rapid Recharge | `shield-speed` |
+| Force Field – Emergency Recharge | `shield-emergency` |
+| Force Field – Shield Overload | `shield-overload` |
+| Force Field – Reinforced Shield | `shield-reinforced` |
 | Planet Repair | `repair` |
 | Synergy: Electromagnetic Field | `syn-electromagnetic` |
 | Synergy: Firestorm | `syn-firestorm` |
