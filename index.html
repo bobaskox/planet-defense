@@ -562,7 +562,6 @@ const asteroidTypes = {
 const cometWarningAt = .42;
 const cometBoostAt = .53;
 const cometBoost = 2.1;
-const wavePattern = ['fast', 'armored', 'split', 'fast', 'split', 'armored', 'fast'];
 const keys = new Set();
 const TAU = 2 * Math.PI;
 const zigzagRate = TAU / 2.65;
@@ -585,12 +584,8 @@ const specialCooldown = {mortar: 12, slow: 15, laser: .8, freeze: 8, repel: 15};
 const specialFlight = {mortar: .46, slow: 1.15};
 // Slow simulation uniformly so targeting and collisions remain consistent.
 const gameTempo = .85;
-const nanobotCooldown = 20 * gameTempo;
-const plasmaCooldown = 5 * gameTempo;
 const shockInterval = .5 * gameTempo;
-const freezeDuration = 3 * gameTempo;
 const repelDuration = .35;
-const slowFieldDuration = 4 * gameTempo;
 const impactDuration = .85;
 const soundEffects = {
   armor: [[0, 380, 150, .085, 'square']],
@@ -1724,17 +1719,17 @@ function bossEscortBonus(waveNumber) {
   if (waveNumber % 5 !== 0) return 0;
   return [2,3,4,4,5,6][Math.min(5,Math.floor(waveNumber/5)-1)] || 0;
 }
-function waveSize() { return baseWaveSize() + (wave >= 15 ? 2 : 0) + bossEscortBonus(wave); }
+function waveSize(n=wave,profile=waveProfile) { return baseWaveSize(n,profile) + (n >= 15 ? 2 : 0) + bossEscortBonus(n); }
 
-function baseWaveSize() {
-  if (wave === 1) return 6;
-  if (wave === 2) return 7;
-  if (wave === 5) return 5;
-  if (waveProfile === 'splitOnly') return Math.min(13, 7 + Math.floor(wave / 5));
-  if (waveProfile === 'shower') return Math.min(24, 9 + Math.floor(wave / 5) * 3);
-  if (waveProfile === 'formation') return Math.min(20, 10 + Math.floor(wave / 5) * 3);
-  if (waveProfile === 'mixed') return Math.min(24, 7 + Math.floor(wave * .65));
-  return isBossWave() ? Math.min(17, 9 + Math.floor(wave / 5)) : Math.min(24, 7 + wave);
+function baseWaveSize(n=wave,profile=waveProfile) {
+  if (n === 1) return 6;
+  if (n === 2) return 7;
+  if (n === 5) return 5;
+  if (profile === 'splitOnly') return Math.min(13, 7 + Math.floor(n / 5));
+  if (profile === 'shower') return Math.min(24, 9 + Math.floor(n / 5) * 3);
+  if (profile === 'formation') return Math.min(20, 10 + Math.floor(n / 5) * 3);
+  if (profile === 'mixed') return Math.min(24, 7 + Math.floor(n * .65));
+  return n%5===0 ? Math.min(17, 9 + Math.floor(n / 5)) : Math.min(24, 7 + n);
 }
 
 function planRandomWave(n,profile,count){
@@ -1764,18 +1759,30 @@ function planRandomWave(n,profile,count){
   return kinds;
 }
 
-function beginWave() {
-  upgradesRemaining = 0;
-  const bossProfiles = ['giant', 'shielded', 'splitting'];
-  if (wave === 30) waveProfile = 'regeneratingBoss';
-  else if (wave === 25) waveProfile = 'magneticBoss';
-  else if (wave === 20) waveProfile = 'armoredBoss';
-  else if (isBossWave()) waveProfile = bossProfiles[(wave / 5 - 1) % bossProfiles.length];
-  else if (wave % 5 === 3) waveProfile = 'shower';
-  else if (wave % 5 === 4) waveProfile = 'formation';
-  else if (wave % 5 === 1 && wave > 1) waveProfile = 'splitOnly';
-  else if (wave % 5 === 2) waveProfile = wave > 15 ? 'sides' : 'mixed';
-  else waveProfile = 'regular';
+function profileForWave(n){
+  const bossProfiles=['giant','shielded','splitting'];
+  if(n===30)return 'regeneratingBoss';
+  if(n===25)return 'magneticBoss';
+  if(n===20)return 'armoredBoss';
+  if(n%5===0)return bossProfiles[(n/5-1)%bossProfiles.length];
+  if(n%5===3)return 'shower';
+  if(n%5===4)return 'formation';
+  if(n%5===1&&n>1)return 'splitOnly';
+  if(n%5===2)return n>15?'sides':'mixed';
+  return 'regular';
+}
+function validWavePlan(n,kinds){
+  if(!Array.isArray(kinds))return false;
+  if(n%5===0)return kinds.length===0;
+  if(kinds.length!==waveSize(n,profileForWave(n)))return false;
+  const allowed=['fast','armored','split','fragment',...(n>=7?['metal']:[]),...(n>=8?['zigzag']:[]),...(n>=9?['comet']:[]),...(n>=12?['magnetic']:[])];
+  if(!kinds.every(k=>allowed.includes(k)))return false;
+  if(kinds.filter(k=>k==='magnetic').length>(n<18?1:2))return false;
+  return kinds.every((k,i)=>k!=='magnetic'||(kinds[i+1]==='fragment'&&['fragment','fast'].includes(kinds[i+2])));
+}
+function beginWave(savedKinds=null) {
+  upgradesRemaining=0;
+  waveProfile=profileForWave(wave);
   const titles = {
     shower: 'Mixed Asteroid Shower',
     formation: 'Mixed Armored Formation',
@@ -1789,7 +1796,7 @@ function beginWave() {
     mixed: 'Mixed Asteroids',
     sides: 'Two-Sided Attack'
   };
-  randomWaveKinds=isBossWave()?[]:planRandomWave(wave,waveProfile,waveSize());
+  randomWaveKinds=validWavePlan(wave,savedKinds)?savedKinds.slice():isBossWave()?[]:planRandomWave(wave,waveProfile,waveSize());
   waveSpawned = 0;
   waveClearAt = null;
   waveTookDamage = false;
@@ -1817,6 +1824,7 @@ function beginWave() {
   waveNote.textContent = titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`;
   waveNoteUntil = elapsed + 4 * gameTempo;
   waveNote.hidden = false;
+  saveCheckpoint('next');
   showStats();
   setMode('playing');
   if (isBossWave()) playSound('boss');
@@ -2006,7 +2014,6 @@ function chooseUpgrade(kind) {
   }
   upgradeDialog.close();
   wave += 1;
-  saveCheckpoint('next');
   beginWave();
 }
 
@@ -2055,22 +2062,6 @@ function bossShielded(item) {
 function orbitPosition(core, angle) {
   const distance = core.size * 1.49;
   return {x: core.x + Math.cos(angle) * distance, y: core.y + Math.sin(angle) * distance};
-}
-
-function magneticPackWave() {
-  return wave >= 12 && !isBossWave() && waveProfile !== 'splitOnly';
-}
-
-function spawnVariant(step) {
-  if (wave === 7 && (step === 2 || step === 6)) return makeAsteroid('metal');
-  if (wave === 8 && (step === 3 || step === 7)) return makeAsteroid('zigzag');
-  if (wave === 9 && (step === 3 || step === 8)) return makeAsteroid('comet');
-  if (!magneticPackWave()) return null;
-  if (step === 3 || step === 10) {
-    const kinds = ['metal', 'zigzag', 'comet'];
-    return makeAsteroid(kinds[(wave - 12 + Number(step === 10)) % kinds.length]);
-  }
-  return null;
 }
 
 function addWaveAsteroid() {
@@ -2378,6 +2369,7 @@ function attractAndAbsorb(dt, magnets) {
       const shiftX=dx/nearestDistance*pull, shiftY=dy/nearestDistance*pull;
       item.x+=shiftX;item.y+=shiftY;item.stepX=(item.stepX||0)+shiftX;item.stepY=(item.stepY||0)+shiftY;
       if (item.kind==='zigzag') item.lane+=shiftX/width;
+      if(dt>0){item.magneticVX=item.stepX/dt;item.magneticVY=item.stepY/dt;}
     }
     if (nearest.y+nearest.size <= 0 || item.y+item.size <= 0 ||
         Math.hypot(nearest.x-item.x,nearest.y-item.y) > nearest.size+item.size*.65) continue;
@@ -2396,14 +2388,57 @@ function attractAndAbsorb(dt, magnets) {
 // Enemy speed no longer scales with wave number.
 function enemyTempo() { return 1; }
 
-function projectAsteroid(item, travel) {
-  if(item.magneticVX!==null && item.magneticVX!==undefined && !(item.frozenUntil>elapsed)) return {x:item.x+item.magneticVX*travel,y:item.y+item.magneticVY*travel,speed:item.magneticVY};
-  const motion = Math.max(0, travel - Math.max(0,(item.frozenUntil ?? 0)-elapsed)) * (item.slowFactor || 1) * enemyTempo();
-  const x = motion === 0 ? item.x : item.kind === 'zigzag'
-    ? zigzagX(item, item.flightPhase + motion * zigzagRate)
-    : item.x + item.vx * motion;
-  const fall = item.kind === 'comet' ? cometMotion(item, motion) : {y: item.y + item.vy * motion, vy: item.vy};
-  return {x, y: fall.y, speed: motion === 0 ? 0 : fall.vy * (item.slowFactor || 1) * enemyTempo()};
+function advanceBodyMotion(item,dt,startTime,slowFactor){
+  const motion=dt*slowFactor*enemyTempo();
+  const oldX=item.x;
+  if(item.kind==='zigzag'){
+    item.flightPhase+=motion*zigzagRate;
+    item.x=zigzagX(item,item.flightPhase);
+    if(motion>0)item.vx=(item.x-oldX)/motion;
+  }else item.x+=item.vx*motion;
+  const pushDt=Math.min(dt,Math.max(0,(item.repelUntil??0)-startTime));
+  if(pushDt>0)item.y-=(item.repelVelocity||0)*pushDt;
+  const remaining=(dt-pushDt)*slowFactor*enemyTempo();
+  if(item.kind==='comet')Object.assign(item,cometMotion(item,remaining));
+  else item.y+=item.vy*remaining;
+  if((item.x<item.size&&item.vx<0)||(item.x>width-item.size&&item.vx>0)){
+    item.x=Math.max(item.size,Math.min(width-item.size,item.x));
+    item.vx*=-1;
+  }
+}
+function movementSlowFactor(item,at,movingSlow){
+  const inField=slowField&&at<slowField.until&&Math.hypot(item.x-slowField.x,item.y-slowField.y)<=slowRadius()+item.size;
+  const inFlight=movingSlow&&slowShot&&at<slowShot.until&&Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y)<=slowTravelRadius()+item.size;
+  let factor=inField||inFlight||item.pulseSlowUntil>at?(tech.slowDeep&&(inField||inFlight)?.35:.5):1;
+  if(tech.synElectromagnetic&&item.electricSlowUntil>at)factor=Math.min(factor,.75);
+  return factor;
+}
+function projectAsteroid(item,travel){
+  travel=Math.max(0,travel);
+  const end=elapsed+travel;
+  const frozen=Math.min(travel,Math.max(0,(item.frozenUntil??0)-elapsed));
+  const movingSlow=slowInFlight&&slowShot?slowShotPosition():null;
+  const factor=movementSlowFactor(item,elapsed+frozen,movingSlow);
+  if(item.anchor){
+    const core=projectAsteroid(item.anchor,travel);
+    const next=orbitPosition({...core,size:item.anchor.size},item.orbitAngle+(travel-frozen)*1.65*factor*enemyTempo());
+    return {...next,speed:travel>0?(next.y-item.y)/travel:0};
+  }
+  if(item.magneticVX!=null&&frozen===0&&!(item.repelUntil>elapsed)&&item.freezeAfterRepel==null){
+    return {x:item.x+item.magneticVX*travel,y:item.y+item.magneticVY*travel,speed:item.magneticVY};
+  }
+  const body={...item};
+  let time=elapsed+frozen;
+  const freezeAt=item.freezeAfterRepel;
+  // Split at known status expirations so the estimate does not keep an expired slow or push.
+  const stops=[item.pulseSlowUntil,item.electricSlowUntil,slowField?.until,slowShot?.until,freezeAt,freezeAt==null?null:freezeAt+gameTempo,end].filter(t=>Number.isFinite(t)&&t>time&&t<=end).sort((a,b)=>a-b);
+  for(const stop of stops){
+    if(stop<=time)continue;
+    const pendingFreeze=freezeAt!=null&&time>=freezeAt&&time<freezeAt+gameTempo;
+    if(!pendingFreeze)advanceBodyMotion(body,stop-time,time,movementSlowFactor(body,time,movingSlow));
+    time=stop;
+  }
+  return {x:body.x,y:body.y,speed:travel>0?(body.y-item.y)/travel:0};
 }
 
 function moveAsteroids(dt) {
@@ -2421,42 +2456,17 @@ function moveAsteroids(dt) {
     const slowed = inField || item.pulseSlowUntil > elapsed ||
       (movingSlow && Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y) <= slowTravelRadius()+item.size);
     if (inField && gravitySynergy) applyFieldRepulsion(item);
-    if (item.frozenUntil > elapsed) {
-      item.slowFactor = 0; item.stepX = item.stepY = 0;
-      if (item.repelUntil) { item.repelUntil = 0; item.repelVelocity = 0; }
-      continue;
-    }
-    item.slowFactor = slowed ? (tech.slowDeep && (inField || (movingSlow && Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y)<=slowTravelRadius()+item.size)) ? .35 : .5) : 1;
-    if(tech.synElectromagnetic&&item.electricSlowUntil>elapsed)item.slowFactor=Math.min(item.slowFactor,.75);
-    if (item.anchor) {
-      item.orbitAngle += dt * 1.65 * item.slowFactor * enemyTempo();
-      const next = orbitPosition(item.anchor, item.orbitAngle);
-      item.vx = dt > 0 ? (next.x - item.x) / dt : 0;
-      item.vy = dt > 0 ? (next.y - item.y) / dt : 0;
-      item.x = next.x;
-      item.y = next.y;
-    } else {
-      const motion = dt * item.slowFactor * enemyTempo();
-      if (item.kind === 'zigzag') {
-        item.flightPhase += motion * zigzagRate;
-        item.x = zigzagX(item, item.flightPhase);
-        if (motion > 0) item.vx = (item.x - oldX) / motion;
-      } else {
-        item.x += item.vx * motion;
-      }
-      if (item.repelUntil > elapsed - dt) {
-        const pushDt = Math.min(dt,Math.max(0,item.repelUntil-(elapsed-dt)));
-        item.y -= item.repelVelocity * pushDt;
-        const remaining = Math.max(0,dt-pushDt)*item.slowFactor*enemyTempo();
-        if (item.kind === 'comet') Object.assign(item,cometMotion(item,remaining)); else item.y += item.vy*remaining;
-      } else if (item.kind === 'comet') Object.assign(item, cometMotion(item, motion));
-      else item.y += item.vy * motion;
-      if ((item.x < item.size && item.vx < 0) ||
-          (item.x > width - item.size && item.vx > 0)) {
-        item.x = Math.max(item.size, Math.min(width - item.size, item.x));
-        item.vx *= -1;
-      }
-    }
+    const frozen=item.frozenUntil>elapsed;
+    item.slowFactor=frozen?0:movementSlowFactor(item,elapsed,movingSlow);
+    if(frozen&&item.repelUntil){item.repelUntil=0;item.repelVelocity=0;}
+    if(item.anchor){
+      // A frozen orbiter stops rotating, but remains attached to its moving core.
+      item.orbitAngle+=dt*1.65*item.slowFactor*enemyTempo();
+      const next=orbitPosition(item.anchor,item.orbitAngle);
+      item.vx=dt>0?(next.x-item.x)/dt:0;
+      item.vy=dt>0?(next.y-item.y)/dt:0;
+      item.x=next.x;item.y=next.y;
+    }else if(!frozen)advanceBodyMotion(item,dt,elapsed-dt,item.slowFactor);
     item.stepX = item.x - oldX;
     item.stepY = item.y - oldY;
   }
@@ -2472,7 +2482,7 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4,5,6,7,8,9,10,11,12,13].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5,6,7,8,9,10,11,12,13,14].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
       saved.health *= 2;
@@ -2511,6 +2521,8 @@ function readCheckpoint() {
       if(Array.isArray(saved.turrets))saved.turrets=saved.turrets.map(()=>false);
       if(Array.isArray(saved.upgradeOffers))saved.upgradeOffers=saved.upgradeOffers.filter(k=>!['turret-shield','turret-rebuild','nano-turret'].includes(k));
     }
+    if(saved.version===13){saved.version=14;saved.waveKinds=null;}
+    if(saved.waveKinds!==null&&!validWavePlan(saved.wave,saved.waveKinds))return null;
     if (typeof saved.rocketBurn !== 'boolean' || (saved.rocketBurn && saved.nextRocketAt===null)) return null;
     if (saved.plasmaAt !== null && !Number.isFinite(saved.plasmaAt)) return null;
     if (typeof saved.gravitySynergy !== 'boolean' || (saved.gravitySynergy && (saved.slowAt === null || saved.repelAt === null))) return null;
@@ -2534,7 +2546,7 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 13, tech, upgradeOffers, investments, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    version: 14, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
     turrets: turrets.map(()=>false),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
@@ -2572,7 +2584,7 @@ function resumeCheckpoint() {
   }));
   resumeSave.hidden = true;
   activateAudio();
-  if (saved.phase === 'next') beginWave();
+  if (saved.phase === 'next') beginWave(saved.waveKinds);
   else setMode(saved.phase);
   showStats();
   draw();
@@ -2697,9 +2709,7 @@ function specialTarget(kind) {
     const {y, speed} = lead;
     if (y + body.size * .65 >= groundAt(x)) continue;
     if (mortar && (groundAt(body.x) - body.y > height * 2/3 || groundAt(x)-y > height*2/3)) continue;
-    const projected = item.anchor
-      ? orbitPosition({x, y, size: body.size}, item.orbitAngle + travel * 1.65 * (item.slowFactor ?? 1))
-      : {x, y};
+    const projected=item.anchor?projectAsteroid(item,travel):{x,y};
     candidates.push({...projected, size: item.size, speed});
   }
   let target = null;
@@ -2727,7 +2737,7 @@ function slowFieldTarget() {
   for (const item of asteroids) {
     if (item.hit || item.anchor?.hit || item.y+item.size<0 || item.x+item.size<0 || item.x-item.size>width) continue;
     const body = item.anchor || item;
-    const lead = projectAsteroid(body, specialFlight.slow);
+    const lead = projectAsteroid(item, specialFlight.slow);
     if (lead.y + body.size*.65 >= groundAt(lead.x)) continue;
     const x = Math.max(radius,Math.min(width-radius,lead.x));
     const y = lead.y;
@@ -2860,7 +2870,7 @@ function repelTargets() {
     if (item.hit || item.anchor?.hit || (item.anchor || item).frozenUntil > elapsed ||
         item.x+item.size<0 || item.x-item.size>width || item.y+item.size<0 ||
         groundAt(item.x)-item.y-item.size>height*pulseRange()) continue;
-    targets.add(item.anchor || item);
+    targets.add(item);
   }
   return targets;
 }
@@ -2883,15 +2893,21 @@ function applyFieldRepulsion(item) {
 }
 
 function emitRepelPulse(weak, fragments) {
-  repelFlash = {until:elapsed+repelDuration,weak};
-  const targets=repelTargets(), splash=new Set();
-  for (const item of targets) {
-    const distance=height*(repelPower?.25:.15)*(item.kind==='boss'?.5:1)*(weak?.5:1);
-    pushEnemy(item,distance);
-    if (gravitySynergy) item.pulseSlowUntil = Math.max(item.pulseSlowUntil || 0,elapsed+3*gameTempo);
+  repelFlash={until:elapsed+repelDuration,weak};
+  const targets=repelTargets(),splash=new Set(),pushed=new Set();
+  for(const item of targets){
+    if(item.hit||item.anchor?.hit)continue;
+    const body=item.anchor||item;
+    if(!pushed.has(body)){
+      pushed.add(body);
+      const distance=height*(repelPower?.25:.15)*(body.kind==='boss'?.5:1)*(weak?.5:1);
+      pushEnemy(body,distance);
+      if(gravitySynergy)body.pulseSlowUntil=Math.max(body.pulseSlowUntil||0,elapsed+3*gameTempo);
+    }
+    if(gravitySynergy)item.pulseSlowUntil=Math.max(item.pulseSlowUntil||0,elapsed+3*gameTempo);
     burst(item.x,item.y,'130,255,220',item.size,weak?3:5);
     damageAsteroid(item,roundHP((weak?.3:.5)+tech.repelDamage*.3*(weak?.5:1)),fragments);
-    if(tech.synCryoPulse&&!item.hit){item.freezeAfterRepel=elapsed+repelDuration;}
+    if(tech.synCryoPulse&&!item.hit&&!bossShielded(item))item.freezeAfterRepel=Math.max(elapsed+repelDuration,body.repelUntil||0);
     if(tech.synShockwave){for(const other of asteroids)if(other!==item&&!other.hit&&!other.anchor?.hit&&Math.hypot(other.x-item.x,other.y-item.y)<=Math.max(24,unit*.08)+other.size)splash.add(other);}
   }
   for(const item of splash)damageAsteroid(item,weak?.3:.5,fragments);
@@ -3014,7 +3030,11 @@ function hitWithShot(shot, dt, fragments) {
   if (shot.kind === 'freeze') {
     shot.hit = true;
     if (!bossShielded(item)) {
-      if(tech.synCryoPulse){item.y-=height*.05*(item.kind==='boss'?.5:1);}
+      if(tech.synCryoPulse){
+        const body=item.anchor||item,shift=height*.05*(body.kind==='boss'?.5:1);
+        body.y-=shift;body.stepY=(body.stepY||0)-shift;
+        for(const orbiter of body.shields||[]){if(!orbiter.hit){orbiter.y-=shift;orbiter.stepY=(orbiter.stepY||0)-shift;}}
+      }
       freezeEnemy(item,(tech.freezeDuration?5:3)*gameTempo);
     }
     return;
@@ -3184,7 +3204,7 @@ function update(dt) {
       !mortarShot && !mortarEchoShot && !slowShot && repelEchoAt === null && !shots.some(shot => shot.kind === 'rocket' || shot.kind === 'freeze')) {
     if (waveClearAt === null) waveClearAt = elapsed + .44;
     if (elapsed >= waveClearAt) finishWave();
-  }
+  } else waveClearAt=null;
 }
 
 function tick(now) {
