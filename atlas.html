@@ -1,6 +1,6 @@
 <!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Planet Defense — Atlas</title><style>
 *{box-sizing:border-box}body{margin:0;background:#080e1d;color:#e5efff;font:16px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:20px}header{padding:10px 0 24px}h1{font-size:clamp(25px,5vw,40px);margin:10px 0;color:#a5ffe8}h2{font-size:21px;border-bottom:1px solid #293953;padding-bottom:12px;margin:32px 0 16px}p{color:#aabbd1;line-height:1.5}a{color:#a5ffe8}nav{display:flex;flex-wrap:wrap;gap:12px}nav a,button{background:#17263b;border:1px solid #38516f;color:#c6efff;border-radius:8px;padding:8px 12px;text-decoration:none;font:inherit;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}article{min-width:0;background:#101b2c;border:1px solid #263a53;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}article h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0;min-height:32px}canvas{display:block;width:100%;height:auto;background:#080e1d;border-radius:6px}article p{font-size:12px;margin:0;flex:1}.icon{width:26px;height:26px;flex-shrink:0}.weapon-symbol{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}footer{margin-top:32px;color:#91a5bd;font-size:12px}
-</style></head><body><main><header><a href="./">← Wróć do gry</a><h1>Planet Defense — Atlas</h1><p>Modele z proceduralnymi teksturami i oświetleniem rysowane funkcjami Canvas z wersji 3.7 – Realistic 2.5D. Powiększone kadry, bez generowania ilustracji przez AI. Kształty asteroid są losowe jak w grze.</p><nav><a href="#weapons">Broń i obrona</a><a href="#enemies">Przeciwnicy</a><a href="#bosses">Bossowie</a><a href="#states">Stany specjalne</a></nav></header><h2>Broń i obrona</h2><section class="grid" id="weapons"></section><h2>Przeciwnicy</h2><section class="grid" id="enemies"></section><h2>Bossowie</h2><section class="grid" id="bosses"></section><h2>Stany specjalne</h2><section class="grid" id="states"></section><footer>Źródło: oryginalny kod Planet Defense, wersja 3.6, aktualizacja modeli broni. Atlas jest oddzielną stroną i nie modyfikuje rozgrywki.</footer></main><script>'use strict';
+</style></head><body><main><header><a href="./">← Wróć do gry</a><h1>Planet Defense — Atlas</h1><p>Modele z proceduralnymi teksturami i płaskim cieniowaniem rysowane funkcjami Canvas z wersji 3.8 – Detailed Sci-Fi 2D. Powiększone kadry, bez generowania ilustracji przez AI. Kształty asteroid są losowe jak w grze.</p><nav><a href="#weapons">Broń i obrona</a><a href="#enemies">Przeciwnicy</a><a href="#bosses">Bossowie</a><a href="#states">Stany specjalne</a></nav></header><h2>Broń i obrona</h2><section class="grid" id="weapons"></section><h2>Przeciwnicy</h2><section class="grid" id="enemies"></section><h2>Bossowie</h2><section class="grid" id="bosses"></section><h2>Stany specjalne</h2><section class="grid" id="states"></section><footer>Źródło: oryginalny kod Planet Defense, wersja 3.6, aktualizacja modeli broni. Atlas jest oddzielną stroną i nie modyfikuje rozgrywki.</footer></main><script>'use strict';
 // Canonical English display names; stable internal IDs remain compatible with existing checkpoints.
 const names = Object.freeze({
   "weapons": {
@@ -230,33 +230,30 @@ function makeNebula(){
 }
 const nebulaArt=makeNebula();
 function makeSurface(){
-  const art=document.createElement('canvas');
-  const top=Math.max(0,Math.floor(groundAt(gunX)-1));
-  const w=Math.min(900,Math.max(1,Math.round(width*1.5))),h=Math.max(1,Math.min(220,Math.round((height-top)*1.5)));
-  art.width=w;art.height=h;
-  const p=art.getContext('2d'),img=p.createImageData(w,h),data=img.data;
-  const sy=(height-top)/h,sx=width/w;
-  const craters=Array.from({length:Math.min(30,Math.max(8,Math.round(width/26)))},(_,i)=>({
-    x:noise(i,301)*width,depth:3+noise(i,302)*Math.max(8,height-top-6),r:5+noise(i,303)**2*Math.min(36,width*.09)
-  }));
-  for(let row=0;row<h;row++)for(let col=0;col<w;col++){
-    const x=(col+.5)*sx,y=top+(row+.5)*sy,ground=groundAt(x),depth=y-ground;
-    if(depth<-.8)continue;
-    const i=(row*w+col)*4,u=x/15,v=depth/9;
-    const n=grain(u+51,v+11)*.52+grain(u*3.1+9,v*3.1+24)*.30+noise(col+3,row+9)*.18;
-    const relief=grain(u+.14,v+.18)-grain(u-.14,v-.18);
-    let crater=0;
-    for(const f of craters){
-      const dx=(x-f.x)/f.r,dy=(depth-f.depth)/(f.r*.49),rr=Math.hypot(dx,dy);
-      if(rr>1.3)continue;
-      crater+=rr<.77?(-.22+dy*.16+dx*.08):Math.exp(-(((rr-.91)*7)**2))*(.16-.18*dy-.10*dx);
-    }
-    const tone=.61+n*.58+relief*.58+crater, rim=Math.exp(-Math.max(0,depth)*.24);
-    data[i]=Math.max(0,128*tone-14*rim);data[i+1]=Math.max(0,123*tone+10*rim);data[i+2]=Math.max(0,122*tone+46*rim);
-    data[i+3]=Math.min(1,Math.max(0,depth+.8))*255;
+  const art=document.createElement('canvas'),top=Math.max(0,Math.floor(groundAt(gunX)-1));
+  const w=Math.max(1,Math.min(1100,Math.round(width*1.5))),h=Math.max(1,Math.ceil((height-top)*1.5));
+  art.width=w;art.height=h;const p=art.getContext('2d');p.scale(w/width,h/Math.max(1,height-top));p.translate(0,-top);
+  const contour=()=>{p.beginPath();for(let i=0;i<=80;i++){const x=width*i/80,y=groundAt(x);i?p.lineTo(x,y):p.moveTo(x,y);}p.lineTo(width,height);p.lineTo(0,height);p.closePath();};
+  contour();p.fillStyle='#192532';p.fill();p.save();p.clip();
+  // Layered rock strata and inset technological panels, drawn only on resize.
+  for(let band=0;band<3;band++){
+    p.beginPath();for(let i=0;i<=80;i++){const x=width*i/80,y=groundAt(x)+10+band*14+Math.sin(x*.038+band)*2;i?p.lineTo(x,y):p.moveTo(x,y);}
+    p.strokeStyle=['#536576','#344654','#263744'][band];p.lineWidth=band===0?2:1;p.stroke();
   }
-  p.putImageData(img,0,0);return {art,top};
+  for(let i=0;i<Math.ceil(width/45);i++){
+    const x=i*45+2,y=groundAt(x)+5,pw=41;
+    p.fillStyle=i%2?'#344758':'#293d4d';p.strokeStyle='#6b8494';p.lineWidth=.8;
+    p.beginPath();p.moveTo(x,y);p.lineTo(x+pw-5,y);p.lineTo(x+pw,y+5);p.lineTo(x+pw,y+15);p.lineTo(x+5,y+15);p.lineTo(x,y+10);p.closePath();p.fill();p.stroke();
+    p.fillStyle='#0e1e2b';p.fillRect(x+5,y+5,pw-11,4);p.fillStyle=i%3===0?'#64c8c0':'#718b9c';p.fillRect(x+7,y+6,10,2);
+    for(const dx of [3,pw-3]){p.beginPath();p.arc(x+dx,y+12,1,0,TAU);p.fillStyle='#a1b4be';p.fill();}
+  }
+  for(let i=0;i<Math.ceil(width/12);i++){
+    const x=noise(i,42)*width,y=groundAt(x)+22+noise(i,43)*25,sz=2+noise(i,44)*5;
+    p.beginPath();p.moveTo(x-sz,y);p.lineTo(x,y-sz*.5);p.lineTo(x+sz,y);p.lineTo(x+sz*.4,y+sz*.6);p.closePath();p.fillStyle='#101b26';p.fill();p.strokeStyle='#435565';p.lineWidth=.7;p.stroke();
+  }
+  p.restore();return {art,top};
 }
+
 function makeSky(){
   const art=document.createElement('canvas');art.width=Math.max(1,Math.round(width*scale));art.height=Math.max(1,Math.round(height*scale));
   const paint=art.getContext('2d');paint.scale(scale,scale);
@@ -269,7 +266,12 @@ function makeSky(){
   }
   // Distant body is dimmer than actual threats and remains in the background.
   const moon=Math.min(width*.30,height*.16);
-  paint.save();paint.globalAlpha=.35;paint.drawImage(planet,width*.79-moon*.5,height*.15-moon*.5,moon,moon);paint.restore();
+  paint.save();paint.globalAlpha=.48;const mx=width*.79,my=height*.15;
+  paint.beginPath();paint.arc(mx,my,moon*.5,0,TAU);paint.fillStyle='#25354d';paint.fill();
+  paint.strokeStyle='#536680';paint.lineWidth=1;paint.stroke();paint.clip();
+  for(let k=0;k<8;k++){const x=mx+(noise(k,78)-.5)*moon,y=my+(noise(k,79)-.5)*moon;
+    paint.beginPath();paint.ellipse(x,y,moon*.11,moon*.08,-.3,0,TAU);paint.fillStyle='#17263c';paint.fill();paint.strokeStyle='#3e516b';paint.lineWidth=.7;paint.stroke();}
+  paint.restore();
   const surface=makeSurface();
   paint.drawImage(surface.art,0,surface.top,width,height-surface.top);
   const atmosphere=paint.createRadialGradient(gunX,planetY,Math.max(0,planetRadius-8),gunX,planetY,planetRadius+23);
@@ -287,55 +289,45 @@ function rockTexture(item,type){
   const variant=Math.abs(Math.floor(item.twist*100))%3,key=k+':'+variant+(item.kind==='boss'?':large':'');
   if(rockTextureCache.has(key))return rockTextureCache.get(key);
   const seed=variant*19+Object.keys(asteroidTypes).indexOf(k)*31;
-  const metallic=['metal','metalShard','armored','orbiter','shieldRock'].includes(k);
-  const crystalline=['adaptive','phaseRock'].includes(k);
-  const size=item.kind==='boss'?160:96;
-  const art=document.createElement('canvas');art.width=art.height=size;
-  const p=art.getContext('2d'),img=p.createImageData(size,size),d=img.data,heights=new Float32Array(size*size);
-  const tint=artRGB(type.fill),accent=artRGB(type.line);
-  const craters=Array.from({length:metallic?3:6},(_,i)=>({x:(noise(seed+i,81)-.5)*1.35,y:(noise(seed+i,82)-.5)*1.35,r:.10+noise(seed+i,83)**2*.27}));
-  const seamAngle=noise(seed,100)*TAU;
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)*2.12/size-1.06,v=(y+.5)*2.12/size-1.06,rr=u*u+v*v;
-    const body=Math.sqrt(Math.max(.015,1.14-rr));
-    const coarse=grain(u*3.5+seed+27,v*3.5+18);
-    const medium=grain(u*10+seed+3,v*10+45);
-    const fine=grain(u*25+seed,v*25+7);
-    let h=body*.64+coarse*.20+medium*.09+fine*.036;
-    if(metallic)h=body*.75+coarse*.08+medium*.045+fine*.012;
-    if(crystalline)h=body*.66+Math.floor(coarse*5)*.037+medium*.035;
-    for(const f of craters){
-      const r=Math.hypot(u-f.x,v-f.y)/f.r;
-      if(r<1.26)h-=Math.max(0,1-r*r)*.105-Math.exp(-(((r-1)*7)**2))*.035;
-    }
-    heights[y*size+x]=h;
+  const metallic=['metal','metalShard','armored','orbiter','shieldRock'].includes(k),crystal=['adaptive','phaseRock'].includes(k);
+  const size=item.kind==='boss'?160:96,art=document.createElement('canvas');art.width=art.height=size;
+  const p=art.getContext('2d');p.scale(size/100,size/100);
+  const base=type.fill,accent=type.line;
+  p.fillStyle=artShade(base,.86);p.fillRect(0,0,100,100);
+  function polygon(pts,fill,stroke,lw=1){p.beginPath();pts.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();p.fillStyle=fill;p.fill();if(stroke){p.lineWidth=lw;p.strokeStyle=stroke;p.stroke();}}
+  // Hard-edged irregular facets, rather than spherical lighting.
+  for(let i=0;i<12;i++){
+    const a=TAU*i/12,b=a+TAU/12,rr=20+noise(seed+i,8)*24;
+    const x=50+Math.cos(a)*rr,y=50+Math.sin(a)*rr;
+    const x2=50+Math.cos(b)*63,y2=50+Math.sin(b)*63;
+    const tone=.65+noise(seed+i,9)*.74;
+    polygon([[50+(noise(seed+i,2)-.5)*18,50+(noise(seed+i,3)-.5)*18],[x,y],[50+Math.cos(a)*65,50+Math.sin(a)*65],[x2,y2]],artShade(base,tone,metallic?10:4),'#172335',.7);
   }
-  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-    const u=(x+.5)*2.12/size-1.06,v=(y+.5)*2.12/size-1.06,rr=u*u+v*v;
-    if(rr>1.13)continue;
-    const i=y*size+x,off=i*4;
-    const dx=(heights[y*size+Math.min(size-1,x+1)]-heights[y*size+Math.max(0,x-1)])*size*.48;
-    const dy=(heights[Math.min(size-1,y+1)*size+x]-heights[Math.max(0,y-1)*size+x])*size*.48;
-    const normal=1/Math.hypot(dx,dy,1),light=Math.max(0,(dx*.53+dy*.48+.70)*normal);
-    const spec=Math.max(0,(dx*.35+dy*.31+.88)*normal)**(metallic?14:7);
-    const grit=grain(u*19+seed+8,v*19+11),tone=.30+light*1.02+grit*.15;
-    const seam=Math.abs(Math.sin((u*Math.cos(seamAngle)+v*Math.sin(seamAngle))*8+grain(u*6+seed,v*6+21)*2));
-    const edge=(metallic||crystalline)&&seam<.065;
-    for(let j=0;j<3;j++){
-      const neutral=metallic?105:94;
-      const base=neutral*.53+tint[j]*.63;
-      let value=base*tone+spec*(metallic?66:27)+accent[j]*Math.max(0,.15-light*.15);
-      if(edge)value*=.52;
-      if(k==='volatile'||k==='boss'||k==='split'){
-        const vein=Math.abs(Math.sin((u+v*.54)*9+grain(u*5+seed,v*5+17)*5));
-        if(vein<.07)value=value*.55+accent[j]*.54;
-      }
-      d[off+j]=value;
+  if(metallic){
+    for(let i=0;i<3;i++){const y=15+i*29;
+      polygon([[4,y],[89,y+2],[96,y+10],[10,y+13]],artShade(base,1.30,22),'#c4d2df',.9);
+      p.fillStyle='#1b2835';p.fillRect(12,y+7,70,2);
+      for(const x of [17,76]){p.beginPath();p.arc(x,y+5,1.8,0,TAU);p.fillStyle='#a6bcc9';p.fill();}
     }
-    d[off+3]=255;
+  }else if(crystal){
+    for(let i=0;i<7;i++){const x=noise(seed+i,23)*95,y=noise(seed+i,24)*95,z=5+noise(seed+i,25)*14;
+      polygon([[x,y-z],[x+z*.65,y],[x,y+z],[x-z*.65,y]],artShade(base,1.22,18),accent,.8);
+    }
+  }else{
+    for(let i=0;i<6;i++){
+      const x=14+noise(seed+i,81)*72,y=14+noise(seed+i,82)*72,rr=3+noise(seed+i,83)**2*10;
+      polygon(Array.from({length:6},(_,j)=>[x+Math.cos(j*TAU/6)*rr,y+Math.sin(j*TAU/6)*rr]),artShade(base,.49),artShade(base,1.27,8),1.2);
+    }
+    for(let i=0;i<8;i++){
+      const x=noise(seed+i,31)*100,y=noise(seed+i,32)*100;
+      p.beginPath();p.moveTo(x,y);p.lineTo(x+6,y-3);p.lineTo(x+10,y+5);p.lineTo(x+18,y+3);
+      p.strokeStyle=['volatile','split','boss'].includes(k)&&i%3===0?accent:artShade(base,.38);p.lineWidth=1.2;p.stroke();
+    }
   }
-  p.putImageData(img,0,0);rockTextureCache.set(key,art);return art;
+  for(let i=0;i<24;i++){p.fillStyle=i%2?artShade(base,1.24,10):artShade(base,.48);p.fillRect(noise(seed+i,63)*100,noise(seed+i,64)*100,1.5,1.3);}
+  rockTextureCache.set(key,art);return art;
 }
+
 function drawRockPlates(size,type,heavy){
   for(let i=0;i<(heavy?5:3);i++){
     const a=i*TAU/(heavy?5:3)-.45;
@@ -397,9 +389,7 @@ function rock(item) {
   ctx.fillStyle=type.fill;ctx.fill();
   ctx.save();ctx.clip();
   const texture=rockTexture(item,type);ctx.drawImage(texture,-size*1.06,-size*1.06,size*2.12,size*2.12);
-  const rim=ctx.createRadialGradient(-size*.32,-size*.37,size*.12,0,0,size*1.12);
-  rim.addColorStop(0,'#d7e8ff19');rim.addColorStop(.62,'#14223400');rim.addColorStop(1,'#03060a94');
-  ctx.fillStyle=rim;ctx.fillRect(-size*1.1,-size*1.1,size*2.2,size*2.2);
+  // Keep the illustrated facets flat and readable; no spherical shadow.
   if(item.flash>0){ctx.globalAlpha*=.40;ctx.fillStyle=type.line;ctx.fillRect(-size*1.1,-size*1.1,size*2.2,size*2.2);}
   ctx.restore();
   ctx.strokeStyle=type.line;ctx.lineWidth=item.kind==='boss'?1.65:.85;ctx.stroke();
@@ -522,39 +512,28 @@ function specialMount(kind) {
 // Weapon artwork. Coordinates are local to the existing mechanical mounts.
 function artPoly(points,fill,stroke,w=1){
   ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
-  if(fill){
-    if(/^#[0-9a-f]{6}$/i.test(fill)){
-      const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-      const g=ctx.createLinearGradient(x0,y0,x1,y1+Math.max(.01,(y1-y0)*.15));
-      g.addColorStop(0,artShade(fill,1.28,24));g.addColorStop(.35,artShade(fill,1.14,8));g.addColorStop(.70,fill);g.addColorStop(1,artShade(fill,.55));
-      ctx.fillStyle=g;
-    }else ctx.fillStyle=fill;
-    ctx.fill();
-  }
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
   if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}
+  if(fill&&/^#[0-9a-f]{6}$/i.test(fill)&&points.length>=4){
+    artLine([points[0],points[1],points[2]],artShade(fill,1.32,12),.65);
+    artLine([points[points.length-2],points[points.length-1]],artShade(fill,.48),.8);
+  }
 }
 function artLine(points,color,w=1){
   ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
 }
 function artBox(x,y,w,h,top,bottom,edge){
-  const g=ctx.createLinearGradient(x,y,x+w*.25,y+h);
-  g.addColorStop(0,artShade(top,1.12,12));g.addColorStop(.19,top);g.addColorStop(.40,artShade(top,.83));
-  g.addColorStop(.56,artShade(bottom,1.14,12));g.addColorStop(.85,bottom);g.addColorStop(1,artShade(bottom,.55));
-  ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
-  if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.65;ctx.strokeRect(x,y,w,h);}
+  ctx.fillStyle=bottom;ctx.fillRect(x,y,w,h);
+  ctx.fillStyle=top;ctx.fillRect(x+.6,y+.6,Math.max(0,w-1.2),Math.max(0,h*.38));
+  if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.7;ctx.strokeRect(x,y,w,h);}
   if(w>5&&h>4){
-    artLine([[x+.55,y+h-.6],[x+.55,y+.55],[x+w-.55,y+.55]],'#e7f2ff58',.75);
-    artLine([[x+.5,y+h-.5],[x+w-.5,y+h-.5],[x+w-.5,y+.5]],'#08111e85',.75);
-    if(w>10&&h>8){circle(x+1.5,y+1.6,.65,'#d4e4ee');circle(x+w-1.5,y+h-1.6,.65,'#172431');}
+    artLine([[x+1,y+h*.52],[x+w-1,y+h*.52]],'#0a1727aa',.7);
+    artLine([[x+1,y+1],[x+w-1,y+1]],'#e4f2ff70',.7);
+    if(w>10&&h>8){circle(x+1.6,y+1.6,.65,'#d4e4ee');circle(x+w-1.6,y+h-1.6,.65,'#172431');}
   }
 }
 function artGlow(x,y,r,color,core=color){
-  ctx.save();
-  const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(.01,r*2.05));
-  g.addColorStop(0,color);g.addColorStop(.28,color+'88');g.addColorStop(1,color+'00');
-  ctx.fillStyle=g;ctx.fillRect(x-r*2.1,y-r*2.1,r*4.2,r*4.2);
-  circle(x,y,r,color);circle(x-r*.13,y-r*.18,r*.53,core);
-  circle(x-r*.23,y-r*.29,Math.max(.25,r*.16),'#f4fcffb5');ctx.restore();
+  ctx.save();circle(x,y,r*1.6,color+'30');circle(x,y,r,color);circle(x,y,r*.48,core);ctx.restore();
 }
 function artArc(x,y,rx,ry,start,end,color,line=1){
   ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,start,end);ctx.strokeStyle=color;ctx.lineWidth=line;ctx.stroke();
@@ -565,14 +544,9 @@ function artRecoil(at,interval){
   if(reducedMotion||!at)return 0;const age=elapsed-(at-interval);return age>=0&&age<.09?1-age/.09:0;
 }
 function artBase(w,top,bottom,edge,accent){
-  // Low-profile, perspective-shaped foundation and contact shadow.
-  ctx.save();const shadow=ctx.createRadialGradient(0,13,0,0,13,w*1.18);
-  shadow.addColorStop(0,'#02040999');shadow.addColorStop(1,'#02040900');
-  ctx.scale(1,.32);ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(0,40,w*1.22,23,0,0,TAU);ctx.fill();ctx.restore();
-  artPoly([[-w,9],[-w+5,3],[w-5,3],[w,9],[w,13],[w-5,16],[-w+5,16],[-w,13]],bottom,edge,.7);
-  artPoly([[-w,9],[-w+5,3],[w-5,3],[w,9],[w-8,12],[-w+8,12]],top,edge,.8);
-  artPoly([[-w+8,12],[w-8,12],[w-5,16],[-w+5,16]],'#25303c','#627281',.6);
-  artBox(-w+7,5,2*w-14,4,top,bottom);
+  artPoly([[-w,9],[-w+5,3],[w-5,3],[w,9],[w,14],[-w,14]],bottom,edge,.85);
+  artBox(-w+6,5,2*w-12,5,top,bottom,edge);
+  artLine([[-w+2,12],[w-2,12]],'#101c2a',1.6);
   for(const s of [-1,1]){
     circle(s*(w-5),10,1.3,'#151c27');circle(s*(w-5)-.3,9.7,.65,'#cbd7df');
     artLine([[s*(w-12),12],[s*(w-6),12]],accent,1.6);
