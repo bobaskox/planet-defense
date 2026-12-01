@@ -1,0 +1,759 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Planet Defense — Atlas</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080e1d;color:#e5efff;font:16px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:20px}header{padding:10px 0 24px}h1{font-size:clamp(25px,5vw,40px);margin:10px 0;color:#a5ffe8}h2{font-size:21px;border-bottom:1px solid #293953;padding-bottom:12px;margin:32px 0 16px}p{color:#aabbd1;line-height:1.5}a{color:#a5ffe8}nav{display:flex;flex-wrap:wrap;gap:12px}nav a,button{background:#17263b;border:1px solid #38516f;color:#c6efff;border-radius:8px;padding:8px 12px;text-decoration:none;font:inherit;cursor:pointer}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}article{min-width:0;background:#101b2c;border:1px solid #263a53;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}article h3{display:flex;align-items:center;gap:8px;font-size:15px;margin:0;min-height:32px}canvas{display:block;width:100%;height:auto;background:#080e1d;border-radius:6px}article p{font-size:12px;margin:0;flex:1}.icon{width:26px;height:26px;flex-shrink:0}.weapon-symbol{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}footer{margin-top:32px;color:#91a5bd;font-size:12px}
+</style></head><body><main><header><a href="./">← Wróć do gry</a><h1>Planet Defense — Atlas</h1><p>Oryginalne modele rysowane funkcjami Canvas z wersji 3.5. Powiększone kadry, bez generowania ilustracji przez AI. Kształty asteroid są losowe jak w grze.</p><nav><a href="#weapons">Broń i obrona</a><a href="#enemies">Przeciwnicy</a><a href="#bosses">Bossowie</a><a href="#states">Stany specjalne</a></nav></header><h2>Broń i obrona</h2><section class="grid" id="weapons"></section><h2>Przeciwnicy</h2><section class="grid" id="enemies"></section><h2>Bossowie</h2><section class="grid" id="bosses"></section><h2>Stany specjalne</h2><section class="grid" id="states"></section><footer>Źródło: oryginalny kod Planet Defense, wersja 3.5, blob 8e12b1b12922. Atlas jest oddzielną stroną i nie modyfikuje rozgrywki.</footer></main><script>'use strict';
+let width=390,height=600,unit=390,scale=2,gunX=195,planetRadius=663,planetY=600-Math.max(33,390*.087)+663,gunY=600-Math.max(33,390*.087)-Math.max(12,390*.027);
+let ctx,elapsed=1,wave=1,aim=-Math.PI/2,mainShots=1,nextRocketAt=null,rocketCount=1,turretDouble=false,mortarAt=0,slowAt=0,laserAt=0,laser2At=null,freezeAt=0,plasmaAt=0,plasmaChains=[],nanobotsAt=0,nanobotFlashUntil=0,repelAt=0,repelFlash=null,repelDouble=false,tech={slowWide:false,mortarWide:false};
+function shieldCharges(){return 2;}
+const asteroidTypes = {
+  shieldRock:{size:0.041,speed:0.15,health:4,fill:'#34496b',line:'#79c9ff',glow:'121,201,255'},
+  volatile:{size:0.037,speed:0.17,health:3,fill:'#79422e',line:'#ffad55',glow:'255,173,85'},
+  repairRock:{size:0.052,speed:0.11,health:5,fill:'#365744',line:'#a9f77e',glow:'169,247,126'},
+  phaseRock:{size:0.033,speed:0.2,health:3,fill:'#654b8b',line:'#bf9aff',glow:'191,154,255'},
+  adaptive:{size:0.052,speed:0.12,health:6,fill:'#684e82',line:'#ebbcff',glow:'235,188,255'},
+  fast: {size: .025, speed: .19, health: 1, fill: '#a06c68', line: '#ffc099', glow: '255,177,111'},
+  armored: {size: .045, speed: .146, health: 3, fill: '#546a8e', line: '#a2d1ff', glow: '143,200,255'},
+  split: {size: .039, speed: .17, health: 2, fill: '#775573', line: '#e2acff', glow: '220,148,253'},
+  fragment: {size: .017, speed: .245, health: 1, fill: '#9c6259', line: '#ffd1a1', glow: '255,183,120'},
+  metal: {size: .058, speed: .125, health: 4, fill: '#717c8d', line: '#edf2fa', glow: '213,226,243'},
+  metalShard: {size: .021, speed: .22, health: 1, fill: '#8a98ab', line: '#edf2fa', glow: '213,226,243'},
+  zigzag: {size: .029, speed: .17, health: 1, fill: '#587b47', line: '#baf489', glow: '160,239,112'},
+  comet: {size: .048, speed: .13, health: 1, fill: '#9c545f', line: '#ff927e', glow: '255,122,101'},
+  magnetic: {size: .063, speed: .16, health: 5, fill: '#256a67', line: '#63f4dd', glow: '84,244,220'},
+  orbiter: {size: .025, speed: 0, health: 2, fill: '#527d91', line: '#8df7ee', glow: '141,247,238'},
+  regenerating: {size:.091,speed:.095,health:80,fill:'#35483e',line:'#a9f77e',glow:'169,247,126'},
+  boss: {size: .091, speed: .11, health: 14, fill: '#803f50', line: '#ffb184', glow: '255,133,95'}
+};
+const cometWarningAt = .42;
+const cometBoostAt = .53;
+const cometBoost = 2.1;
+
+const TAU = 2 * Math.PI;
+const zigzagRate = TAU / 2.65;
+const mainBarrels = [
+  [[0, 0]],
+  [[-6, 0], [6, 0]],
+  [[-8, -.15], [0, 0], [8, .15]],
+  [[-11, -.20], [-4, 0], [4, 0], [11, .20]]
+];
+
+const objectScale = .85;
+const gameTempo = .85;
+function roundHP(value) { return Math.round(value * 10) / 10; }
+function noise(x, y) {
+  const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function grain(x, y) {
+  const ix = Math.floor(x);
+  const iy = Math.floor(y);
+  const tx = x - ix;
+  const ty = y - iy;
+  const sx = tx * tx * (3 - 2 * tx);
+  const sy = ty * ty * (3 - 2 * ty);
+  const a = noise(ix, iy);
+  const b = noise(ix, iy + 1);
+  const upper = a + (noise(ix + 1, iy) - a) * sx;
+  const lower = b + (noise(ix + 1, iy + 1) - b) * sx;
+  return upper + (lower - upper) * sy;
+}
+
+function makePlanet() {
+  const art = document.createElement('canvas');
+  const size = 224;
+  art.width = art.height = size;
+  const paint = art.getContext('2d');
+  const pixels = paint.createImageData(size, size);
+  const data = pixels.data;
+  for (let row = 0; row < size; row += 1) {
+    for (let col = 0; col < size; col += 1) {
+      const x = (col + .5) * 2 / size - 1;
+      const y = (row + .5) * 2 / size - 1;
+      const squared = x * x + y * y;
+      if (squared >= 1) continue;
+      const z = Math.sqrt(1 - squared);
+      const longitude = Math.atan2(x, z);
+      const latitude = Math.asin(y);
+      const u = longitude * 2.3 + 11;
+      const v = latitude * 2.3 + 8;
+      const terrain = grain(u, v) * .64 + grain(u * 2.2, v * 2.2) * .23 + grain(u * 5.8, v * 5.8) * .13;
+      const clouds = grain(u * 3.6 + v, v * 7.5 + 17) * .7 + grain(u * 11, v * 16) * .3;
+      const haze = Math.max(0, clouds - .53) * 2.2;
+      const light = .24 + Math.max(0, -.53 * x - .48 * y + .55 * z) * 1.12;
+      const rim = (1 - z) ** 3 * (.32 + light * .72);
+      const land = Math.max(0, Math.min(1, (terrain - .48) * 12));
+      const i = (row * size + col) * 4;
+      data[i] = (20 + land * 42 + haze * 117) * light + rim * 30;
+      data[i + 1] = (55 + terrain * 50 + land * 32 + haze * 76) * light + rim * 109;
+      data[i + 2] = (94 + terrain * 42 - land * 32 + haze * 86) * light + rim * 155;
+      data[i + 3] = Math.min(1, (1 - Math.sqrt(squared)) * size / 2) * 255;
+    }
+  }
+  paint.putImageData(pixels, 0, 0);
+  return art;
+}
+
+const planet = makePlanet();
+
+function circle(x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, TAU);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function makeSky() {
+  const art = document.createElement('canvas');
+  art.width = Math.max(1, Math.round(width * scale));
+  art.height = Math.max(1, Math.round(height * scale));
+  const paint = art.getContext('2d');
+  paint.scale(scale, scale);
+  paint.fillStyle = '#080e1d';
+  paint.fillRect(0, 0, width, height);
+  for (const [x, y, radius, color] of [
+    [.32, .3, .85, '#3c2f615e'],
+    [.68, .64, .65, '#075e6939'],
+    [.18, .85, .48, '#312a5933']
+  ]) {
+    const glow = paint.createRadialGradient(x * width, y * height, 0, x * width, y * height, radius * Math.max(width, height));
+    glow.addColorStop(0, color);
+    glow.addColorStop(1, '#090f2100');
+    paint.fillStyle = glow;
+    paint.fillRect(0, 0, width, height);
+  }
+  const count = Math.min(480, Math.round(width * height / 1600));
+  for (let i = 0; i < count; i += 1) {
+    const x = noise(i, 1) * width;
+    const y = noise(i, 4) * height;
+    const brightness = noise(i, 8);
+    paint.beginPath();
+    paint.arc(x, y, .35 + brightness ** 4, 0, TAU);
+    paint.fillStyle = `rgba(194,219,255,${.13 + brightness ** 3 * .65})`;
+    paint.fill();
+  }
+  const atmosphere = paint.createRadialGradient(gunX, planetY, Math.max(0, planetRadius - 12), gunX, planetY, planetRadius + 22);
+  atmosphere.addColorStop(0, '#44cffa00');
+  atmosphere.addColorStop(.35, '#55deff5b');
+  atmosphere.addColorStop(1, '#27b8ef00');
+  paint.fillStyle = atmosphere;
+  paint.fillRect(0, height - 140, width, 140);
+  paint.drawImage(planet, gunX - planetRadius, planetY - planetRadius, planetRadius * 2, planetRadius * 2);
+  paint.beginPath();
+  paint.arc(gunX, planetY, planetRadius, Math.PI, TAU);
+  paint.strokeStyle = '#78d8f389';
+  paint.lineWidth = 1.5;
+  paint.stroke();
+  return art;
+}
+
+
+function rock(item) {
+  ctx.save();
+  if(phaseActive(item))ctx.globalAlpha=.35;
+  const size = item.size;
+  const type = asteroidTypes[item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind];
+  drawFlightCue(item);
+  if (item.frozenUntil > elapsed) {
+    circle(item.x, item.y, size * 1.22, '#8eeaff40');
+    ctx.beginPath(); ctx.arc(item.x, item.y, size * 1.22, 0, TAU);
+    ctx.strokeStyle = '#c8f7ff'; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (item.slowFactor > 0 && item.slowFactor < 1) {
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, size + 3, 0, TAU);
+    ctx.strokeStyle = '#7ecfffab';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+  if (bossShielded(item)) {
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, size * 1.49, 0, TAU);
+    ctx.strokeStyle = '#8df7eeaa';
+    ctx.lineWidth = 1.7;
+    ctx.setLineDash([5, 7]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.save();
+  ctx.translate(item.x, item.y);
+  ctx.rotate(Math.atan2(-item.vy, -item.vx));
+  const trailLength = size * (item.boosted ? 8 : 5);
+  const trail = ctx.createLinearGradient(0, 0, trailLength, 0);
+  trail.addColorStop(0, `rgba(${type.glow},.86)`);
+  trail.addColorStop(1, `rgba(${type.glow},0)`);
+  ctx.fillStyle = trail;
+  ctx.beginPath();
+  ctx.moveTo(-size * .5, -size * .66);
+  ctx.lineTo(Math.min(trailLength, height * (item.boosted ? .22 : .19)), 0);
+  ctx.lineTo(-size * .5, size * .66);
+  ctx.fill();
+  ctx.rotate(item.frozenUntil > elapsed ? item.frozenTwist : item.twist + elapsed * item.spin);
+  ctx.beginPath();
+  for (let i = 0; i < 7; i += 1) {
+    const a = i * TAU / 7;
+    const r = size * item.edges[i];
+    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  ctx.closePath();
+  ctx.fillStyle = item.flash > 0 ? type.line : type.fill;
+  ctx.strokeStyle = type.line;
+  ctx.lineWidth = item.kind === 'boss' ? 2.3 : 1.35;
+  ctx.fill();
+  ctx.stroke();
+  circle(-size * .24, -size * .21, size * .27, '#14142573');
+  circle(size * .25, size * .18, size * .16, '#18162862');
+  if (item.kind === 'metal' || item.kind === 'metalShard') {
+    ctx.save();
+    ctx.rotate(-.38);
+    ctx.fillStyle = '#c6d3e0';
+    ctx.fillRect(-size * .52, -size * .42, size * .93, size * .25);
+    ctx.fillStyle = '#9aaebe';
+    ctx.fillRect(-size * .37, size * .01, size * .76, size * .25);
+    ctx.restore();
+  }
+  if (isMagnetic(item)) {
+    if (item.magneticBoss) {circle(0,0,size*.66,'#153e43');ctx.beginPath();ctx.arc(0,0,size*.60,0,TAU);ctx.strokeStyle='#63f4dd';ctx.stroke();}
+    circle(0, 0, size * .42, '#182a38');
+    circle(0, 0, size * .20, '#94ffec');
+  }
+  if (item.regeneratingBoss) {
+    for(let i=0;i<6;i++){const a=i*TAU/6;ctx.strokeStyle=item.finalPhase?'#ff9c5c':'#a9f77e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(Math.cos(a)*size*.28,Math.sin(a)*size*.28);ctx.lineTo(Math.cos(a)*size*.78,Math.sin(a)*size*.78);ctx.stroke();}
+    circle(0,0,size*.34,'#263e32');circle(0,0,size*.20,item.finalPhase?'#ffb067':'#d5ffad');
+  }
+  if(item.kind==='shieldRock'){ctx.strokeStyle='#a2d1ff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,-size*.57);ctx.lineTo(size*.5,-size*.28);ctx.lineTo(size*.35,size*.3);ctx.lineTo(0,size*.58);ctx.lineTo(-size*.35,size*.3);ctx.lineTo(-size*.5,-size*.28);ctx.closePath();ctx.stroke();}
+  if(item.kind==='volatile'){ctx.strokeStyle='#ffcb72';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-size*.65,-size*.35);ctx.lineTo(-size*.12,-size*.12);ctx.lineTo(-size*.35,size*.2);ctx.lineTo(size*.5,size*.55);ctx.moveTo(-size*.12,-size*.12);ctx.lineTo(size*.55,-size*.5);ctx.stroke();circle(0,0,size*.21,'#ffd26e');}
+  if(item.kind==='repairRock'){ctx.fillStyle='#bcff9c';ctx.fillRect(-size*.13,-size*.52,size*.26,size*1.04);ctx.fillRect(-size*.52,-size*.13,size*1.04,size*.26);}
+  if(item.kind==='phaseRock'){ctx.strokeStyle='#e2c7ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-size*.6,-size*.2);ctx.lineTo(size*.6,-size*.2);ctx.moveTo(-size*.45,size*.25);ctx.lineTo(size*.45,size*.25);ctx.stroke();}
+  if(item.kind==='adaptive'){ctx.strokeStyle='#f3d9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-size*.72);ctx.lineTo(size*.52,0);ctx.lineTo(0,size*.72);ctx.lineTo(-size*.52,0);ctx.closePath();ctx.moveTo(0,-size*.72);ctx.lineTo(0,size*.72);ctx.stroke();}
+  if (item.kind === 'split' || item.kind === 'boss') {
+    if (item.armoredBoss) ctx.globalAlpha = .22 + .78 * (1 - item.health / item.maxHealth);
+    ctx.beginPath();
+    ctx.moveTo(-size * .49, size * .46);
+    ctx.lineTo(-size * .04, size * .12);
+    ctx.lineTo(-size * .14, -size * .14);
+    ctx.lineTo(size * .32, -size * .29);
+    ctx.lineTo(size * .53, -size * .45);
+    ctx.stroke();
+    if (item.armoredBoss) {
+      ctx.beginPath();
+      ctx.moveTo(-size * .55, -size * .30);
+      ctx.lineTo(-size * .22, -.06 * size);
+      ctx.lineTo(-size * .31, .24 * size);
+      ctx.lineTo(-size * .17, .49 * size);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+  if (item.maxHealth > 1) {
+    const span = size * 1.54;
+    const x = item.x - span / 2;
+    const y = item.y + size + 5;
+    const thick = item.kind === 'boss' ? 5 : 3;
+    ctx.fillStyle = '#101625';
+    ctx.fillRect(x - 1, y - 1, span + 2, thick + 2);
+    ctx.fillStyle = '#394255';
+    ctx.fillRect(x, y, span, thick);
+    ctx.fillStyle = type.line;
+    ctx.fillRect(x, y, span * item.health / item.maxHealth, thick);
+    if(item.kind==='shieldRock'){
+      ctx.fillStyle='#394255';ctx.fillRect(x,y+thick+2,span,2);
+      ctx.fillStyle='#79c9ff';ctx.fillRect(x,y+thick+2,span*item.personalShield/2,2);
+    }
+  }
+  if(item.kind==='shieldRock'&&item.personalShield>0){
+    ctx.beginPath();ctx.arc(item.x,item.y,size*1.3,0,TAU);ctx.strokeStyle='#79c9ff';ctx.lineWidth=1+item.personalShield*.5;ctx.stroke();
+  }
+  if(item.kind==='repairRock'){
+    ctx.beginPath();ctx.arc(item.x,item.y,repairRadius(),0,TAU);ctx.strokeStyle='#a9f77e35';ctx.setLineDash([4,6]);ctx.stroke();ctx.setLineDash([]);
+  }
+  if(item.kind==='adaptive'){
+    const resistance=Math.max(0,...Object.values(item.resistance));
+    if(resistance>0){ctx.beginPath();ctx.arc(item.x,item.y,size*1.22,-Math.PI/2,-Math.PI/2+TAU*resistance/.6);ctx.strokeStyle='#ebbcff';ctx.lineWidth=2;ctx.stroke();}
+  }
+  ctx.restore();
+}
+
+function drawFlightCue(item) {
+  const progress = item.y / height;
+  if (item.kind !== 'zigzag' && !isMagnetic(item) &&
+      (item.kind !== 'comet' || progress < cometWarningAt)) return;
+  ctx.save();
+  ctx.beginPath();
+  if (item.kind === 'zigzag') {
+    const motion = item.slowFactor ?? 1;
+    ctx.moveTo(item.x, item.y);
+    for (let step = 1; step <= 8; step += 1) {
+      const travel = step * .08 * motion;
+      ctx.lineTo(zigzagX(item, item.flightPhase + travel * zigzagRate), item.y + item.vy * travel);
+    }
+    ctx.strokeStyle = '#baf489aa';
+    ctx.setLineDash([3, 5]);
+  } else if (isMagnetic(item)) {
+    ctx.arc(item.x, item.y, magneticRadius(item), 0, TAU);
+    ctx.strokeStyle = '#63f4dd50';
+    ctx.setLineDash([5, 7]);
+  } else {
+    const flare = Math.min(1, (progress - cometWarningAt) / (cometBoostAt - cometWarningAt));
+    ctx.arc(item.x, item.y, item.size * (1.22 + flare * .36), 0, TAU);
+    ctx.strokeStyle = `rgba(255,152,112,${.36 + flare * .52})`;
+  }
+  ctx.lineWidth = 1.45;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function gunScale() {
+  return Math.max(.82, unit / 390) * objectScale;
+}
+
+function turretPosition(turret) {
+  const x = width * turret.position;
+  return {x, y: groundAt(x) - 9 * gunScale()};
+}
+
+function specialMount(kind) {
+  const mortar = kind === 'mortar';
+  const size = gunScale();
+  const x = width * (mortar ? .365 : .635);
+  const y = groundAt(x) - 9 * size;
+  return {x, y, size, muzzleX: x + (mortar ? 8 * size : 0), muzzleY: y - 23 * size};
+}
+
+function drawSpecialMount(kind) {
+  const mortar = kind === 'mortar';
+  const readyAt = mortar ? mortarAt : slowAt;
+  if (readyAt === null) return;
+  const {x, y, size} = specialMount(kind);
+  const ready = elapsed >= readyAt;
+  const accent = mortar ? '#e6b6ff' : '#9ee9ff';
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.beginPath();
+  ctx.moveTo(-21, 10);
+  ctx.lineTo(-15, 1);
+  ctx.lineTo(15, 1);
+  ctx.lineTo(21, 10);
+  ctx.closePath();
+  ctx.fillStyle = mortar ? '#322344' : '#163347';
+  ctx.strokeStyle = mortar ? '#9060ac' : '#4c9bb9';
+  ctx.lineWidth = 1.5;
+  ctx.fill();
+  ctx.stroke();
+
+  if (mortar) {
+    ctx.save();
+    ctx.translate(8, -23);
+    ctx.rotate(.33);
+    ctx.fillStyle = '#76519a';
+    ctx.fillRect(-8, 0, 16, 24);
+    ctx.fillStyle = '#b28cdb';
+    ctx.fillRect(-10, -2, 20, 6);
+    ctx.fillStyle = '#2d183d';
+    ctx.fillRect(-6, -1, 12, 3);
+    ctx.restore();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(-15, -11);
+    ctx.lineTo(-9, 4);
+    ctx.lineTo(9, 4);
+    ctx.lineTo(15, -11);
+    ctx.lineTo(12, -22);
+    ctx.lineTo(7, -17);
+    ctx.lineTo(6, -8);
+    ctx.lineTo(-6, -8);
+    ctx.lineTo(-7, -17);
+    ctx.lineTo(-12, -22);
+    ctx.closePath();
+    ctx.fillStyle = '#316982';
+    ctx.fill();
+    ctx.stroke();
+    circle(0, -18, 5, ready ? accent : '#3f7893');
+  }
+
+  circle(0, 6, 3, ready ? accent : (mortar ? '#734c94' : '#386984'));
+  ctx.restore();
+}
+
+function mainBarrelAngle(spread) {
+  return aim + spread;
+}
+
+function drawTurret(turret) {
+  const {x, y} = turretPosition(turret);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(gunScale(), gunScale());
+  ctx.beginPath();
+  ctx.moveTo(-17, 11);
+  ctx.lineTo(-12, 3);
+  ctx.lineTo(12, 3);
+  ctx.lineTo(17, 11);
+  ctx.closePath();
+  ctx.fillStyle = '#192f4c';
+  ctx.strokeStyle = '#5680ad';
+  ctx.lineWidth = 1.1;
+  ctx.fill();
+  ctx.stroke();
+  ctx.save();
+  ctx.rotate(turret.aim);
+  for (const barrel of turretDouble ? [-4, 4] : [0]) {
+    const thickness = turretDouble ? 5 : 7;
+    ctx.fillStyle = '#45688a';
+    ctx.fillRect(0, barrel - thickness / 2, 19, thickness);
+    ctx.fillStyle = '#a2d1ff';
+    ctx.fillRect(14, barrel - thickness / 2 - 1, 5, thickness + 2);
+  }
+  ctx.restore();
+  circle(0, 0, 8, '#233c5a');
+  circle(0, 0, 4, '#a2d1ff');
+  ctx.restore();
+}
+
+function drawGun() {
+  ctx.save();
+  ctx.translate(gunX, gunY);
+  ctx.scale(gunScale(), gunScale());
+  ctx.beginPath();
+  ctx.moveTo(-29, 15);
+  ctx.lineTo(-21, 5);
+  ctx.lineTo(21, 5);
+  ctx.lineTo(29, 15);
+  ctx.closePath();
+  ctx.fillStyle = '#172f45';
+  ctx.strokeStyle = '#548ca4';
+  ctx.lineWidth = 1.2;
+  ctx.fill();
+  ctx.stroke();
+  if (nextRocketAt !== null) {
+    for (const pod of rocketCount === 3 ? [-14, 0, 14] : rocketCount === 2 ? [-14, 14] : [-14]) {
+      ctx.fillStyle = '#755147';
+      ctx.fillRect(pod - 4, -9, 7, 17);
+      ctx.fillStyle = '#ff6066';
+      ctx.fillRect(pod - 4, -10, 7, 4);
+    }
+  }
+  ctx.save();
+  ctx.rotate(aim);
+  const steel = ctx.createLinearGradient(0, -7, 0, 7);
+  steel.addColorStop(0, '#9ad1e5');
+  steel.addColorStop(.35, '#4b7991');
+  steel.addColorStop(1, '#28425e');
+  for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
+    ctx.save();
+    ctx.translate(0, barrel);
+    ctx.rotate(mainBarrelAngle(spread) - aim);
+    const thickness = mainShots === 1 ? 12 : 7;
+    ctx.fillStyle = steel;
+    ctx.fillRect(0, -thickness / 2, 30, thickness);
+    ctx.fillStyle = '#8cf8df';
+    ctx.fillRect(23, -thickness / 2 - 1, 7, thickness + 2);
+    ctx.restore();
+  }
+  ctx.restore();
+  circle(0, 0, 12, '#233f5a');
+  circle(0, 0, 7, '#9dfce4');
+  circle(0, 0, 3, '#368593');
+  ctx.restore();
+}
+
+function drawRocket(shot) {
+  ctx.save();
+  ctx.translate(shot.x, shot.y);
+  ctx.rotate(Math.atan2(shot.vy, shot.vx));
+  ctx.scale(gunScale(), gunScale());
+  ctx.beginPath();
+  ctx.moveTo(8, 0);
+  ctx.lineTo(2, -3.4);
+  ctx.lineTo(-7, -4.8);
+  ctx.lineTo(-5, 0);
+  ctx.lineTo(-7, 4.8);
+  ctx.lineTo(2, 3.4);
+  ctx.closePath();
+  ctx.fillStyle = shot.burning ? '#ff9a32' : '#ff4858';
+  ctx.strokeStyle = '#ffd0d1';
+  ctx.lineWidth = 1.1;
+  ctx.shadowColor = '#fb283e';
+  ctx.shadowBlur = 11;
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+  const tail = ctx.createLinearGradient(-28, 0, -5, 0);
+  tail.addColorStop(0, '#ff334700');
+  tail.addColorStop(1, '#ff6070');
+  ctx.beginPath();
+  ctx.moveTo(-6, -2.4);
+  ctx.lineTo(-28, 0);
+  ctx.lineTo(-6, 2.4);
+  ctx.fillStyle = tail;
+  ctx.fill();
+  ctx.restore();
+}
+
+function mortarRange() {
+  return height * .27;
+}
+
+function slowRadius() {
+  return Math.max(30, unit * .155)*(tech.slowWide?1.25:1);
+}
+
+function drawCone(target, fill, stroke) {
+  ctx.save();
+  ctx.beginPath();
+  for (let i=0;i<=40;i++) {
+    const x=width*i/40, y=groundAt(x)-height*2/3;
+    if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.closePath();ctx.clip();
+  const direction = -Math.PI / 2;
+  const halfAngle = (Math.PI / 6)*(tech.mortarWide?1.25:1);
+  ctx.beginPath();
+  ctx.moveTo(target.x, target.y);
+  ctx.arc(target.x, target.y, mortarRange(), direction - halfAngle, direction + halfAngle);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function auxiliaryMount(kind) {
+  const x = width * (kind === 'laser' ? .105 : kind === 'laser2' ? .885 : laser2At !== null ? .965 : .895);
+  const size = gunScale();
+  return {x, y: groundAt(x) - 8 * size, size};
+}
+
+function drawAuxiliaryMount(kind) {
+  const readyAt = kind === 'laser' ? laserAt : kind === 'laser2' ? laser2At : freezeAt;
+  if (readyAt === null) return;
+  const {x,y,size} = auxiliaryMount(kind);
+  const color = kind.startsWith('laser') ? '#ffab82' : '#a9efff';
+  ctx.save(); ctx.translate(x,y); ctx.scale(size,size);
+  ctx.fillStyle = '#203449'; ctx.strokeStyle = color; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(-13,9); ctx.lineTo(-9,0); ctx.lineTo(9,0); ctx.lineTo(13,9); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillRect(-5,-14,10,17); ctx.strokeRect(-5,-14,10,17);
+  circle(0,-13,3,elapsed >= readyAt ? color : '#526b7b'); ctx.restore();
+}
+
+function plasmaMount() {
+  const x=width*.31, size=gunScale();
+  return {x,y:groundAt(x)+8*size,size};
+}
+
+function drawPlasmaMount() {
+  if (plasmaAt===null) return;
+  const {x,y,size}=plasmaMount();
+  ctx.save();ctx.translate(x,y);ctx.scale(size,size);
+  ctx.fillStyle='#4b3521';ctx.strokeStyle='#f0ab53';ctx.lineWidth=1.3;
+  ctx.fillRect(-10,-13,20,21);ctx.strokeRect(-10,-13,20,21);
+  ctx.fillRect(-5,-22,10,11);ctx.strokeRect(-5,-22,10,11);
+  circle(0,-17,5,elapsed>=plasmaAt?'#fff0a1':'#8d6334');ctx.restore();
+}
+
+function drawPlasmaArcs() {
+  ctx.save();ctx.lineWidth=1.6;ctx.strokeStyle='#fff09b';ctx.shadowColor='#ff9d32';ctx.shadowBlur=8;
+  for(const chain of plasmaChains){
+    for(const a of chain.targets){
+      const item=a.item;
+      if(item.hit || item.anchor?.hit || elapsed>=a.until) continue;
+      const phase=elapsed*16;
+      ctx.beginPath();
+      for(let k=0;k<=8;k++){
+        const angle=k*TAU/8+phase*.1;
+        const rr=item.size*(1.05+.13*Math.sin(k*4+phase));
+        const x=item.x+Math.cos(angle)*rr,y=item.y+Math.sin(angle)*rr;
+        if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+      if(a.from && elapsed<a.arcUntil){
+        ctx.beginPath();ctx.moveTo(a.from.x,a.from.y);
+        for(let k=1;k<=6;k++){
+          const f=k/6;
+          ctx.lineTo(a.from.x+(item.x-a.from.x)*f+(k===6?0:Math.sin(k*8+phase)*7),
+            a.from.y+(item.y-a.from.y)*f+(k===6?0:Math.cos(k*6+phase)*7));
+        }
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawNanobots() {
+  if (nanobotsAt === null) return;
+  const active = elapsed < nanobotFlashUntil;
+  const s=gunScale();
+  ctx.save();
+  for (let i=0;i<5;i++) {
+    const phase=elapsed*1.6+i*1.25;
+    const x=width*(.13+i*.185)+Math.sin(phase)*7*s;
+    const y=groundAt(x)+8*s+(active?-12*Math.abs(Math.sin(phase))*s:0);
+    ctx.globalAlpha=active?1:.7;
+    circle(x,y,3.1*s,'#25483c');
+    circle(x,y,1.8*s,active?'#ddffba':'#a9f77e');
+    if(active){ctx.strokeStyle='#a9f77e';ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(x-4*s,y);ctx.lineTo(x+4*s,y);ctx.moveTo(x,y-4*s);ctx.lineTo(x,y+4*s);ctx.stroke();}
+  }
+  ctx.restore();
+}
+
+function drawRepelGenerator() {
+  if (repelAt === null) return;
+  const s = gunScale(), x = gunX, y = groundAt(x) + 12 * s;
+  const ready = elapsed >= repelAt;
+  const active = Boolean(repelFlash);
+  const accent = active || ready ? '#a0ffe4' : '#4e9e8e';
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  ctx.lineWidth=1.3; ctx.strokeStyle='#62a899'; ctx.fillStyle='#173d43';
+  ctx.beginPath();ctx.moveTo(-27,10);ctx.lineTo(-22,-7);ctx.lineTo(-15,-11);ctx.lineTo(15,-11);ctx.lineTo(22,-7);ctx.lineTo(27,10);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#245960';ctx.fillRect(-15,-7,30,14);ctx.strokeRect(-15,-7,30,14);
+  for (const side of [-1,1]) {
+    ctx.strokeStyle=accent;ctx.lineWidth=2;
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(side*(17+i*2),-5+i*4);ctx.lineTo(side*(22+i),-5+i*4);ctx.stroke();}
+  }
+  circle(0,0,7,accent);circle(0,0,3,'#d5fff3');
+  if (repelDouble) {circle(-10,7,2.5,accent);circle(10,7,2.5,accent);}
+  ctx.restore();
+}
+
+
+function makeAsteroid(kind, position = {}) {
+  const type = asteroidTypes[kind];
+  const size = Math.max(6, unit * type.size * (.91 + Math.random() * .18) * objectScale * (position.magneticBoss ? 1.4 : position.regeneratingBoss ? 1.25 : 1));
+  
+  let durability = type.health + Math.floor((wave - 1) / 6);
+  if (kind === 'boss') {
+    durability = type.health + Math.min(25, Math.max(0, (Math.floor(wave / 5) - 1) * 4));
+    if (wave === 15) durability = 30;
+    if (wave === 20) durability = 50;
+    if (position.magneticBoss) durability = 60;
+    if (position.regeneratingBoss) durability = 80;
+    durability = roundHP(durability * 1.2);
+  }
+  const item = {
+    kind,
+    x: width * (.10 + Math.random() * .80),
+    y: -size,
+    vx: (Math.random() - .5) * width * .055,
+    vy: height * (type.speed + (kind === 'boss' || kind === 'orbiter' ? 0 : Math.random() * .025)),
+    health: durability,
+    maxHealth: durability,
+    flash: 0,
+    size,
+    spin: (Math.random() - .5) * 2.3,
+    twist: Math.random() * TAU,
+    edges: Array.from({length: 7}, () => .73 + Math.random() * .31),
+    ...position
+  };
+  if (kind === 'zigzag') {
+    item.lane = Math.max(.18, Math.min(.82, item.x / width));
+    item.flightPhase = 0;
+    item.flightSide = item.lane < .5 ? 1 : -1;
+    item.x = zigzagX(item, 0);
+  }
+  if (kind === 'comet') item.vy = position.vy ?? height * (type.speed);
+  if(kind==='shieldRock'){item.personalShield=2;item.shieldRegenAt=null;}
+  if(kind==='repairRock')item.healRemaining=2*gameTempo;
+  if(kind==='phaseRock'){item.phaseNext=null;item.phaseUntil=0;}
+  if(kind==='adaptive')item.resistance={};
+  return item;
+}
+
+function bossShielded(item) {
+  return item.shieldUntil > elapsed || item.shields?.some(orbiter => !orbiter.hit);
+}
+
+function orbitPosition(core, angle) {
+  const distance = core.size * 1.49;
+  return {x: core.x + Math.cos(angle) * distance, y: core.y + Math.sin(angle) * distance};
+}
+
+
+function isMagnetic(item) { return item.kind === 'magnetic' || Boolean(item.magneticBoss); }
+
+
+function groundAt(x) {
+  return planetY - Math.sqrt(Math.max(0, planetRadius ** 2 - (x - gunX) ** 2));
+}
+
+
+function zigzagX(item, phase) {
+  return width * (item.lane + Math.sin(phase) * .118 * item.flightSide);
+}
+
+
+function magneticRadius(magnet = null) {
+  return Math.max(36, unit * .21, magnet ? magnet.size * 3.2 : 0);
+}
+
+
+function phaseActive(item){return item.kind==='phaseRock'&&item.phaseUntil>elapsed;}
+function repairRadius(){return Math.max(32,unit*.22);}
+function volatileRadius(){return width*.15;}
+
+function drawForceField(){
+  if(!shieldCharges())return;
+  const elevation=42*gunScale();
+  ctx.save();ctx.beginPath();
+  for(let i=0;i<=60;i++){const x=width*i/60,y=groundAt(x)-elevation;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  ctx.lineTo(width,height);ctx.lineTo(0,height);ctx.closePath();ctx.fillStyle=shieldCharges()===2?'#459dff17':'#459dff0b';ctx.fill();
+  ctx.beginPath();for(let i=0;i<=60;i++){const x=width*i/60,y=groundAt(x)-elevation;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+  ctx.shadowColor='#57baff';ctx.shadowBlur=14;ctx.strokeStyle=shieldCharges()===2?'#8ddaff':'#70baff99';ctx.lineWidth=shieldCharges()===2?3:1.6;ctx.stroke();ctx.restore();
+}
+
+
+const sky=makeSky();
+const icons={"main":"<span class=\"icon\" style=\"color:#92f4d6\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 18h16M8 18v-6m8 6v-6M8 8V3m8 5V3\"></path></svg></span>","rocket":"<span class=\"icon\" style=\"color:#ff9d83\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3c3-2 6-2 7-2 0 2 0 5-2 8l-6 7-5-5zM9 8H5l-3 4 6 1m8 1v4l-4 3-1-6M7 16l-4 4\"></path><circle cx=\"16\" cy=\"7\" r=\"1.5\"></circle></svg></span>","turret":"<span class=\"icon\" style=\"color:#a2d1ff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 20h18M5 20l2-5h10l2 5M8 15v-3h8v3m-4-3 4-8 3 1-3 7\"></path></svg></span>","mortar":"<span class=\"icon\" style=\"color:#e6b6ff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 20h16m-13 0 2-5h6l2 5M9 15l4-10 5 2-3 8m-4-11 8 3M20 2h1\"></path></svg></span>","slow":"<span class=\"icon\" style=\"color:#79caff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 12l3.5-2V6m12.5 6-3.5 2v4\"></path></svg></span>","laser":"<span class=\"icon\" style=\"color:#ffb783\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1\"/></svg></span>","laser2":"<span class=\"icon\" style=\"color:#ffb783\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 21 15 9m-8 11 12-12M18 2v5m-5-2 4 3m5 2-5-1\"/></svg></span>","freeze":"<span class=\"icon\" style=\"color:#b9efff\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3\"/></svg></span>","repel":"<span class=\"icon\" style=\"color:#9ff6d9\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 19q9-10 18 0M5 12q7-8 14 0M12 10V2m-4 4 4-4 4 4\"/></svg></span>","plasma":"<span class=\"icon\" style=\"color:#ffcd65\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M13 2 5 13h6l-1 9 9-12h-6z\"/><path d=\"M2 6h3M19 18h3\"/></svg></span>","nanobots":"<span class=\"icon\" style=\"color:#a9f77e\"><svg class=\"weapon-symbol\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v10M7 12h10\"/><circle cx=\"4\" cy=\"4\" r=\"1.2\"/><circle cx=\"20\" cy=\"4\" r=\"1.2\"/><circle cx=\"4\" cy=\"20\" r=\"1.2\"/><circle cx=\"20\" cy=\"20\" r=\"1.2\"/></svg></span>"};
+const enemyList=[
+['fast','Fast Asteroid',1],['armored','Armored Asteroid',2],['split','Splitting Asteroid',2],['fragment','Fragment',2],['metal','Metal Asteroid',7],['metalShard','Metal Shard',7],['zigzag','Zigzag Asteroid',8],['comet','Comet',9],['magnetic','Magnetic Asteroid',12],['orbiter','Orbiter',10],['shieldRock','Shield Asteroid',8],['volatile','Volatile Asteroid',11],['repairRock','Repair Asteroid',14],['phaseRock','Phase Asteroid',17],['adaptive','Adaptive Crystal',21]
+];
+const bossList=[[5,'Giant Asteroid',{}],[10,'Shielded Boss',{}],[15,'Giant Splitting Asteroid',{}],[20,'Giant Armored Asteroid',{armoredBoss:true}],[25,'Magnetic Boss',{magneticBoss:true}],[30,'Regenerating Core',{regeneratingBoss:true}]];
+function tile(section,name,note,iconKey,region,render){
+  const card=document.createElement('article');
+  const title=document.createElement('h3');title.textContent=name;
+  if(iconKey&&icons[iconKey])title.insertAdjacentHTML('afterbegin',icons[iconKey]);
+  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=420;canvas.setAttribute('aria-label',name);
+  ctx=canvas.getContext('2d');const [x,y,w,h]=region;const s=Math.min(canvas.width/w,canvas.height/h);
+  ctx.fillStyle='#080e1d';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(s,0,0,s,(canvas.width-w*s)/2-x*s,(canvas.height-h*s)/2-y*s);
+  ctx.drawImage(sky,0,0,width,height);render();
+  ctx.setTransform(1,0,0,1,0,0);
+  const p=document.createElement('p');p.textContent=note;
+  const btn=document.createElement('button');btn.textContent='Zapisz PNG';btn.addEventListener('click',()=>{const a=document.createElement('a');a.download=name.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';a.href=canvas.toDataURL('image/png');a.click();});
+  card.append(title,canvas,p,btn);document.getElementById(section).append(card);
+}
+const center=[85,210,220,144];
+for(const [kind,name,n] of enemyList){
+  wave=n;const item=makeAsteroid(kind,{x:195,y:270,vx:0,vy:height*.15});item.x=195;item.lane=.5;
+  tile('enemies',name,kind==='orbiter'?'Element tarczy bossa':'Model z gry • reprezentatywny losowy kształt',null,center,()=>rock(item));
+  if(kind==='phaseRock'){item.phaseUntil=elapsed+1;tile('states','Phase Asteroid — faza','Stan niematerialny',null,center,()=>rock(item));}
+  if(kind==='adaptive'){item.resistance.main=.6;tile('states','Adaptive Crystal — odporność','Wskaźnik maksymalnej odporności',null,center,()=>rock(item));}
+  if(kind==='shieldRock'){item.personalShield=0;tile('states','Shield Asteroid — bez tarczy','Po wyczerpaniu tarczy',null,center,()=>rock(item));}
+}
+for(const [n,name,flags] of bossList){
+  wave=n;const core=makeAsteroid('boss',{x:195,y:280,vx:0,vy:height*.11,...flags});
+  let orbiters=[];
+  if(n===10){orbiters=Array.from({length:3},(_,i)=>makeAsteroid('orbiter',{...orbitPosition(core,i*TAU/3),vx:0,vy:0,anchor:core,orbitAngle:i*TAU/3}));core.shields=orbiters;}
+  tile('bosses',name,'Boss • fala '+n,null,[35,175,320,210],()=>{rock(core);for(const orb of orbiters)rock(orb);});
+}
+const surface=(x,w=100)=>[x-w/2,groundAt(x)-w*.45,w,w*.65625];
+function weapon(name,note,key,x,render,w=100){tile('weapons',name,note,key,surface(x,w),render);}
+weapon('Main Cannon','Podstawowe działo','main',gunX,()=>drawGun());
+weapon('Main Cannon — Quad Shot','Wariant czterech luf','main',gunX,()=>{mainShots=4;drawGun();mainShots=1;});
+weapon('Auto Turret','Jedno działko','turret',width*.23,()=>drawTurret({position:.23,aim:-Math.PI/2}));
+weapon('Auto Turret — Double Shot','Dwie lufy','turret',width*.77,()=>{turretDouble=true;drawTurret({position:.77,aim:-Math.PI/2});turretDouble=false;});
+weapon('Homing Missile','Wyrzutnia przy głównym dziale','rocket',gunX,()=>{nextRocketAt=0;drawGun();nextRocketAt=null;});
+tile('weapons','Homing Missile — pocisk','Oryginalny model rakiety','rocket',[155,220,80,52.5],()=>drawRocket({x:195,y:245,vx:0,vy:-100,burning:false}));
+tile('weapons','Incendiary Missile','Rakieta zapalająca','rocket',[155,220,80,52.5],()=>drawRocket({x:195,y:245,vx:0,vy:-100,burning:true}));
+weapon('Mortar','Moździerz','mortar',width*.365,()=>drawSpecialMount('mortar'));
+weapon('Slow Field','Generator pola','slow',width*.635,()=>drawSpecialMount('slow'));
+weapon('Mini Laser','Wieżyczka laserowa','laser',width*.105,()=>drawAuxiliaryMount('laser'));
+weapon('Cryo Missile','Wyrzutnia mrożąca','freeze',width*.895,()=>drawAuxiliaryMount('freeze'));
+weapon('Electric Shock','Generator elektryczny','plasma',width*.31,()=>drawPlasmaMount());
+weapon('Repulsion Pulse','Generator impulsu','repel',gunX,()=>drawRepelGenerator());
+weapon('Repair Nanobots','Nanoboty podczas naprawy','nanobots',gunX,()=>{nanobotFlashUntil=elapsed+1;drawNanobots();},390);
+weapon('Force Field','Pole siłowe z dwoma ładunkami',null,gunX,()=>{drawGun();drawForceField();},390);
+</script></body></html>
