@@ -1231,6 +1231,15 @@ function rock(item) {
   ctx.restore();
 }
 
+function drawMagneticLinks(){
+  ctx.save();ctx.strokeStyle='#63f4dd88';ctx.lineWidth=1.2;ctx.setLineDash([4,5]);
+  for(const item of asteroids){
+    const magnet=item.magneticTarget;
+    if(!magnet?.magneticBoss||magnet.hit||magnet.frozenUntil>elapsed||item.hit||item.frozenUntil>elapsed||item.repelUntil>elapsed)continue;
+    ctx.beginPath();ctx.moveTo(item.x,item.y);ctx.lineTo(magnet.x,magnet.y);ctx.stroke();
+  }
+  ctx.restore();
+}
 function drawFlightCue(item) {
   const progress = item.y / height;
   if (item.kind !== 'zigzag' && !isMagnetic(item) &&
@@ -1636,6 +1645,7 @@ function draw() {
   }
   drawSpecialEffects();
   for (const item of asteroids) rock(item);
+  drawMagneticLinks();
   drawPlasmaArcs();
   for(const item of asteroids){if(item.burnUntil>elapsed){ctx.save();ctx.strokeStyle='#ff9c32';ctx.shadowColor='#ff6e25';ctx.shadowBlur=8;ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<8;k++){const a=k*TAU/8+elapsed*2;const rr=item.size*(1.07+.14*Math.sin(elapsed*12+k*3));const x=item.x+Math.cos(a)*rr,y=item.y+Math.sin(a)*rr;ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*5,y-7);}ctx.stroke();ctx.restore();}}
   ctx.lineWidth = 3;
@@ -2273,10 +2283,13 @@ function addWaveAsteroid() {
     return;
   }
   const fromLeft = step % 2 === 1;
+  const magneticCore=waveProfile==='magneticBoss'?asteroids.find(item=>item.magneticBoss&&!item.hit):null;
   const fragment = makeAsteroid(step > baseWaveSize() && step % 3 === 0 ? 'fast' : 'fragment', {
     x: fromLeft ? -19 : width + 19,
-    y: height * (.07 + Math.random() * .16),
-    vx: width * (fromLeft ? .18 : -.18)
+    // Escorts approach from the sides at the living magnetic boss's height.
+    y: magneticCore?Math.max(-8,magneticCore.y-height*.065):height * (.07 + Math.random() * .16),
+    vx: width * (fromLeft ? .18 : -.18),
+    ...(magneticCore?{vy:magneticCore.vy}: {})
   });
   asteroids.push(fragment);
 }
@@ -2502,7 +2515,7 @@ function cometMotion(item, travel) {
 }
 
 function magneticRadius(magnet = null) {
-  return Math.max(36, unit * .21, magnet ? magnet.size * 3.2 : 0);
+  return Math.max(36, unit * .21, magnet ? magnet.size * 3.2 : 0, magnet?.magneticBoss ? width*.48 : 0);
 }
 
 function attractAndAbsorb(dt, magnets) {
@@ -2512,20 +2525,22 @@ function attractAndAbsorb(dt, magnets) {
     // Once captured, a comet keeps homing on this magnet rather than escaping
     // the field on the next frame. Repulsion and freezing can interrupt capture.
     const repelled=item.repelUntil>elapsed;
-    if(item.kind==='comet'){
-      const locked=item.magneticTarget;
-      if(!repelled&&locked&&magnets.includes(locked)&&!locked.hit&&!(locked.frozenUntil>elapsed)){
-        nearest=locked;
-        nearestDistance=Math.hypot(locked.x-item.x,locked.y-item.y);
-      }else item.magneticTarget=null;
-    }
+    const locked=item.magneticTarget;
+    if(!repelled&&locked&&magnets.includes(locked)&&!locked.hit&&!(locked.frozenUntil>elapsed)&&
+      (item.kind==='comet'||locked.magneticBoss)){
+      nearest=locked;
+      nearestDistance=Math.hypot(locked.x-item.x,locked.y-item.y);
+    }else item.magneticTarget=null;
     if(!nearest){
       for (const magnet of magnets) {
         if (magnet.hit || magnet.frozenUntil > elapsed) continue;
+        // The boss starts capturing when its body is on screen, so escorts
+        // visibly approach rather than vanishing above the playfield.
+        if(magnet.magneticBoss&&(repelled||magnet.y<magnet.size*.65||item.y+item.size<=0))continue;
         const d = Math.hypot(magnet.x-item.x, magnet.y-item.y);
         // Also detect a comet crossing the magnetic field between frames.
         let inRange=d<=magneticRadius(magnet)+item.size;
-        if(!inRange&&item.kind==='comet'&&!repelled){
+        if(!inRange&&(item.kind==='comet'||magnet.magneticBoss)&&!repelled){
           const dx=(item.stepX||0)-(magnet.stepX||0),dy=(item.stepY||0)-(magnet.stepY||0);
           const sx=item.x-magnet.x-dx,sy=item.y-magnet.y-dy;
           const len=dx*dx+dy*dy;
@@ -2536,19 +2551,19 @@ function attractAndAbsorb(dt, magnets) {
       }
     }
     if (!nearest) continue;
-    if(item.kind==='comet'&&!repelled)item.magneticTarget=nearest;
+    if((item.kind==='comet'||nearest.magneticBoss)&&!repelled)item.magneticTarget=nearest;
     const radius=magneticRadius(nearest);
     const dx=nearest.x-item.x,dy=nearest.y-item.y;
-    const guided = (item.kind==='comet'||isSmallFragment(item)) && !(item.repelUntil>elapsed);
+    const guided = (nearest.magneticBoss||item.kind==='comet'||isSmallFragment(item)) && !repelled;
     if(guided && nearestDistance>0){
-      const oldX=item.x-(item.stepX||0),oldY=item.y-(item.stepY||0);
+      const freeX=item.x,oldX=item.x-(item.stepX||0),oldY=item.y-(item.stepY||0);
       const dx=nearest.x-oldX,dy=nearest.y-oldY,d=Math.hypot(dx,dy);
       const factor=item.slowFactor??1;
       const baseSpeed=Math.hypot(item.vx,item.vy)*1.2*factor;
       const magnetSpeed=dt>0?Math.hypot(nearest.stepX??nearest.vx*dt,nearest.stepY??nearest.vy*dt)/dt:Math.hypot(nearest.vx,nearest.vy);
       // A slow, unboosted comet must be able to catch a faster moving magnet.
-      const speed=item.kind==='comet'?Math.max(baseSpeed,magnetSpeed+height*.20*factor):baseSpeed;
-      if(d>0){const step=Math.min(d,speed*dt);item.x=oldX+dx/d*step;item.y=oldY+dy/d*step;item.stepX=item.x-oldX;item.stepY=item.y-oldY;}
+      const speed=nearest.magneticBoss?Math.max(baseSpeed,magnetSpeed+height*.24*factor):item.kind==='comet'?Math.max(baseSpeed,magnetSpeed+height*.20*factor):baseSpeed;
+      if(d>0){const step=Math.min(d,speed*dt);item.x=oldX+dx/d*step;item.y=oldY+dy/d*step;item.stepX=item.x-oldX;item.stepY=item.y-oldY;if(item.kind==='zigzag')item.lane+=(item.x-freeX)/width;}
       if(dt>0){item.magneticVX=item.stepX/dt;item.magneticVY=item.stepY/dt;}
     }
     const pull=guided?0:Math.min(nearestDistance, width*(.20+.66*Math.max(0,1-nearestDistance/(radius+item.size)))*dt*(item.slowFactor ?? 1));
