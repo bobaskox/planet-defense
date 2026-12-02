@@ -1133,11 +1133,11 @@ function makePlanet() {
 
 const planet = makePlanet();
 
-function circle(x, y, radius, color) {
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, TAU);
-  ctx.fillStyle = color;
-  ctx.fill();
+function circle(x, y, radius, color, paint = ctx) {
+  paint.beginPath();
+  paint.arc(x, y, radius, 0, TAU);
+  paint.fillStyle = color;
+  paint.fill();
 }
 
 // Realistic 2.5D scenery, baked only when the playfield is resized.
@@ -1233,6 +1233,14 @@ function resize() {
       item.vx *= sx;
       item.vy *= sy;
     }
+    for (const shot of shots) {
+      if (!shot.insideFragment || !shot.piercedThrough.hit) continue;
+      const item = shot.piercedThrough;
+      const fixed = shot.destroyedFragmentCenter ??= {x: item.x, y: item.y, size: item.size};
+      fixed.x *= sx;
+      fixed.y *= sy;
+      fixed.size *= unit / oldUnit;
+    }
     for (const item of asteroids) {
       item.size *= unit / oldUnit;
       if (item.repelVelocity) item.repelVelocity *= sy;
@@ -1305,15 +1313,51 @@ function rockTexture(item,type){
   rockTextureCache.set(key,art);return art;
 }
 
-function drawRockPlates(size,type,heavy){
+function drawRockPlates(size,type,heavy, paint = ctx){
   for(let i=0;i<(heavy?5:3);i++){
     const a=i*TAU/(heavy?5:3)-.45;
-    ctx.save();ctx.rotate(a);
-    artPoly([[size*.16,-size*.19],[size*.60,-size*.25],[size*.83,-size*.03],[size*.58,size*.20],[size*.23,size*.16]],'#728297','#b2c1cf',.65);
-    artLine([[size*.22,-size*.16],[size*.58,-size*.20],[size*.74,-size*.03]],'#e4edf1',.8);
-    artLine([[size*.28,size*.13],[size*.57,size*.16]],'#283441',1);
-    circle(size*.47,-size*.04,Math.max(.5,size*.048),'#263746');ctx.restore();
+    paint.save();paint.rotate(a);
+    artPoly([[size*.16,-size*.19],[size*.60,-size*.25],[size*.83,-size*.03],[size*.58,size*.20],[size*.23,size*.16]],'#728297','#b2c1cf',.65,paint);
+    artLine([[size*.22,-size*.16],[size*.58,-size*.20],[size*.74,-size*.03]],'#e4edf1',.8,paint);
+    artLine([[size*.28,size*.13],[size*.57,size*.16]],'#283441',1,paint);
+    circle(size*.47,-size*.04,Math.max(.5,size*.048),'#263746',paint);paint.restore();
   }
+}
+
+const rockBodies = new WeakMap();
+function rockBodySprite(item, type) {
+  const size = item.size;
+  let cache = rockBodies.get(item);
+  if (!cache || cache.size !== size || cache.scale !== scale) {
+    cache = {size, scale};
+    rockBodies.set(item, cache);
+  }
+  const state = item.flash > 0 ? 'flash' : 'normal';
+  if (cache[state]) return cache[state];
+  const extent = size * 1.15 + 2;
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = Math.min(512, Math.ceil(extent * 2 * scale));
+  const paint = sprite.getContext('2d');
+  paint.translate(sprite.width / 2, sprite.height / 2);
+  paint.scale(sprite.width / (2 * extent), sprite.height / (2 * extent));
+  paint.beginPath();
+  for (let i = 0; i < 7; i += 1) {
+    const a = i * TAU / 7;
+    const r = size * item.edges[i];
+    if (i === 0) paint.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+    else paint.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+  }
+  paint.closePath();
+  paint.fillStyle=type.fill;paint.fill();
+  paint.save();paint.clip();
+  const texture=rockTexture(item,type);paint.drawImage(texture,-size*1.06,-size*1.06,size*2.12,size*2.12);
+  // Keep the illustrated facets flat and readable; no spherical shadow.
+  if(item.flash>0){paint.globalAlpha*=.40;paint.fillStyle=type.line;paint.fillRect(-size*1.1,-size*1.1,size*2.2,size*2.2);}
+  paint.restore();
+  paint.strokeStyle=type.line;paint.lineWidth=item.kind==='boss'?1.65:.85;paint.stroke();
+  if(item.kind==='armored'||item.armoredBoss||item.kind==='shieldRock')drawRockPlates(size,type,item.armoredBoss,paint);
+  cache[state] = sprite;
+  return sprite;
 }
 
 function rock(item) {
@@ -1362,22 +1406,11 @@ function rock(item) {
     ctx.bezierCurveTo(tail*.55,size*.09,tail*.24,size*.28,-size*.12,size*.30);ctx.closePath();ctx.fill();
   }
   ctx.rotate(item.frozenUntil > elapsed ? item.frozenTwist : item.twist + elapsed * item.spin);
-  ctx.beginPath();
-  for (let i = 0; i < 7; i += 1) {
-    const a = i * TAU / 7;
-    const r = size * item.edges[i];
-    if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  ctx.closePath();
-  ctx.fillStyle=type.fill;ctx.fill();
-  ctx.save();ctx.clip();
-  const texture=rockTexture(item,type);ctx.drawImage(texture,-size*1.06,-size*1.06,size*2.12,size*2.12);
-  // Keep the illustrated facets flat and readable; no spherical shadow.
-  if(item.flash>0){ctx.globalAlpha*=.40;ctx.fillStyle=type.line;ctx.fillRect(-size*1.1,-size*1.1,size*2.2,size*2.2);}
-  ctx.restore();
-  ctx.strokeStyle=type.line;ctx.lineWidth=item.kind==='boss'?1.65:.85;ctx.stroke();
-  if(item.kind==='armored'||item.armoredBoss||item.kind==='shieldRock')drawRockPlates(size,type,item.armoredBoss);
+  const sprite = rockBodySprite(item, type);
+  const extent = size * 1.15 + 2;
+  ctx.drawImage(sprite, -extent, -extent, extent * 2, extent * 2);
+  ctx.strokeStyle = type.line;
+  ctx.lineWidth = item.kind === 'boss' ? 1.65 : .85;
   if (item.kind === 'metal' || item.kind === 'metalShard') {
     ctx.save();
     ctx.rotate(-.38);
@@ -1503,17 +1536,17 @@ function specialMount(kind) {
 }
 
 // Weapon artwork. Coordinates are local to the existing mechanical mounts.
-function artPoly(points,fill,stroke,w=1){
-  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
-  if(fill){ctx.fillStyle=fill;ctx.fill();}
-  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke();}
+function artPoly(points,fill,stroke,w=1, paint = ctx){
+  paint.beginPath();points.forEach(([x,y],i)=>i?paint.lineTo(x,y):paint.moveTo(x,y));paint.closePath();
+  if(fill){paint.fillStyle=fill;paint.fill();}
+  if(stroke){paint.strokeStyle=stroke;paint.lineWidth=w;paint.stroke();}
   if(fill&&/^#[0-9a-f]{6}$/i.test(fill)&&points.length>=4){
-    artLine([points[0],points[1],points[2]],artShade(fill,1.32,12),.65);
-    artLine([points[points.length-2],points[points.length-1]],artShade(fill,.48),.8);
+    artLine([points[0],points[1],points[2]],artShade(fill,1.32,12),.65,paint);
+    artLine([points[points.length-2],points[points.length-1]],artShade(fill,.48),.8,paint);
   }
 }
-function artLine(points,color,w=1){
-  ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke();
+function artLine(points,color,w=1, paint = ctx){
+  paint.beginPath();points.forEach(([x,y],i)=>i?paint.lineTo(x,y):paint.moveTo(x,y));paint.strokeStyle=color;paint.lineWidth=w;paint.stroke();
 }
 function artBox(x,y,w,h,top,bottom,edge){
   ctx.fillStyle=bottom;ctx.fillRect(x,y,w,h);
@@ -2030,6 +2063,10 @@ function updateWeaponIndicator(key,label,readyAt,interval,count=1,details='',rea
   const description=label+(count>1?' ×'+count:'')+' · '+(ready?'Ready':'Recharging')+(details?' · '+details:'');
   if(indicator.label!==description){indicator.node.setAttribute('aria-label',description);indicator.node.title=description;indicator.label=description;}
 }
+const shieldHud = document.getElementById('shield-hud');
+const shieldCount = document.getElementById('shield-count');
+const shieldParts = Array.from(shieldHud.querySelectorAll('i'));
+let displayedChargeProgress = -1;
 function showSpecials(){
   if(specialStatus.hidden){specialStatus.hidden=false;arena.classList.add('has-specials');}
   updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,piercing?'Piercing Ammo active':'');
@@ -2043,20 +2080,22 @@ function showSpecials(){
   updateWeaponIndicator('plasma',weaponName('plasma'),plasmaAt,cooldown('plasma'),tech.plasmaDual?2:1);
   updateWeaponIndicator('nanobots',weaponName('nanobots'),nanobotsAt,cooldown('nano'));
   const charges=shieldCharges(),due=tech.shieldDue[0],capacity=shieldCapacity();
-  const shieldHud=document.getElementById('shield-hud');
-  shieldHud.hidden=!tech.forceField;
+  if (shieldHud.hidden === tech.forceField) shieldHud.hidden = !tech.forceField;
   if(tech.forceField){
     const description=weaponName('force-field')+' · '+charges+'/'+capacity+' charges'+(charges<capacity?' · Next in '+Math.max(0,Math.ceil((due-elapsed)/gameTempo))+'s':'');
     if(shieldHud.title!==description){shieldHud.title=description;shieldHud.setAttribute('aria-label',description);}
-    const count=document.getElementById('shield-count');
     const label=charges+'/'+capacity;
-    if(count.textContent!==label)count.textContent=label;
-    let parts=Array.from(shieldHud.querySelectorAll('i'));
-    while(parts.length<capacity){const part=document.createElement('i');shieldHud.append(part);parts.push(part);}
-    while(parts.length>capacity)parts.pop().remove();
-    parts.forEach((part,index)=>{
-      const ready=index<charges,progress=ready?100:index===charges?Math.max(0,Math.min(100,100*(1-(due-elapsed)/tech.shieldCycleDuration))):0;
-      part.style.setProperty('--charge',progress+'%');part.classList.toggle('ready',ready);
+    const progress = charges === capacity ? 100 : Math.round(Math.max(0, Math.min(100,
+      100 * (1 - (due - elapsed) / tech.shieldCycleDuration))));
+    if (shieldCount.textContent === label && displayedChargeProgress === progress && shieldParts.length === capacity) return;
+    displayedChargeProgress = progress;
+    shieldCount.textContent = label;
+    while(shieldParts.length<capacity){const part=document.createElement('i');shieldHud.append(part);shieldParts.push(part);}
+    while(shieldParts.length>capacity)shieldParts.pop().remove();
+    shieldParts.forEach((part,index)=>{
+      const ready=index<charges;
+      part.style.setProperty('--charge',(ready?100:index===charges?progress:0)+'%');
+      part.classList.toggle('ready',ready);
     });
   }
 }
@@ -2636,7 +2675,7 @@ function closestThreat(excluded = null, side = 0) {
 }
 
 function fireSupport() {
-  if (nextRocketAt === null && turrets.length === 0) return;
+  if (!turrets.length && (nextRocketAt === null || elapsed < nextRocketAt)) return;
   const target = closestThreat();
   if (!target) return;
   if (nextRocketAt !== null && elapsed >= nextRocketAt) {
@@ -2946,8 +2985,6 @@ function moveAsteroids(dt) {
     const oldY = item.y;
     const inField = slowField && elapsed < slowField.until &&
       Math.hypot(item.x - slowField.x, item.y - slowField.y) <= slowRadius() + item.size;
-    const slowed = inField || item.pulseSlowUntil > elapsed ||
-      (movingSlow && Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y) <= slowRadius()+item.size);
     if (inField && gravitySynergy) applyFieldRepulsion(item);
     const frozen=item.frozenUntil>elapsed,stunned=frozen||item.paralyzedUntil>elapsed;
     item.slowFactor=stunned?0:movementSlowFactor(item,elapsed,movingSlow);
@@ -3247,7 +3284,10 @@ function explodeRocket(target, fragments, shot, direct = null) {
     if(!radial&&!cone)continue;
     if(item!==direct)damageAsteroid(item,1,fragments,'rocket');
     if(shot.burning)igniteAsteroid(item);
-    if(tech.synShockwave&&radial&&!bossShielded(item))pushEnemy(item.anchor||item,height*.03*(item.kind==='boss'?.5:1),.18*gameTempo);
+    if(tech.synShockwave&&radial&&!bossShielded(item)){
+      const body=item.anchor||item;
+      pushEnemy(body,height*.03*(body.kind==='boss'?.5:1),.18*gameTempo);
+    }
   }
   if(tech.rocketCluster) launchCluster(target);
 }
@@ -3350,7 +3390,7 @@ function fireLaserDamage(target,kind,fragments){
   if(tech.synIonWeapons&&!target.hit&&!bossShielded(target))applyIonShock(target);
   if(!tech.laserChain)return;
   let next=null,best=Infinity;
-  for(const item of asteroids){if(item===target||item.hit||item.anchor?.hit||bossShielded(item))continue;const d=Math.hypot(item.x-target.x,item.y-target.y);if(d<best&&d<=Math.max(40,unit*.19)){next=item;best=d;}}
+  for(const item of asteroids){if(item===target||!enemyHasEntered(item)||item.hit||item.anchor?.hit||bossShielded(item))continue;const d=Math.hypot(item.x-target.x,item.y-target.y);if(d<best&&d<=Math.max(40,unit*.19)){next=item;best=d;}}
   if(next){laserBeams.push({kind,x:next.x,y:next.y,from:target,until:elapsed+.18});damageAsteroid(next,laserDamage()*.5,fragments,'laser');if(tech.synIonWeapons&&!next.hit&&!bossShielded(next))applyIonShock(next);}
 }
 
@@ -3527,28 +3567,28 @@ function impactMortar(target,fragments,strength){
   }
 }
 
-// A penetration is a distance travelled through the first fragment, not a second
-// collision at the entry point. Distance remains valid even when it is destroyed.
-function penetrationDistance(shot,item,dt,time){
-  const radius=Math.max(7,item.size*1.1);
-  const sx=shot.x-item.x-(shot.vx*dt-(item.stepX??item.vx*dt))*(1-time);
-  const sy=shot.y-item.y-(shot.vy*dt-(item.stepY??item.vy*dt))*(1-time);
-  const speed=Math.hypot(shot.vx,shot.vy);
-  if(speed<=0)return 0;
-  // Use the target's pose at impact. A destroyed target no longer moves.
-  const ux=shot.vx/speed,uy=shot.vy/speed,b=sx*ux+sy*uy;
-  const exit=-b+Math.sqrt(Math.max(0,b*b+radius*radius-sx*sx-sy*sy));
-  return Math.max(.5,Math.min(radius*2+.5,exit+.5));
-}
-function continuePenetration(shot,dt,from=0){
-  const distance=Math.hypot(shot.vx,shot.vy)*dt;
-  const available=distance*(1-from);
-  if(!(shot.penetrationLeft>0))return from;
-  if(distance<=0)return null;
-  if(shot.penetrationLeft>available){shot.penetrationLeft-=available;return null;}
-  const exit=from+shot.penetrationLeft/distance;
-  shot.penetrationLeft=0;
-  return Math.min(1,exit);
+// Keep the bullet in flight. Resume collisions only after it exits the first
+// fragment, using both trajectories over this frame.
+function fragmentExitTime(shot, dt, from = 0) {
+  if (!shot.insideFragment) return from;
+  const item = shot.piercedThrough;
+  const fixed = shot.destroyedFragmentCenter;
+  const dx = shot.vx * dt - (item.hit ? 0 : item.stepX ?? item.vx * dt);
+  const dy = shot.vy * dt - (item.hit ? 0 : item.stepY ?? item.vy * dt);
+  const x = shot.x - (fixed?.x ?? item.x) - dx * (1 - from);
+  const y = shot.y - (fixed?.y ?? item.y) - dy * (1 - from);
+  const radius = Math.max(7, (fixed?.size ?? item.size) * 1.1);
+  const c = x*x + y*y - radius*radius;
+  let exit = from;
+  if (c <= 1e-6) {
+    const speedSquared = dx*dx + dy*dy;
+    if (!speedSquared) return null;
+    const dot = x*dx + y*dy;
+    exit += Math.max(0, (-dot + Math.sqrt(Math.max(0, dot*dot - speedSquared*c))) / speedSquared);
+    if (exit > 1) return null;
+  }
+  shot.insideFragment = false;
+  return exit;
 }
 function firstImpact(shot,dt,from=0){
   let target=null,earliest=Infinity;
@@ -3612,7 +3652,7 @@ function firePlasma(fragments){
   }
   if(tech.synIonWeapons){
     const low=lowThreat(1/3);
-    if(low){addPlasmaBolt(roots[0].origin,low);damageAsteroid(low,1,fragments,'plasma');}
+    if(low){addPlasmaBolt(roots[0].origin,low);damageAsteroid(low,1,fragments,'laser');}
   }
   plasmaAt=elapsed+cooldown('plasma');playSound('electric');
 }
@@ -3652,7 +3692,7 @@ function freezeEnemy(item,duration){
 }
 function hitWithShot(shot,dt,fragments){
   if(shot.hit)return;
-  const start=continuePenetration(shot,dt);
+  const start=fragmentExitTime(shot,dt);
   if(start===null)return;
   let collision=firstImpact(shot,dt,start);
   if(!collision)return;
@@ -3675,12 +3715,19 @@ function hitWithShot(shot,dt,fragments){
     // Its object identity remains excluded for the full lifetime of the bullet.
     shot.piercesRemaining=0;
     shot.piercedThrough=item;
-    shot.penetrationLeft=penetrationDistance(shot,item,dt,time);
+    shot.insideFragment=true;
     damageAsteroid(item,shot.damage,fragments,'main');
+    if (item.hit) {
+      shot.destroyedFragmentCenter = {
+        x: item.x - (item.stepX ?? item.vx * dt) * (1 - time),
+        y: item.y - (item.stepY ?? item.vy * dt) * (1 - time),
+        size: item.size
+      };
+    }
     const x=shot.x-shot.vx*dt*(1-time),y=shot.y-shot.vy*dt*(1-time);
     burst(x,y,'255,226,125',Math.max(5,item.size*.75),7);
     // Continue through the entire first fragment before testing the next enemy.
-    const exit=continuePenetration(shot,dt,time);
+    const exit=fragmentExitTime(shot,dt,time);
     if(exit===null)return;
     collision=firstImpact(shot,dt,exit);
     if(!collision)return;
