@@ -361,6 +361,28 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 .weapon-status.is-manual.is-ready{background:#334d5e;outline:1px solid var(--weapon-color)}
 .weapon-status.is-manual:focus-visible{outline:2px solid #fff}
 @media(max-height:550px) and (orientation:landscape){body.menu-active main{width:min(100%,650px)}#main-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu-top,.menu-footer{grid-column:1/-1}.menu-art{align-self:center}.menu-planet{height:110px}.menu-actions{gap:5px}.menu-actions button{min-height:35px;padding:6px 10px}}
+/* Right-thumb arsenal: overlay above the planetary surface, not in the toolbar. */
+.stage #special-status{
+  position:absolute;right:8px;bottom:var(--arsenal-bottom,48px);z-index:3;
+  width:calc(var(--arsenal-columns,2) * var(--arsenal-size,46px) + (var(--arsenal-columns,2) - 1) * 5px);
+  display:flex;flex-flow:row wrap;justify-content:flex-end;align-content:flex-end;align-items:center;
+  gap:5px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;
+  pointer-events:none;touch-action:manipulation;
+}
+.stage #special-status .weapon-status{
+  width:var(--arsenal-size,46px);height:var(--arsenal-size,46px);
+  border-radius:5px;background:#1a2c3dd9;border-color:#7892a6a6;
+  box-shadow:inset 0 -3px #101c2a99;pointer-events:none;
+}
+.stage #special-status .weapon-status.is-ready{border-color:var(--weapon-color)}
+.stage #special-status .weapon-status.is-manual{
+  order:1;pointer-events:auto;background:#24394beb;touch-action:none;
+}
+.stage #special-status .weapon-status.is-manual.is-ready{background:#35556aee;outline:1px solid var(--weapon-color)}
+.stage #special-status .weapon-status.is-manual:active{transform:scale(.94)}
+.stage #special-status .weapon-count{font-size:10px;min-width:14px}
+.stage #special-status .weapon-status.is-manual::before{font-size:10px}
+.stage #special-status .weapon-status:not(.is-manual){opacity:.82}
 </style>
 </head>
 <body class="menu-active">
@@ -370,7 +392,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <p>Defend the planet through 30 waves.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V4.1</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V4.1.1</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -400,7 +422,11 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         <button type="button" id="pause-menu" class="secondary" hidden>Main Menu</button>
         <button type="button" id="fullscreen" class="secondary" aria-pressed="false">Full Screen</button>
       </div>
-      <div id="special-status" class="special-status" aria-label="Weapon recharge" hidden>
+
+    </div>
+    <div class="stage">
+      <canvas id="space" aria-label="Planet defenses below incoming asteroids" width="471" height="380"></canvas>
+      <div id="special-status" class="special-status" aria-label="Weapon controls and recharge" hidden>
         <div id="weapon-main" class="weapon-status" style="--weapon-color:#92f4d6" role="img" aria-label="Main Cannon" title="Main Cannon" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-main-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-main-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#92f4d6"/><stop offset=".58" stop-color="#92f4d6"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-main-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#92f4d6"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M5 25 9 21h14l4 4v3H5zM10 22v-8l3-3h6l3 3v8zM13 14V4h6v10M12 5h8V2h-8z" fill="url(#hud-main-metal)" stroke="#a9becb"/><path d="M15 7v5m2-5v5" stroke="currentColor"/><circle cx="16" cy="19" r="4" fill="url(#hud-main-metal)" stroke="#9ebac7"/><circle cx="16" cy="19" r="2" fill="url(#hud-main-glow)"/></svg><span class="weapon-count" hidden></span></div>
         <div id="weapon-rocket" class="weapon-status" style="--weapon-color:#ff9d83" role="img" aria-label="Homing Missile" title="Homing Missile" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-rocket-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-rocket-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff9d83"/><stop offset=".58" stop-color="#ff9d83"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-rocket-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ff9d83"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M6 24 10 20h12l4 4v4H6zM10 12h12v12H10z" fill="url(#hud-rocket-metal)" stroke="#b7a3a6"/><ellipse cx="16" cy="12" rx="6" ry="3" fill="#22212b" stroke="#f4a49a"/><path d="M13 19V8l3-6 3 6v11z" fill="url(#hud-rocket-accent)" stroke="#f6c1b2"/><path d="m13 14-3 5v3l3-3m6-5 3 5v3l-3-3" fill="url(#hud-rocket-metal)" stroke="#ab8d91"/><path d="M15 21h2v3h-2z" fill="#ffd7a7"/></svg><span class="weapon-count" hidden></span></div>
         <div id="weapon-turret" class="weapon-status" style="--weapon-color:#a2d1ff" role="img" aria-label="Auto Turret" title="Auto Turret" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-turret-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-turret-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a2d1ff"/><stop offset=".58" stop-color="#a2d1ff"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-turret-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#a2d1ff"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M5 25 9 21h14l4 4v3H5zM9 22v-9l4-4h6l4 4v9zM14 13V4h4v9" fill="url(#hud-turret-metal)" stroke="#94b7d5"/><path d="M13 3h6v3h-6z" fill="url(#hud-turret-accent)" stroke="#d7efff"/><path d="M14 8h4m-4 2h4" stroke="#263b54"/><circle cx="16" cy="18" r="4" fill="#1c2e45" stroke="#98c3e4"/><circle cx="16" cy="18" r="2" fill="url(#hud-turret-glow)"/></svg><span class="weapon-count" hidden></span></div>
@@ -412,9 +438,6 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         <div id="weapon-plasma" class="weapon-status" style="--weapon-color:#ffcd65" role="img" aria-label="Electric Shock" title="Electric Shock" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-plasma-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-plasma-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffcd65"/><stop offset=".58" stop-color="#ffcd65"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-plasma-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ffcd65"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M5 25 9 21h14l4 4v3H5zM12 5h8v19h-8z" fill="url(#hud-plasma-metal)" stroke="#b88e61"/><path d="M9 10h14v2H9zm0 4h14v2H9zm0 4h14v2H9z" fill="url(#hud-plasma-accent)" stroke="#ffdc8c" stroke-width=".6"/><circle cx="16" cy="5" r="4" fill="url(#hud-plasma-glow)" stroke="#fff1b1"/><path d="m5 5 3-3 3 2m10 0 3-2 3 3" fill="none" stroke="#fff1b1" stroke-width="1.2"/></svg><span class="weapon-count" hidden></span></div>
         <div id="weapon-nanobots" class="weapon-status" style="--weapon-color:#a9f77e" role="img" aria-label="Repair Nanobots" title="Repair Nanobots" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-nanobots-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-nanobots-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a9f77e"/><stop offset=".58" stop-color="#a9f77e"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-nanobots-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#a9f77e"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="m3 15 6-7h14l6 7-6 7H9zM7 13l5-7h8l5 7-3 9H10z" fill="url(#hud-nanobots-metal)" stroke="#a3c6b0"/><circle cx="16" cy="15" r="6" fill="#233d3a" stroke="#a9f77e"/><path d="M16 11v8m-4-4h8" stroke="#bfff96" stroke-width="2.7"/><path d="M7 23 5 28m20-5 2 5" stroke="#a9f77e" stroke-width="1.5"/><circle cx="5" cy="15" r="1.6" fill="currentColor"/><circle cx="27" cy="15" r="1.6" fill="currentColor"/></svg><span class="weapon-count" hidden></span></div>
       </div>
-    </div>
-    <div class="stage">
-      <canvas id="space" aria-label="Planet defenses below incoming asteroids" width="471" height="380"></canvas>
       <div id="wave-note" class="wave-note" role="status" hidden=""></div>
       <div id="combo-note" class="combo-note" hidden="">Combo +2</div>
       <p id="status" role="status"></p>
@@ -1504,6 +1527,22 @@ function makeSky(){
   return art;
 }
 
+function arsenalLayout(w,h,groundBottom){
+  // Keep the entire arsenal above the surface even in short landscape layouts.
+  // Reserve two columns in portrait, add columns only when necessary.
+  const gap=5,size=h<230?40:46;
+  const bottom=Math.max(16,Math.min(Math.ceil(groundBottom+14),Math.floor(h*.38)));
+  const rows=Math.max(1,Math.floor((h-bottom-10+gap)/(size+gap)));
+  const availableColumns=Math.max(1,Math.floor((w-16+gap)/(size+gap)));
+  const columns=Math.min(availableColumns,Math.max(2,Math.ceil(10/rows)));
+  return {size,bottom,columns};
+}
+function resizeArsenal(){
+  const layout=arsenalLayout(width,height,height-groundAt(gunX));
+  specialStatus.style.setProperty('--arsenal-size',layout.size+'px');
+  specialStatus.style.setProperty('--arsenal-bottom',layout.bottom+'px');
+  specialStatus.style.setProperty('--arsenal-columns',String(layout.columns));
+}
 function resize() {
   const rect = canvas.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return;
@@ -1520,6 +1559,7 @@ function resize() {
   const ground = height - Math.max(33, width * .087);
   planetY = ground + planetRadius;
   gunY = ground - Math.max(12, unit * .027);
+  resizeArsenal();
   if (oldWidth && oldHeight && (width !== oldWidth || height !== oldHeight)) {
     const sx = width / oldWidth;
     const sy = height / oldHeight;
