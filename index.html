@@ -383,6 +383,30 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 .stage #special-status .weapon-count{font-size:10px;min-width:14px}
 .stage #special-status .weapon-status.is-manual::before{font-size:10px}
 .stage #special-status .weapon-status:not(.is-manual){opacity:.82}
+/* Supply Store — sandbox only; no real checkout or game wallet writes. */
+#store-open{color:#ffdc91}
+.store-test-tag{display:inline-block;color:#bfd0df;background:#263a4d;border:1px solid #536e84;border-radius:3px;padding:3px 6px;font:700 10px/1.1 ui-monospace,monospace;letter-spacing:.06em}
+#store-dialog{width:min(94vw,480px);max-height:88dvh;overscroll-behavior:contain}
+.store-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#store-dialog>p{font-size:12px}
+.store-wallets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}
+.store-wallets>div{background:#1b2b3c;border:1px solid #4d667b;border-radius:4px;padding:9px}
+.store-wallets span{display:block;color:#a9bfd4;font:700 10px/1.3 system-ui}
+.store-wallets strong{display:block;color:#ffcd65;font:800 21px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}
+.store-wallets>div:first-child strong{color:#b4cadb}
+.store-packs{display:grid;gap:7px}
+.store-pack{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px;background:#1a2c3e;border:1px solid #456077;border-radius:4px}
+.store-crystals{width:58px;height:53px}
+.store-pack-label,.store-pack small{display:block;font-size:10px;color:#b9cfdf}
+.store-pack strong{display:block;font:800 20px/1.3 ui-monospace,monospace;color:#ffcd65}
+.store-pack button{width:auto;min-width:80px;padding:10px 7px;font:700 12px/1.2 system-ui;white-space:nowrap;color:#ffe0a0}
+.store-pack button:disabled{opacity:.55}
+.store-confirm{border:1px solid #7899ad;background:#1e3447;border-radius:4px;padding:12px;margin:12px 0}
+.store-confirm p{font-size:12px;margin:6px 0}
+.store-confirm-actions,.store-bottom{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.store-confirm-actions button,.store-bottom button{font-size:12px;padding:9px 5px}
+.store-feedback{min-height:1.2em;color:#a9e8d1!important;font-size:12px!important;margin:10px 0!important}
+@media(max-width:350px){.store-pack{grid-template-columns:40px minmax(0,1fr) auto;gap:5px;padding:6px}.store-crystals{width:40px}.store-pack strong{font-size:17px}.store-pack button{min-width:69px;font-size:11px}}
 </style>
 </head>
 <body class="menu-active">
@@ -392,7 +416,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <p>Defend the planet through 30 waves.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V4.1.1</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V4.2</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -403,6 +427,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
       <button id="resume-save" class="menu-primary" type="button" hidden>Continue</button>
       <button id="menu-new" class="menu-primary" type="button">New Game <small>Campaign · 30 waves</small></button>
       <button id="research-open" class="secondary" type="button">Research Lab <span id="research-balance">✦ 0</span></button>
+      <button id="store-open" class="secondary" type="button">Supply Store <small class="store-test-tag">TEST</small></button>
       <button id="statistics-open" class="secondary" type="button">Statistics <span>›</span></button>
       <button id="settings-open" class="secondary" type="button">Settings <span>›</span></button>
     </div>
@@ -726,6 +751,19 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
   <p>Auto Turret, Mini Laser, Force Field and Repair Nanobots remain automatic.</p>
   <p class="settings-help">Tap and hold the playfield to fire the Main Cannon. Drag to aim. Keyboard: arrow keys and Space.</p>
   <button id="settings-close" class="secondary" type="button">Back</button>
+</dialog>
+<dialog id="store-dialog" aria-labelledby="store-title">
+  <div class="store-header"><h2 id="store-title">Supply Store</h2><span class="store-test-tag">TEST MODE</span></div>
+  <p>No real payments. Test Stardust is separate from your game balance and cannot be spent in Research Lab.</p>
+  <div class="store-wallets"><div><span>GAME BALANCE</span><strong id="store-real-balance">0 ✦</strong></div><div><span>TEST BALANCE</span><strong id="store-test-balance">0 ✦</strong></div></div>
+  <h3 class="settings-heading">STARDUST PACKS</h3>
+  <div class="store-packs" id="store-packs"><div class="store-pack"><svg viewBox="0 0 78 64" aria-hidden="true" class="store-crystals"><ellipse cx="39" cy="53" rx="33" ry="7" fill="#e1ae4c" opacity=".12"/><g transform="translate(15 20) scale(0.72)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(34 37) scale(0.87)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(53 24) scale(1.02)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g></svg><div><span class="store-pack-label">Starter Supply</span><strong>250 ✦</strong><small>Stardust</small></div><button class="secondary" type="button" data-store-pack="stardust_250" aria-label="Test purchase of 250 Stardust for 4.99 PLN">4.99 PLN</button></div><div class="store-pack"><svg viewBox="0 0 78 64" aria-hidden="true" class="store-crystals"><ellipse cx="39" cy="53" rx="33" ry="7" fill="#e1ae4c" opacity=".12"/><g transform="translate(15 20) scale(0.72)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(34 37) scale(0.87)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(53 24) scale(1.02)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(23 41) scale(0.72)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g></svg><div><span class="store-pack-label">Supply Crate</span><strong>600 ✦</strong><small>Stardust</small></div><button class="secondary" type="button" data-store-pack="stardust_600" aria-label="Test purchase of 600 Stardust for 9.99 PLN">9.99 PLN</button></div><div class="store-pack"><svg viewBox="0 0 78 64" aria-hidden="true" class="store-crystals"><ellipse cx="39" cy="53" rx="33" ry="7" fill="#e1ae4c" opacity=".12"/><g transform="translate(15 20) scale(0.72)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(34 37) scale(0.87)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(53 24) scale(1.02)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(23 41) scale(0.72)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(42 28) scale(0.87)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(61 45) scale(1.02)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g></svg><div><span class="store-pack-label">Orbital Reserve</span><strong>1,500 ✦</strong><small>Stardust</small></div><button class="secondary" type="button" data-store-pack="stardust_1500" aria-label="Test purchase of 1500 Stardust for 19.99 PLN">19.99 PLN</button></div><div class="store-pack"><svg viewBox="0 0 78 64" aria-hidden="true" class="store-crystals"><ellipse cx="39" cy="53" rx="33" ry="7" fill="#e1ae4c" opacity=".12"/><g transform="translate(15 20) scale(0.72)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(34 37) scale(0.87)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(53 24) scale(1.02)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(23 41) scale(0.72)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(42 28) scale(0.87)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(61 45) scale(1.02)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(31 32) scale(0.72)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g><g transform="translate(50 49) scale(0.87)"><path d="M0 -14 10 -4 7 11 -7 9 -10 -4Z" fill="#c18a37" stroke="#ffe0a0"/><path d="M0 -14 2 0 10 -4Z" fill="#fff1ba"/><path d="M0 -14 -10 -4 2 0Z" fill="#f3c15d"/><path d="M2 0 7 11 10 -4Z" fill="#986026"/><path d="M2 0 -7 9 -10 -4Z" fill="#d9a14b"/></g></svg><div><span class="store-pack-label">Fleet Cache</span><strong>3,500 ✦</strong><small>Stardust</small></div><button class="secondary" type="button" data-store-pack="stardust_3500" aria-label="Test purchase of 3500 Stardust for 39.99 PLN">39.99 PLN</button></div></div>
+  <div id="store-confirm" class="store-confirm" hidden>
+    <strong>Confirm test purchase</strong><p id="store-order"></p><p>No money will be charged.</p>
+    <div class="store-confirm-actions"><button id="store-cancel" class="secondary" type="button">Cancel</button><button id="store-buy" type="button">Simulate Purchase</button></div>
+  </div>
+  <p id="store-feedback" class="store-feedback" role="status" aria-live="polite"></p>
+  <div class="store-bottom"><button id="store-reset" class="secondary" type="button">Reset Test Balance</button><button id="store-close" class="secondary" type="button">Back</button></div>
 </dialog>
 <dialog id="statistics-dialog" aria-labelledby="statistics-title">
   <h2 id="statistics-title">Statistics</h2><p>Lifetime mission records</p>
@@ -1053,6 +1091,47 @@ let nextShot = 0;
 let firingPointer = null;
 let touchAim = null;
 let mode = 'ready';
+const testStoreKey='planet-defense-store-test-v1';
+const storeCatalog=Object.freeze([{"id":"stardust_250","amount":250,"price":499,"label":"Starter Supply"},{"id":"stardust_600","amount":600,"price":999,"label":"Supply Crate"},{"id":"stardust_1500","amount":1500,"price":1999,"label":"Orbital Reserve"},{"id":"stardust_3500","amount":3500,"price":3999,"label":"Fleet Cache"}]);
+function loadTestStore(){
+  try{const p=JSON.parse(localStorage.getItem(testStoreKey));if(p?.version===1&&Number.isSafeInteger(p.balance)&&p.balance>=0&&Number.isSafeInteger(p.purchases)&&p.purchases>=0)return p;}catch(e){}
+  return {version:1,balance:0,purchases:0};
+}
+let testStore=loadTestStore(),pendingStorePack=null;
+function commitTestStore(p){
+  try{localStorage.setItem(testStoreKey,JSON.stringify(p));testStore=p;return true;}catch(e){return false;}
+}
+function selectTestPack(id){
+  if(mode!=='ready'||pendingStorePack!==null)return false;
+  const pack=storeCatalog.find(p=>p.id===id);
+  if(!pack)return false;
+  pendingStorePack=pack.id;return true;
+}
+function cancelTestPack(){pendingStorePack=null;}
+function completeTestPurchase(){
+  const id=pendingStorePack;pendingStorePack=null;
+  if(mode!=='ready'||!id)return {ok:false,message:'No test purchase selected.'};
+  const pack=storeCatalog.find(p=>p.id===id);
+  if(!pack)return {ok:false,message:'Unknown product.'};
+  const p=loadTestStore(),balance=p.balance+pack.amount,purchases=p.purchases+1;
+  if(!Number.isSafeInteger(balance)||!Number.isSafeInteger(purchases))return {ok:false,message:'Test balance limit reached.'};
+  if(!commitTestStore({...p,balance,purchases}))return {ok:false,message:'Could not save test purchase. Browser storage unavailable.'};
+  return {ok:true,message:'Test purchase successful: +'+pack.amount+' Stardust. No real payment.'};
+}
+function resetTestStore(){
+  if(mode!=='ready')return false;
+  cancelTestPack();return commitTestStore({version:1,balance:0,purchases:0});
+}
+function renderStore(){
+  testStore=loadTestStore();
+  document.getElementById('store-real-balance').textContent=loadResearchProfile().balance+' ✦';
+  document.getElementById('store-test-balance').textContent=testStore.balance+' ✦';
+  const pack=storeCatalog.find(p=>p.id===pendingStorePack);
+  document.getElementById('store-confirm').hidden=!pack;
+  document.getElementById('store-order').textContent=pack?pack.amount+' Stardust · '+(pack.price/100).toFixed(2)+' PLN (simulation)':'';
+  for(const button of document.querySelectorAll('[data-store-pack]'))button.disabled=!!pack;
+  document.getElementById('store-buy').disabled=!pack;
+}
 const settingsKey='planet-defense-settings-v1';
 const manualWeapons=["rocket","mortar","slow","freeze","repel","plasma"];
 function loadGameSettings(){
@@ -4383,6 +4462,30 @@ async function toggleFullscreen() {
 }
 
 const researchDialog=document.getElementById('research-dialog'),missionDialog=document.getElementById('mission-dialog'),settingsDialog=document.getElementById('settings-dialog'),statisticsDialog=document.getElementById('statistics-dialog');
+const storeDialog=document.getElementById('store-dialog');
+const storeFeedback=document.getElementById('store-feedback');
+document.getElementById('store-open').addEventListener('click',()=>{
+  if(mode!=='ready')return;
+  cancelTestPack();storeFeedback.textContent='';renderStore();storeDialog.showModal();
+});
+for(const button of document.querySelectorAll('[data-store-pack]'))button.addEventListener('click',()=>{
+  if(!storeDialog.open||!selectTestPack(button.dataset.storePack))return;
+  storeFeedback.textContent='';renderStore();document.getElementById('store-buy').focus();
+});
+document.getElementById('store-buy').addEventListener('click',()=>{
+  if(!storeDialog.open)return;
+  const result=completeTestPurchase();renderStore();storeFeedback.textContent=result.message;
+});
+document.getElementById('store-cancel').addEventListener('click',()=>{
+  cancelTestPack();renderStore();storeFeedback.textContent='Test purchase cancelled.';
+});
+document.getElementById('store-reset').addEventListener('click',()=>{
+  if(!storeDialog.open||!confirm('Reset the test wallet? Your game Stardust will not change.'))return;
+  const ok=resetTestStore();renderStore();storeFeedback.textContent=ok?'Test wallet reset.':'Could not save reset.';
+});
+document.getElementById('store-close').addEventListener('click',()=>{cancelTestPack();storeDialog.close();});
+storeDialog.addEventListener('close',cancelTestPack);
+storeDialog.addEventListener('cancel',()=>cancelTestPack());
 function openResearch(){
   if(mode!=='ready')return;
   researchTab='Defense';document.getElementById('research-feedback').textContent='';renderResearch();researchDialog.showModal();
@@ -4487,7 +4590,7 @@ vibration.addEventListener('change', () => {
   try { localStorage.setItem(vibrationKey, vibration.checked ? 'on' : 'off'); } catch (error) {}
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && expandedInPage && !upgradeDialog.open && !victoryDialog.open && !researchDialog.open && !missionDialog.open && !settingsDialog.open && !statisticsDialog.open) {
+  if (event.key === 'Escape' && expandedInPage && !upgradeDialog.open && !victoryDialog.open && !researchDialog.open && !missionDialog.open && !settingsDialog.open && !statisticsDialog.open && !storeDialog.open) {
     event.preventDefault();
     expandedInPage = false;
     updateFullscreen();
