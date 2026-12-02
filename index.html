@@ -208,14 +208,18 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
   .toolbar {grid-template-columns: 1fr}
   .arena-buttons {padding-top: 0}
 }
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 560px) and (orientation: landscape) {
   body {align-items: start}
-  main {grid-template-columns: 1fr; grid-template-areas: "title" "arena" "actions"; grid-template-rows: auto; gap: 8px}
+  main {height: calc(100svh - 2 * clamp(8px, 1.4vw, 22px)); grid-template-rows: auto minmax(0, 1fr)}
+  .terminal:not(.is-expanded) {display: flex; flex-direction: column; min-height: 0}
+  .terminal:not(.is-expanded) .toolbar {flex: none}
+  .terminal:not(.is-expanded) .stage {flex: 1; min-height: 0}
+}
+@media (max-width: 720px) {
+  main {grid-template-columns: 1fr; grid-template-areas: "title" "arena" "actions"; grid-template-rows: auto minmax(0, 1fr) 0; gap: 8px}
   header {margin: 1px 0}
   h1 {margin-bottom: 5px; letter-spacing: -.055em; font-size: clamp(30px, 8vw, 46px)}
   header p {max-width: none; font-size: 15px}
-  .stage {height: clamp(230px, calc(100svh - 167px), 880px)}
-  .terminal.has-specials:not(.is-expanded) .stage {height: clamp(230px, calc(100svh - 211px), 880px)}
   .terminal {border-radius: 16px}
   .hud {min-height: 47px; padding: 6px 10px; gap: 8px}
   .arena-buttons {padding: 1px 8px 7px; gap: 6px}
@@ -227,9 +231,6 @@ kbd {color: var(--ink); font: 600 .98em ui-monospace, monospace}
 @media (pointer: coarse) {
   .mouse {display: none}
   .touch {display: inline}
-}
-@media (max-height: 560px) and (orientation: landscape) {
-  .stage {height: max(176px, calc(100svh - 113px))}
 }
 /* 2.5D command-console finish; no changes to touch targets or HUD geometry. */
 .terminal {border-color:#53697f;background:linear-gradient(150deg,#1b2635,#0b1421 56%,#121d2c);box-shadow:0 20px 70px #0008,inset 0 1px #b4d2ec22}
@@ -833,6 +834,7 @@ let waveNoteUntil = 0;
 let reloadLevel = 0;
 let mainShots = 1;
 const damageUpgradeStep = .7;
+const maxRapidFireLevel = 10;
 function roundHP(value) { return Math.round(value * 10) / 10; }
 function nextWeaponDamage(value) { return roundHP(value + damageUpgradeStep); }
 let shotDamage = 1;
@@ -1795,6 +1797,16 @@ function drawRepelGenerator(){
   ctx.restore();
 }
 
+function slowShotPosition() {
+  const progress = Math.max(0, Math.min(1, 1 - (slowShot.until - elapsed) / specialFlight.slow));
+  const {muzzleX, muzzleY} = specialMount('slow');
+  return {
+    x: muzzleX + (slowShot.x - muzzleX) * progress,
+    y: muzzleY + (slowShot.y - muzzleY) * progress,
+    progress
+  };
+}
+
 function drawSpecialEffects() {
   for (const laserBeam of laserBeams) {
     const {x,y} = laserBeam.from||auxiliaryMount(laserBeam.kind);
@@ -1835,12 +1847,10 @@ function drawSpecialEffects() {
     drawCone(coneFlash, `rgba(193,115,255,${alpha * .29})`, `rgba(230,192,255,${alpha * .9})`);
   }
   if (slowShot) {
-    const progress = Math.max(0, Math.min(1, 1 - (slowShot.until - elapsed) / specialFlight.slow));
+    const {x, y, progress} = slowShotPosition();
     const {muzzleX, muzzleY} = specialMount('slow');
     const dx = slowShot.x - muzzleX;
     const dy = slowShot.y - muzzleY;
-    const x = muzzleX + dx * progress;
-    const y = muzzleY + dy * progress;
     const trail = Math.max(0, progress - .13);
     ctx.beginPath();
     ctx.moveTo(muzzleX + dx * trail, muzzleY + dy * trail);
@@ -1849,8 +1859,8 @@ function drawSpecialEffects() {
     ctx.lineWidth = 2;
     ctx.stroke();
     if (slowInFlight) {
-      circle(x,y,slowTravelRadius(),'#459df325');
-      ctx.beginPath();ctx.arc(x,y,slowTravelRadius(),0,TAU);ctx.strokeStyle='#7ecfff90';ctx.lineWidth=1;ctx.stroke();
+      circle(x,y,slowRadius(),'#459df325');
+      ctx.beginPath();ctx.arc(x,y,slowRadius(),0,TAU);ctx.strokeStyle='#7ecfff90';ctx.lineWidth=1;ctx.stroke();
     }
     const s=gunScale(),g=ctx.createRadialGradient(x,y,0,x,y,18*s);
     g.addColorStop(0,'#e7faff');g.addColorStop(.35,'#8bd9ffb0');g.addColorStop(1,'#63b9ff00');
@@ -2269,7 +2279,7 @@ function familyOf(key){
   return key.split('-')[0];
 }
 function eligibleUpgrades(){
-  return ['speed',...(mainShots<4?['main']:[]),...(health<maxPlanetHealth?['repair']:[]),...(nextRocketAt===null?['rocket']:[]),...(turrets.length<turretPositions.length?['turret']:[]),...Object.keys(supportUpgrades).filter(key=>supportUpgrades[key].available())];
+  return [...(reloadLevel < maxRapidFireLevel ? ['speed'] : []),...(mainShots<4?['main']:[]),...(health<maxPlanetHealth?['repair']:[]),...(nextRocketAt===null?['rocket']:[]),...(turrets.length<turretPositions.length?['turret']:[]),...Object.keys(supportUpgrades).filter(key=>supportUpgrades[key].available())];
 }
 function offerCategory(key){
   if(key==='repair'||key==='force-field'||key.startsWith('syn-')||key==='gravity-synergy'||key==='nanobots'||key.startsWith('nano-'))return 'utility';
@@ -2590,9 +2600,11 @@ function splitAsteroid(item) {
 
 function mainReload() { return .075 + .085 * .82 ** reloadLevel; }
 
-function fire() {
+function fire(frameTime = 0) {
   if (elapsed < nextShot) return;
-  nextShot = elapsed + mainReload();
+  // Carry fractional frame time between volleys only while firing continuously.
+  const due = nextShot >= elapsed - frameTime - 1e-8 ? nextShot : elapsed;
+  nextShot = due + mainReload();
   const speed = Math.max(unit * 1.75, height * 1.65);
   for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
     const side = barrel * gunScale();
@@ -2889,7 +2901,7 @@ function movementSlowFactor(item,at,movingSlow){
   if(!enemyHasEntered(item))return 1;
   if(item.paralyzedUntil>at)return 0;
   const inField=slowField&&at<slowField.until&&Math.hypot(item.x-slowField.x,item.y-slowField.y)<=slowRadius()+item.size;
-  const inFlight=movingSlow&&slowShot&&at<slowShot.until&&Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y)<=slowTravelRadius()+item.size;
+  const inFlight=movingSlow&&slowShot&&at<slowShot.until&&Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y)<=slowRadius()+item.size;
   let factor=inField||inFlight||item.pulseSlowUntil>at?(tech.slowDeep&&(inField||inFlight)?.35:.5):1;
   if(tech.synElectromagnetic&&item.electricSlowUntil>at)factor=Math.min(factor,.75);
   return factor;
@@ -2935,7 +2947,7 @@ function moveAsteroids(dt) {
     const inField = slowField && elapsed < slowField.until &&
       Math.hypot(item.x - slowField.x, item.y - slowField.y) <= slowRadius() + item.size;
     const slowed = inField || item.pulseSlowUntil > elapsed ||
-      (movingSlow && Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y) <= slowTravelRadius()+item.size);
+      (movingSlow && Math.hypot(item.x-movingSlow.x,item.y-movingSlow.y) <= slowRadius()+item.size);
     if (inField && gravitySynergy) applyFieldRepulsion(item);
     const frozen=item.frozenUntil>elapsed,stunned=frozen||item.paralyzedUntil>elapsed;
     item.slowFactor=stunned?0:movementSlowFactor(item,elapsed,movingSlow);
@@ -3799,7 +3811,7 @@ function update(dt) {
   if (turn) {
     aim = Math.max(-Math.PI - .50, Math.min(.50, aim + turn * dt * 3.3));
   }
-  if (firingPointer !== null || keys.has('Space')) fire();
+  if (firingPointer !== null || keys.has('Space')) fire(dt);
   if (waveSpawned < waveSize() && elapsed >= nextAsteroid) {
     addWaveAsteroid();
     nextAsteroid = elapsed + nextSpawnDelay();
