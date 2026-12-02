@@ -315,15 +315,78 @@ button.secondary,.upgrade-options button{background:#24374c;border:1px solid #58
 .research-entry button{width:auto;min-width:69px;padding:8px;color:#ffcd65;font-size:12px;background:#24374c;border:1px solid #58758a;border-radius:4px}
 .research-entry button:disabled{opacity:.5}
 #research-close{width:100%}
+/* Flight control: dedicated mobile-first main menu and mission panels. */
+[hidden]{display:none!important}
+body.menu-active{padding:12px;align-items:center;background:radial-gradient(ellipse at 50% 15%,#1c344b,#090e1a 72%)}
+body.menu-active main{display:block;width:min(100%,420px);height:auto}
+main>header,main>.controls{display:none}
+body:not(.menu-active) main{display:grid;grid-template-columns:1fr;grid-template-areas:"arena";grid-template-rows:minmax(0,1fr);height:calc(100svh - 2 * clamp(8px,1.4vw,22px));width:min(100%,1540px);align-items:stretch}
+body:not(.menu-active) .terminal:not(.is-expanded){display:flex;flex-direction:column;min-height:0}
+body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;height:auto}
+#main-menu{border:1px solid #526f87;border-radius:7px;background:#0f1c2b;padding:15px;box-shadow:0 12px 50px #0006}
+.menu-top,.menu-footer{display:flex;justify-content:space-between;align-items:center;font:700 10px/1.3 ui-monospace,monospace;letter-spacing:.07em;color:#9eb8ce}
+.menu-top strong{color:#ffcd65;font-size:13px}
+.menu-art{position:relative;text-align:center;padding:15px 0 2px}
+.menu-art h1{position:relative;z-index:1;margin:0;font:900 clamp(32px,10vw,48px)/.95 system-ui,sans-serif;letter-spacing:.09em;color:#e8f4ff}
+.menu-art h1 span{display:block;color:#9ddcff;letter-spacing:.27em;font-size:.57em;margin-top:8px;padding-left:.27em}
+.menu-planet{display:block;width:100%;height:clamp(115px,21vh,170px);margin-top:-6px}
+.menu-art p{margin:0 0 12px;color:#a6bfd3;font-size:12px}
+.menu-actions{display:grid;gap:8px}
+.menu-actions button{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:4px;padding:10px 13px;font-size:14px;text-align:left}
+.menu-actions button small{font-size:11px;font-weight:500;opacity:.8}
+.menu-actions .menu-primary{background:#263f53;color:#d9f9ee;border:1px solid #7eafba}
+.menu-actions .menu-primary:first-child{background:#386355;color:#e5fff2;border-color:#94d8c0}
+.menu-footer{border-top:1px solid #30475b;margin-top:14px;padding-top:12px}
+.menu-footer b{color:#c7e4f7;font-size:14px;margin-left:4px}
+.research-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0}
+.research-tabs button{font-size:12px;padding:8px 3px;min-height:35px}
+.research-tabs button[aria-pressed=true]{border-color:#9bd6f8;background:#35536b;color:#d9f0ff}
+.research-current{color:#9edbff!important;font-size:11px!important}
+.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:12px 0}
+.report-cell{padding:10px;background:#1d3043;border:1px solid #456077;border-radius:4px}
+.report-cell span{display:block;color:#abc2d7;font-size:11px}
+.report-cell strong{display:block;font:800 clamp(18px,5vw,25px)/1.2 ui-monospace,monospace;color:#e3effb;overflow-wrap:anywhere;margin-top:4px}
+#mission-title{color:#ffa08c;text-align:center;letter-spacing:.03em}
+#mission-dialog>p{text-align:center}
+.mission-reward{text-align:center;padding:10px 0 17px;border-top:1px solid #405b72}
+.mission-reward span{display:block;font-size:11px;color:#b9c9d7;letter-spacing:.09em}
+.mission-reward strong{font:800 30px/1.2 ui-monospace,monospace;color:#ffcd65}
+.settings-heading{font-size:13px;color:#9edbff;border-bottom:1px solid #405b72;margin:15px 0 7px;padding-bottom:5px}
+#settings-dialog .settings{display:block}#settings-dialog .vibration{width:100%;font-size:13px}
+.manual-setting{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;border-bottom:1px solid #30475b;padding:7px 0}
+.manual-setting select{min-width:92px;border:1px solid #58758a;background:#24374c;color:#e5f2ff;padding:7px;border-radius:4px;font:inherit}
+#settings-dialog,#statistics-dialog,#mission-dialog{max-height:88dvh;overscroll-behavior:contain}
+.weapon-status.is-manual{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.weapon-status.is-manual::before{content:"M";position:absolute;top:-2px;left:-2px;z-index:2;background:#0d1826;border:1px solid #8bb8d1;color:#d3efff;font:bold 8px/1.2 ui-monospace,monospace;padding:1px 2px;border-radius:2px}
+.weapon-status.is-manual.is-ready{background:#334d5e;outline:1px solid var(--weapon-color)}
+.weapon-status.is-manual:focus-visible{outline:2px solid #fff}
+@media(max-height:550px) and (orientation:landscape){body.menu-active main{width:min(100%,650px)}#main-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}.menu-top,.menu-footer{grid-column:1/-1}.menu-art{align-self:center}.menu-planet{height:110px}.menu-actions{gap:5px}.menu-actions button{min-height:35px;padding:6px 10px}}
 </style>
 </head>
-<body>
+<body class="menu-active">
 <main>
   <header>
     <h1>Planet Defense</h1>
     <p>Defend the planet through 30 waves.</p>
   </header>
-  <section id="arena" class="terminal" aria-label="Playfield">
+  <section id="main-menu" aria-label="Main Menu">
+    <div class="menu-top"><span>FLIGHT CONTROL / V4.1</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
+<defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
+<circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
+<ellipse cx="180" cy="112" rx="97" ry="28" fill="none" stroke="#769db7" stroke-width="1" stroke-dasharray="4 7" transform="rotate(-19 180 112)"/>
+<circle cx="180" cy="112" r="61" fill="none" stroke="#69ceff" stroke-width="2" opacity=".18"/><circle cx="180" cy="112" r="57" fill="#172d43" stroke="#79caff" stroke-width="1.5"/><g clip-path="url(#menu-planet-clip)"><circle cx="180" cy="112" r="55" fill="#36556c"/><path fill="#688d91" stroke="#9fb4a6" d="M124 91 148 67 172 72 177 89 161 102 172 124 157 137 140 119 121 115ZM202 61 225 80 239 107 217 121 199 110 181 94 189 78ZM192 130 217 120 231 145 210 166 186 157Z"/><path d="M125 146 150 157 179 164 206 151 230 133" fill="none" stroke="#162b40" stroke-width="12" opacity=".55"/></g>
+<path d="M159 56 169 44 179 44 187 56Z" fill="#526f86" stroke="#b3d2e8"/><path d="M174 44 174 32 182 32 182 44Z" fill="#a2c2d5" stroke="#d4e5ef"/><circle cx="178" cy="32" r="2" fill="#92f4d6"/><path d="M264 28 273 36 266 46 253 41 251 33Z" fill="#8f6c68" stroke="#ffc099"/><path d="M259 18 261 23M249 15 254 24" stroke="#ffc099" opacity=".6"/></svg><p>Protect the last line of defense.</p></div>
+    <div class="menu-actions">
+      <button id="resume-save" class="menu-primary" type="button" hidden>Continue</button>
+      <button id="menu-new" class="menu-primary" type="button">New Game <small>Campaign · 30 waves</small></button>
+      <button id="research-open" class="secondary" type="button">Research Lab <span id="research-balance">✦ 0</span></button>
+      <button id="statistics-open" class="secondary" type="button">Statistics <span>›</span></button>
+      <button id="settings-open" class="secondary" type="button">Settings <span>›</span></button>
+    </div>
+    <div class="menu-footer"><span>BEST SCORE <b id="menu-best">0</b></span><span>BEST WAVE <b id="menu-wave">—</b></span></div>
+  </section>
+  <section id="arena" class="terminal" aria-label="Playfield" hidden>
     <div class="toolbar">
       <div class="hud">
         <div class="metric"><span>Score</span><output id="points" aria-live="off">0</output></div>
@@ -333,8 +396,8 @@ button.secondary,.upgrade-options button{background:#24374c;border:1px solid #58
       </div>
       <div class="arena-buttons">
         <button type="button" id="action">Start Defense</button>
-        <button type="button" id="resume-save" hidden="">Resume Game</button>
-        <button type="button" id="research-open" class="secondary">Research Lab <span id="research-balance">✦ 0</span></button>
+        <button type="button" id="pause-settings" class="secondary" hidden>Settings</button>
+        <button type="button" id="pause-menu" class="secondary" hidden>Main Menu</button>
         <button type="button" id="fullscreen" class="secondary" aria-pressed="false">Full Screen</button>
       </div>
       <div id="special-status" class="special-status" aria-label="Weapon recharge" hidden>
@@ -585,14 +648,17 @@ button.secondary,.upgrade-options button{background:#24374c;border:1px solid #58
         <button id="end-campaign" class="secondary" type="button">End Run / Research Lab</button>
       </div>
     </dialog>
-    <dialog id="research-dialog" aria-labelledby="research-title">
-      <h2 id="research-title">Research Lab</h2>
-      <p class="stardust-text">Stardust: <output id="lab-balance">0</output> ✦</p>
-      <p>Permanent research applies to your next new run. Saved campaigns retain their original bonuses.</p>
-      <div id="research-list"></div>
-      <p id="research-feedback" role="status" aria-live="polite"></p>
-      <button id="research-close" type="button" class="secondary">Back</button>
+    <dialog id="mission-dialog" aria-labelledby="mission-title">
+      <h2 id="mission-title">PLANET LOST</h2><p>Mission Report</p>
+      <div id="mission-grid" class="report-grid"></div>
+      <div class="mission-reward"><span>STARDUST EARNED</span><strong id="mission-stardust">0 ✦</strong></div>
+      <div class="victory-actions">
+        <button id="mission-research" type="button">Research Lab</button>
+        <button id="mission-again" class="secondary" type="button">Play Again</button>
+        <button id="mission-menu" class="secondary" type="button">Main Menu</button>
+      </div>
     </dialog>
+
   </section>
   <div class="controls">
     <p class="help"><span class="touch">Tap to fire. Hold and drag to move the crosshair and keep firing.</span><span class="mouse">Aim with the mouse and click or hold. On keyboard, aim with <kbd>←</kbd> <kbd>→</kbd> and fire with <kbd>Space</kbd>.</span></p>
@@ -610,12 +676,40 @@ button.secondary,.upgrade-options button{background:#24374c;border:1px solid #58
       <li data-enemy-id="phaseRock" style="--rock:#bf9aff">Phase Asteroid</li>
       <li data-enemy-id="adaptive" style="--rock:#ebbcff">Adaptive Crystal</li>
     </ul>
-    <div class="settings">
+
+  </div>
+</main>
+    <dialog id="research-dialog" aria-labelledby="research-title">
+      <h2 id="research-title">Research Lab</h2>
+      <p class="stardust-text">Stardust: <output id="lab-balance">0</output> ✦</p>
+      <p>Permanent research applies to your next new run. Saved campaigns retain their original bonuses.</p>
+      <div id="research-tabs" class="research-tabs" role="group" aria-label="Research category"><button class="secondary" type="button" data-research-tab="Defense" aria-pressed="true">Defense</button><button class="secondary" type="button" data-research-tab="Weapons" aria-pressed="false">Weapons</button><button class="secondary" type="button" data-research-tab="Technology" aria-pressed="false">Technology</button></div><div id="research-list"></div>
+      <p id="research-feedback" role="status" aria-live="polite"></p>
+      <button id="research-close" type="button" class="secondary">Back</button>
+    </dialog>
+<dialog id="settings-dialog" aria-labelledby="settings-title">
+  <h2 id="settings-title">Settings</h2>
+  <h3 class="settings-heading">Audio & display</h3>
+      <div class="settings">
       <label class="vibration" id="sound-setting"><input id="sound" type="checkbox"> Sound</label>
       <label class="vibration" id="vibration-setting" hidden=""><input id="vibration" type="checkbox"> Vibrate on Impact</label>
     </div>
-  </div>
-</main>
+  <label class="vibration"><input id="reduced-effects" type="checkbox"> Reduced visual effects</label>
+  <label class="vibration"><input id="expand-default" type="checkbox"> Expanded playfield on start</label>
+  <button id="settings-fullscreen" type="button" class="secondary" hidden>Full Screen</button>
+  <h3 class="settings-heading">Weapon Control</h3>
+  <p>Manual: tap a charged weapon icon to fire. The weapon aims automatically.</p>
+  <div id="manual-settings"><label class="manual-setting"><span>Homing Missile</span><select data-weapon-mode="rocket" aria-label="Homing Missile control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Mortar</span><select data-weapon-mode="mortar" aria-label="Mortar control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Slow Field</span><select data-weapon-mode="slow" aria-label="Slow Field control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Cryo Missile</span><select data-weapon-mode="freeze" aria-label="Cryo Missile control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Repulsion Pulse</span><select data-weapon-mode="repel" aria-label="Repulsion Pulse control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Electric Shock</span><select data-weapon-mode="plasma" aria-label="Electric Shock control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label></div>
+  <p>Auto Turret, Mini Laser, Force Field and Repair Nanobots remain automatic.</p>
+  <p class="settings-help">Tap and hold the playfield to fire the Main Cannon. Drag to aim. Keyboard: arrow keys and Space.</p>
+  <button id="settings-close" class="secondary" type="button">Back</button>
+</dialog>
+<dialog id="statistics-dialog" aria-labelledby="statistics-title">
+  <h2 id="statistics-title">Statistics</h2><p>Lifetime mission records</p>
+  <div id="statistics-grid" class="report-grid"></div>
+  <p id="statistics-note">Detailed statistics are tracked from v4.1 onward. Previous best score and Stardust are retained.</p>
+  <button id="statistics-close" class="secondary" type="button">Back</button>
+</dialog>
 <script>
 'use strict';
 
@@ -773,7 +867,7 @@ const victoryDialog = document.getElementById('victory-dialog');
 const vibration = document.getElementById('vibration');
 const audioToggle = document.getElementById('sound');
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const asteroidTypes = {
   shieldRock:{size:0.041,speed:0.15,health:4,fill:'#34496b',line:'#79c9ff',glow:'121,201,255'},
   volatile:{size:0.037,speed:0.17,health:3,fill:'#79422e',line:'#ffad55',glow:'255,173,85'},
@@ -871,22 +965,25 @@ function refreshResearchBalance(){
   const output=document.getElementById('research-balance');
   output.textContent='✦ '+researchProfile.balance;
   document.getElementById('lab-balance').value=researchProfile.balance;
+  document.getElementById('menu-balance').textContent='✦ '+researchProfile.balance;
 }
 function renderResearch(){
   researchProfile=loadResearchProfile();refreshResearchBalance();
   const list=document.getElementById('research-list');list.replaceChildren();
-  for(const u of researchCatalog){
+  for(const tab of document.querySelectorAll('[data-research-tab]'))tab.setAttribute('aria-pressed',String(tab.dataset.researchTab===researchTab));
+  for(const u of researchCatalog.filter(u=>researchGroups[researchTab].includes(u.key))){
     const level=researchProfile.levels[u.key],row=document.createElement('div'),detail=document.createElement('div'),title=document.createElement('strong'),desc=document.createElement('p'),levels=document.createElement('div'),buy=document.createElement('button');
     row.className='research-entry';title.textContent=u.name+' '+level+'/'+u.max;desc.textContent=u.desc;levels.className='research-levels';
     for(let i=0;i<u.max;i++){const part=document.createElement('i');if(i<level)part.className='owned';levels.append(part);}
-    detail.append(title,desc,levels);buy.type='button';buy.textContent=level>=u.max?'MAX':u.cost[level]+' ✦';buy.disabled=level>=u.max||researchProfile.balance<u.cost[level];
+    const current=document.createElement('p');current.className='research-current';current.textContent=researchCurrent(u,level);
+    detail.append(title,desc,current,levels);buy.type='button';buy.textContent=level>=u.max?'MAX':u.cost[level]+' ✦';buy.disabled=level>=u.max||researchProfile.balance<u.cost[level];
     buy.setAttribute('aria-label','Upgrade '+u.name+' for '+(u.cost[level]??0)+' Stardust');
     buy.addEventListener('click',()=>{document.getElementById('research-feedback').textContent=purchaseResearch(u.key);renderResearch();});
     row.append(detail,buy);list.append(row);
   }
 }
 function updateResearchAccess(){
-  document.getElementById('research-open').hidden=!(mode==='ready'||mode==='finished');
+  document.getElementById('research-open').hidden=mode!=='ready';
   refreshResearchBalance();
 }
 function applyStartingResearch(){
@@ -933,6 +1030,89 @@ let nextShot = 0;
 let firingPointer = null;
 let touchAim = null;
 let mode = 'ready';
+const settingsKey='planet-defense-settings-v1';
+const manualWeapons=["rocket","mortar","slow","freeze","repel","plasma"];
+function loadGameSettings(){
+  const initial={reduced:reducedMotion,expanded:false,manual:{}};
+  try{const p=JSON.parse(localStorage.getItem(settingsKey));if(p&&typeof p==='object'){initial.reduced=typeof p.reduced==='boolean'?p.reduced:initial.reduced;initial.expanded=p.expanded===true;for(const k of manualWeapons)initial.manual[k]=p.manual?.[k]===true;}}catch(e){}
+  return initial;
+}
+let gameSettings=loadGameSettings();reducedMotion=gameSettings.reduced;
+const manualRequests=new Set();
+function saveGameSettings(){try{localStorage.setItem(settingsKey,JSON.stringify(gameSettings));}catch(e){}}
+function weaponAllowed(key){return !gameSettings.manual[key]||manualRequests.has(key);}
+function queueManualWeapon(key){
+  if(mode!=='playing'||!gameSettings.manual[key])return;
+  const node=weaponIndicators[key]?.node;
+  if(node&&!node.hidden&&node.classList.contains('is-ready'))manualRequests.add(key);
+}
+const statsKey='planet-defense-statistics-v1';
+const zeroMission=()=>({kills:0,bosses:0,waves:0,perfect:0,seconds:0});
+function validMission(m){return !!m&&Object.keys(zeroMission()).every(k=>Number.isSafeInteger(m[k])&&m[k]>=0);}
+function emptyStatistics(){return {version:1,runs:0,bestWave:0,totals:zeroMission(),active:null};}
+function loadStatistics(){
+  try{const s=JSON.parse(localStorage.getItem(statsKey));if(s?.version===1&&Number.isSafeInteger(s.runs)&&s.runs>=0&&Number.isSafeInteger(s.bestWave)&&s.bestWave>=0&&validMission(s.totals)&&(s.active===null||(typeof s.active?.id==='string'&&validMission(s.active.progress))))return s;}catch(e){}
+  return emptyStatistics();
+}
+let lifetime=loadStatistics(),missionKills=0,missionBosses=0,missionWaves=0,missionPerfect=0,missionTimeBase=0;
+function saveStatistics(s){try{localStorage.setItem(statsKey,JSON.stringify(s));lifetime=s;return true;}catch(e){return false;}}
+function registerStatisticsRun(id){
+  if(!id)return;
+  const s=loadStatistics();
+  if(s.active?.id===id){lifetime=s;return;}
+  saveStatistics({...s,runs:s.runs+1,active:{id,progress:zeroMission()}});
+}
+function missionSnapshot(){return {kills:missionKills,bosses:missionBosses,waves:missionWaves,perfect:missionPerfect,seconds:Math.max(0,Math.floor(elapsed/gameTempo)-missionTimeBase)};}
+function recordStatistics(){
+  if(!researchRunId)return;
+  const s=loadStatistics();
+  if(s.active?.id!==researchRunId)return;
+  const m=missionSnapshot(),p=s.active.progress,totals={...s.totals},progress={...p};
+  for(const k of Object.keys(totals)){totals[k]+=Math.max(0,m[k]-p[k]);progress[k]=Math.max(p[k],m[k]);}
+  saveStatistics({...s,bestWave:Math.max(s.bestWave,wave),totals,active:{id:researchRunId,progress}});
+}
+function trackWaveReached(){
+  const s=loadStatistics();if(s.active?.id===researchRunId&&wave>s.bestWave)saveStatistics({...s,bestWave:wave});
+}
+function lifetimeStardust(p=researchProfile){
+  return p.balance+researchCatalog.reduce((sum,u)=>sum+u.cost.slice(0,p.levels[u.key]).reduce((a,b)=>a+b,0),0);
+}
+function formatMissionTime(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
+function reportCells(id,values){
+  const grid=document.getElementById(id);grid.replaceChildren();
+  for(const [label,value] of values){const cell=document.createElement('div'),name=document.createElement('span'),number=document.createElement('strong');cell.className='report-cell';name.textContent=label;number.textContent=value;cell.append(name,number);grid.append(cell);}
+}
+function renderMission(){
+  reportCells('mission-grid',[['Wave reached',wave],['Score',points],['Enemies destroyed',missionKills],['Bosses defeated',missionBosses],['Perfect waves',missionPerfect],['Survival time',formatMissionTime(Math.floor(elapsed/gameTempo))]]);
+  document.getElementById('mission-stardust').textContent=currentRunEarned()+' ✦';
+}
+function renderStatistics(){
+  lifetime=loadStatistics();researchProfile=loadResearchProfile();
+  const t=lifetime.totals;
+  reportCells('statistics-grid',[['Runs started',lifetime.runs],['Best wave',lifetime.bestWave||'—'],['Best score',record],['Enemies destroyed',t.kills],['Bosses defeated',t.bosses],['Waves cleared',t.waves],['Perfect waves',t.perfect],['Time in battle',formatMissionTime(t.seconds)],['Stardust earned',lifetimeStardust()],['Stardust balance',researchProfile.balance]]);
+}
+function showPlayfield(){
+  document.body.classList.remove('menu-active');document.getElementById('main-menu').hidden=true;arena.hidden=false;
+  expandedInPage=gameSettings.expanded;updateFullscreen();resize();
+}
+function showMainMenu(){
+  cancelAnimationFrame(frame);releaseControls();
+  if(document.fullscreenElement===arena)document.exitFullscreen().catch(()=>{});
+  expandedInPage=false;arena.classList.remove('is-expanded');document.body.classList.remove('game-expanded');
+  mode='ready';arena.hidden=true;document.getElementById('main-menu').hidden=false;document.body.classList.add('menu-active');
+  researchProfile=loadResearchProfile();lifetime=loadStatistics();offerCheckpoint();updateResearchAccess();
+  document.getElementById('menu-best').textContent=record;
+  document.getElementById('menu-wave').textContent=lifetime.bestWave||'—';
+}
+let researchTab='Defense';
+const researchGroups={Defense:['planet','shield'],Weapons:['damage','cooling'],Technology:['arsenal','selection']};
+function researchCurrent(u,level){
+  if(u.key==='planet')return 'Starting max HP: '+(10+level)+(level<u.max?' → '+(11+level):'');
+  if(u.key==='damage')return 'Damage bonus: +'+(level*5)+'%'+(level<u.max?' → +'+((level+1)*5)+'%':'');
+  if(u.key==='cooling')return 'Reload reduction: '+(level*3)+'%'+(level<u.max?' → '+((level+1)*3)+'%':'');
+  return level?'Unlocked':'Not unlocked';
+}
+
 let points = 0;
 let health = maxPlanetHealth;
 let wave = 1;
@@ -2178,7 +2358,11 @@ function updateWeaponIndicator(key,label,readyAt,interval,count=1,details='',rea
   indicator.node.classList.toggle('is-ready',ready);
   const badge=countOverride??(count>1?'×'+count:'');
   if(indicator.countText!==badge){indicator.countNode.textContent=badge;indicator.countNode.hidden=!badge;indicator.countText=badge;}
-  const description=label+(count>1?' ×'+count:'')+' · '+(ready?'Ready':'Recharging')+(details?' · '+details:'');
+  const manual=manualWeapons.includes(key)&&gameSettings.manual[key]===true;
+  if(indicator.node.classList.contains('is-manual')!==manual){
+    indicator.node.classList.toggle('is-manual',manual);indicator.node.setAttribute('role',manual?'button':'img');indicator.node.tabIndex=manual?0:-1;
+  }
+  const description=label+(count>1?' ×'+count:'')+' · '+(ready?'Ready':'Recharging')+(manual?' · Manual'+(ready?' · Tap to fire':''):'')+(details?' · '+details:'');
   if(indicator.label!==description){indicator.node.setAttribute('aria-label',description);indicator.node.title=description;indicator.label=description;}
 }
 const shieldHud = document.getElementById('shield-hud');
@@ -2219,6 +2403,7 @@ function showSpecials(){
 }
 
 function releaseControls() {
+  manualRequests.clear();
   keys.clear();
   firingPointer = null;
   touchAim = null;
@@ -2226,6 +2411,8 @@ function releaseControls() {
 
 function setMode(next) {
   mode = next;
+  document.getElementById('pause-settings').hidden=next!=='paused';
+  document.getElementById('pause-menu').hidden=next!=='paused';
   updateResearchAccess();
   action.classList.toggle('secondary', next === 'playing');
   if (next === 'playing') {
@@ -2252,7 +2439,8 @@ function setMode(next) {
       waveNote.hidden = true;
       status.textContent = `Planet lost. Final score ${points}. Stardust earned: ${currentRunEarned()} ✦.`+(researchSaveError?' Storage unavailable.':'');
       action.textContent = 'Play Again';
-      clearCheckpoint();
+      recordStatistics();clearCheckpoint();renderMission();
+      missionDialog.showModal();
     }
   }
 }
@@ -2345,6 +2533,7 @@ function validWavePlan(n,kinds){
   return kinds.every((k,i)=>(k!=='magnetic'||(kinds[i+1]==='fragment'&&['fragment','fast'].includes(kinds[i+2])))&&(k!=='repairRock'||(kinds[i+1]==='armored'&&kinds[i+2]==='fast')));
 }
 function beginWave(savedKinds=null) {
+  trackWaveReached();manualRequests.clear();
   waveBossDefeated=false;
   shieldVisualHit=null;
   upgradesRemaining=0;
@@ -2402,6 +2591,8 @@ function start() {
   clearCheckpoint();
   researchProfile=loadResearchProfile();runResearch={...researchProfile.levels};maxPlanetHealth=10+runResearch.planet;
   newResearchRun();
+  missionKills=missionBosses=missionWaves=missionPerfect=missionTimeBase=0;
+  registerStatisticsRun(researchRunId);
   elapsed = 0;
   points = 0;
   health = maxPlanetHealth;
@@ -2428,7 +2619,7 @@ function start() {
   cleanWaves = 0;
   aim = -Math.PI / 2;
   applyStartingResearch();
-  beginWave();
+  showPlayfield();beginWave();
 }
 
 function upgradeAllowance(waveNumber) { return waveNumber % 5 === 0 ? 2 : 1; }
@@ -2802,7 +2993,7 @@ function fireSupport() {
   if (!turrets.length && (nextRocketAt === null || elapsed < nextRocketAt)) return;
   const target = closestThreat();
   if (!target) return;
-  if (nextRocketAt !== null && elapsed >= nextRocketAt) {
+  if (nextRocketAt !== null && elapsed >= nextRocketAt && weaponAllowed('rocket')) {
     const assigned=new Set();
     for (const pod of rocketCount === 3 ? [-14, 0, 14] : rocketCount === 2 ? [-14, 14] : [-14]) {
       const candidate=closestThreat(assigned)||target;assigned.add(candidate);
@@ -3138,7 +3329,9 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if(saved.version<=19){saved.mission=zeroMission();saved.missionTimeBase=null;}
+    if(!validMission(saved.mission)||!(saved.missionTimeBase===null||(Number.isSafeInteger(saved.missionTimeBase)&&saved.missionTimeBase>=0)))return null;
     if(saved.version<=18){saved.runResearch=emptyResearch();saved.researchRunId=null;}
     if(!validResearch(saved.runResearch)||!(saved.researchRunId===null||typeof saved.researchRunId==='string'))return null;
     if (saved.version === 1) {
@@ -3201,6 +3394,7 @@ function readCheckpoint() {
     }
     if(saved.version===17)saved.version=18;
     if(saved.version===18)saved.version=19;
+    if(saved.version===19)saved.version=20;
     const interval=(30-5*saved.tech.shieldSpeed)*gameTempo;
     if(saved.tech.shieldCycleDuration<interval*.5-1e-8||saved.tech.shieldCycleDuration>interval+1e-8)return null;
     if(saved.waveKinds!==null&&!validWavePlan(saved.wave,saved.waveKinds))return null;
@@ -3227,7 +3421,7 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 19, runResearch, researchRunId, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    version: 20, mission:missionSnapshot(), missionTimeBase, runResearch, researchRunId, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
     turrets: turrets.map(()=>false),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
@@ -3244,9 +3438,9 @@ function offerCheckpoint() {
   const saved = readCheckpoint();
   resumeSave.hidden = !saved;
   if (!saved) return;
-  resumeSave.textContent = 'Resume Game';
+  resumeSave.textContent = saved.phase==='next'?'Continue · Wave '+saved.wave:'Continue · Wave '+saved.wave+' cleared';
   resumeSave.title = saved.phase === 'next' ? `From wave ${saved.wave}` : `After wave ${saved.wave}`;
-  action.textContent = 'New Game';
+  document.getElementById('menu-new').title='Start a new campaign (replaces saved campaign)';
 }
 
 function resumeCheckpoint() {
@@ -3261,13 +3455,16 @@ function resumeCheckpoint() {
     rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
   } = saved);
+  missionKills=saved.mission.kills;missionBosses=saved.mission.bosses;missionWaves=saved.mission.waves;missionPerfect=saved.mission.perfect;
+  missionTimeBase=saved.missionTimeBase??Math.floor(elapsed/gameTempo);
+  registerStatisticsRun(researchRunId);trackWaveReached();
   tech = {...defaultTech(),...saved.tech};
   upgradeOffers=saved.upgradeOffers;investments={...saved.investments};
   turrets = saved.turrets.map((_, index) => ({
     position: turretPositions[index], aim: -Math.PI / 2, nextShotAt: elapsed
   }));
   resumeSave.hidden = true;
-  activateAudio();
+  activateAudio();showPlayfield();
   if (saved.phase === 'next') beginWave(saved.waveKinds);
   else {saveCheckpoint(saved.phase);setMode(saved.phase);}
   showStats();
@@ -3275,6 +3472,8 @@ function resumeCheckpoint() {
 }
 
 function finishWave() {
+  missionWaves++;if(!waveTookDamage)missionPerfect++;
+  recordStatistics();
   awardStardust(wave,!waveTookDamage,waveBossDefeated);refreshResearchBalance();
   if (!waveTookDamage) {
     cleanWaves += 1;
@@ -3375,7 +3574,8 @@ function damageAsteroid(item, damage, fragments, source='environment') {
   const major = item.kind === 'boss';
   burst(item.x, item.y, glow, item.size, major ? 38 : 19);
   playSound('shatter');
-  if(major)waveBossDefeated=true;
+  missionKills++;
+  if(major){waveBossDefeated=true;missionBosses++;}
   if (major || item.kind === 'split' || item.kind === 'metal' || magneticSplits(item)) fragments.push(...splitAsteroid(item));
   points += 1;
   recentKills = recentKills.filter(time => time >= elapsed - 2);
@@ -3545,7 +3745,7 @@ function updateSynergyEffects(fragments){
 }
 
 function fireSpecialWeapons(fragments) {
-  firePlasma(fragments);
+  if(weaponAllowed('plasma'))firePlasma(fragments);
   let firstTarget = null;
   if (laserAt !== null && elapsed >= laserAt) {
     firstTarget = lowThreat(laserRange());
@@ -3563,7 +3763,7 @@ function fireSpecialWeapons(fragments) {
       fireLaserDamage(target,'laser2',fragments);
     }
   }
-  if (freezeAt !== null && elapsed >= freezeAt) {
+  if (weaponAllowed('freeze') && freezeAt !== null && elapsed >= freezeAt) {
     const target = closestThreat();
     if (target) {
       const {x,y}=auxiliaryMount('freeze');
@@ -3578,12 +3778,12 @@ function fireSpecialWeapons(fragments) {
     repelEchoAt = null;
     emitRepelPulse(true, fragments);
   }
-  if (repelAt !== null && elapsed >= repelAt && repelTargets().size) {
+  if (weaponAllowed('repel') && repelAt !== null && elapsed >= repelAt && repelTargets().size) {
     repelAt = elapsed + cooldown('repel');
     emitRepelPulse(false, fragments);
     if (repelDouble) repelEchoAt = elapsed + gameTempo;
   }
-  if (mortarAt !== null && elapsed >= mortarAt) {
+  if (weaponAllowed('mortar') && mortarAt !== null && elapsed >= mortarAt) {
     const target = specialTarget('mortar');
     if (target) {
       mortarAt = elapsed + cooldown('mortar');
@@ -3591,7 +3791,7 @@ function fireSpecialWeapons(fragments) {
       playSound('rocket');
     }
   }
-  if (slowAt !== null && elapsed >= slowAt) {
+  if (weaponAllowed('slow') && slowAt !== null && elapsed >= slowAt) {
     const target = specialTarget('slow');
     if (target) {
       slowAt = elapsed + cooldown('slow');
@@ -3933,7 +4133,7 @@ function blockWithForceField(item,fragments){
     burst(item.x,item.y,'110,205,255',item.size,22);
     markImpact(item.x,item.y,'#a2e5ff','Shield −10 HP');
   }else{
-    item.hit=true;
+    item.hit=true;missionKills++;
     if(item.kind==='volatile')detonateVolatile(item,fragments);
     shieldOverload(item,fragments);
     burst(item.x,item.y,'110,205,255',item.size,22);
@@ -4005,6 +4205,7 @@ function update(dt) {
   updateSynergyEffects(fragments);
   updateSpecialWeapons(fragments);
   fireSpecialWeapons(fragments);
+  manualRequests.clear();
   for (const shot of shots) {
     if (shot.kind === 'rocket') guideRocket(shot, dt);
     if (shot.kind === 'freeze') {
@@ -4141,17 +4342,50 @@ async function toggleFullscreen() {
   }
 }
 
-const researchDialog=document.getElementById('research-dialog');
-document.getElementById('research-open').addEventListener('click',()=>{
-  if(!['ready','finished'].includes(mode))return;
-  document.getElementById('research-feedback').textContent='';renderResearch();researchDialog.showModal();
-});
+const researchDialog=document.getElementById('research-dialog'),missionDialog=document.getElementById('mission-dialog'),settingsDialog=document.getElementById('settings-dialog'),statisticsDialog=document.getElementById('statistics-dialog');
+function openResearch(){
+  if(mode!=='ready')return;
+  researchTab='Defense';document.getElementById('research-feedback').textContent='';renderResearch();researchDialog.showModal();
+}
+document.getElementById('research-open').addEventListener('click',openResearch);
+for(const tab of document.querySelectorAll('[data-research-tab]'))tab.addEventListener('click',()=>{researchTab=tab.dataset.researchTab;renderResearch();});
 document.getElementById('research-close').addEventListener('click',()=>researchDialog.close());
-document.getElementById('end-campaign').addEventListener('click',()=>{
-  victoryDialog.close();clearCheckpoint();mode='ready';action.textContent='New Game';
-  status.textContent='Campaign complete. Stardust earned: '+currentRunEarned()+' ✦.';
-  updateResearchAccess();renderResearch();researchDialog.showModal();
+document.getElementById('menu-new').addEventListener('click',()=>{
+  if(readCheckpoint()&&!confirm('Start a new game? Your saved campaign will be replaced. Stardust and research are kept.'))return;
+  activateAudio();start();
 });
+document.getElementById('pause-menu').addEventListener('click',()=>{
+  if(mode==='paused'&&confirm('Return to the main menu? Continue will restart the current wave from its checkpoint.'))showMainMenu();
+});
+document.getElementById('mission-research').addEventListener('click',()=>{missionDialog.close();showMainMenu();openResearch();});
+document.getElementById('mission-again').addEventListener('click',()=>{missionDialog.close();activateAudio();start();});
+document.getElementById('mission-menu').addEventListener('click',()=>{missionDialog.close();showMainMenu();});
+missionDialog.addEventListener('cancel',e=>{e.preventDefault();missionDialog.close();showMainMenu();});
+document.getElementById('end-campaign').addEventListener('click',()=>{
+  victoryDialog.close();clearCheckpoint();showMainMenu();openResearch();
+});
+function openSettings(){
+  if(mode!=='ready'&&mode!=='paused')return;
+  document.getElementById('reduced-effects').checked=gameSettings.reduced;
+  document.getElementById('expand-default').checked=gameSettings.expanded;
+  document.getElementById('settings-fullscreen').hidden=mode!=='paused';
+  for(const el of document.querySelectorAll('[data-weapon-mode]'))el.value=gameSettings.manual[el.dataset.weaponMode]?'manual':'auto';
+  settingsDialog.showModal();
+}
+document.getElementById('settings-open').addEventListener('click',openSettings);
+document.getElementById('pause-settings').addEventListener('click',openSettings);
+document.getElementById('settings-close').addEventListener('click',()=>settingsDialog.close());
+document.getElementById('settings-fullscreen').addEventListener('click',()=>{settingsDialog.close();toggleFullscreen();});
+document.getElementById('reduced-effects').addEventListener('change',e=>{gameSettings.reduced=e.target.checked;reducedMotion=gameSettings.reduced;saveGameSettings();if(mode==='paused')draw();});
+document.getElementById('expand-default').addEventListener('change',e=>{gameSettings.expanded=e.target.checked;saveGameSettings();});
+for(const el of document.querySelectorAll('[data-weapon-mode]'))el.addEventListener('change',()=>{gameSettings.manual[el.dataset.weaponMode]=el.value==='manual';manualRequests.clear();saveGameSettings();if(mode==='paused')showSpecials();});
+for(const k of manualWeapons){
+  const node=weaponIndicators[k].node;
+  node.addEventListener('click',()=>queueManualWeapon(k));
+  node.addEventListener('keydown',e=>{if(gameSettings.manual[k]&&(e.key==='Enter'||e.code==='Space')){e.preventDefault();e.stopPropagation();queueManualWeapon(k);}});
+}
+document.getElementById('statistics-open').addEventListener('click',()=>{renderStatistics();statisticsDialog.showModal();});
+document.getElementById('statistics-close').addEventListener('click',()=>statisticsDialog.close());
 fullscreenButton.addEventListener('click', toggleFullscreen);
 resumeSave.addEventListener('click', resumeCheckpoint);
 document.addEventListener('fullscreenchange', updateFullscreen);
@@ -4213,7 +4447,7 @@ vibration.addEventListener('change', () => {
   try { localStorage.setItem(vibrationKey, vibration.checked ? 'on' : 'off'); } catch (error) {}
 });
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && expandedInPage && !upgradeDialog.open && !victoryDialog.open && !researchDialog.open) {
+  if (event.key === 'Escape' && expandedInPage && !upgradeDialog.open && !victoryDialog.open && !researchDialog.open && !missionDialog.open && !settingsDialog.open && !statisticsDialog.open) {
     event.preventDefault();
     expandedInPage = false;
     updateFullscreen();
@@ -4236,9 +4470,7 @@ if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
 else window.addEventListener('resize', resize);
 for(const node of document.querySelectorAll('[data-enemy-id]'))node.textContent=enemyName(node.dataset.enemyId);
 showStats();
-offerCheckpoint();
-updateResearchAccess();
-updateFullscreen();
+showMainMenu();
 </script>
 
 
