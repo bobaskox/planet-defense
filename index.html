@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e1a">
 <meta name="description" content="Defend a planet from falling asteroids. Aim the cannon and upgrade your defenses.">
-<title>Planet Defense 6.0</title>
+<title>Planet Defense 6.1</title>
 <style>
 :root {
   color-scheme: dark;
@@ -364,13 +364,13 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 /* Right-thumb arsenal: overlay above the planetary surface, not in the toolbar. */
 .stage #special-status{
   position:absolute;right:8px;bottom:var(--arsenal-bottom,48px);z-index:3;
-  width:calc(var(--arsenal-columns,2) * var(--arsenal-size,46px) + (var(--arsenal-columns,2) - 1) * 5px);
-  display:flex;flex-flow:row wrap;justify-content:flex-end;align-content:flex-end;align-items:center;
-  gap:5px;padding:0;margin:0;border:0;background:transparent;box-shadow:none;
+  width:var(--arsenal-size,39.1px);
+  display:flex;flex-flow:column nowrap;justify-content:flex-end;align-items:center;
+  gap:var(--arsenal-gap,3px);padding:0;margin:0;border:0;background:transparent;box-shadow:none;
   pointer-events:none;touch-action:manipulation;
 }
 .stage #special-status .weapon-status{
-  width:var(--arsenal-size,46px);height:var(--arsenal-size,46px);
+  width:var(--arsenal-size,39.1px);height:var(--arsenal-size,39.1px);
   border-radius:5px;background:#1a2c3dd9;border-color:#7892a6a6;
   box-shadow:inset 0 -3px #101c2a99;pointer-events:none;
 }
@@ -380,8 +380,8 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 }
 .stage #special-status .weapon-status.is-manual.is-ready{background:#35556aee;outline:1px solid var(--weapon-color)}
 .stage #special-status .weapon-status.is-manual:active{transform:scale(.94)}
-.stage #special-status .weapon-count{font-size:10px;min-width:14px}
-.stage #special-status .weapon-status.is-manual::before{font-size:10px}
+.stage #special-status .weapon-count{font-size:9px;min-width:12px}
+.stage #special-status .weapon-status.is-manual::before{font-size:9px}
 .stage #special-status .weapon-status:not(.is-manual){opacity:.82}
 /* Supply Store — sandbox only; no real checkout or game wallet writes. */
 #store-open{color:#ffdc91}
@@ -429,7 +429,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 #system-map .orbit-node:disabled{opacity:.42}
 #system-map .orbit-planet{display:block;width:27px;height:27px;border-radius:50%;border:1px solid var(--world-color);background:radial-gradient(circle at 30% 25%,#e6f4ff99,var(--world-color) 20%,var(--world-dark) 65%,#080d18 96%);box-shadow:0 0 8px var(--world-color)}
 #system-map .orbit-node[data-cleared="true"] .orbit-planet{outline:2px solid #ffd16b;outline-offset:3px}
-#anomaly-status{display:block;font:600 9px system-ui;color:#ffd2a0;white-space:nowrap;margin-top:1px;line-height:1.05}#anomaly-status[hidden]{display:none}
+#anomaly-status{display:block;font:600 9px system-ui;color:#ffd2a0;white-space:nowrap;margin-top:1px;line-height:1.05}#anomaly-status[hidden]{display:none}#anomaly-status.overheated{color:#ff735b;font-weight:900}.stage #special-status .weapon-status.is-overheated{border-color:#ff735b;box-shadow:inset 0 0 10px #e754394f,0 0 6px #ff5b3e}
 #world-list{position:relative;display:grid;gap:12px;padding:12px 0 16px}
 #world-list:before{content:"";position:absolute;left:37px;top:24px;bottom:40px;border-left:2px dashed #6684a9;opacity:.6}
 .world-node{display:grid!important;grid-template-columns:58px 1fr 16px;align-items:center;gap:10px;text-align:left!important;padding:12px 8px!important;position:relative;border:1px solid var(--world-color)!important;background:linear-gradient(115deg,#182439,#0d1426)!important;white-space:normal!important}
@@ -447,7 +447,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <p>Defend five planets through 15 waves each, or play Endless.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V6.0</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V6.1</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -523,7 +523,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         </button>
           <button id="upgrade-piercing" type="button" hidden="">
           <svg class="upgrade-icon icon-main" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-4-4 4 4-4 4M8 6l4-2 3 4m0 8-3 4-4-2"></path></svg>
-          <strong>Main Cannon – Piercing Ammo</strong><span>Each cannon shot damages and passes through one Fragment or Metal Shard, even if it survives. The next enemy stops the shot.</span>
+          <strong>Main Cannon – Piercing Ammo</strong><span>Each cannon shot damages and passes through one ordinary asteroid, including armor, even if it survives. Bosses and active shields stop it. The next enemy stops the shot.</span>
         </button>
           </div>
         </section>
@@ -852,7 +852,8 @@ const names = Object.freeze({
     "splitting": "Giant Splitting Asteroid",
     "armoredBoss": "Giant Armored Asteroid",
     "magneticBoss": "Magnetic Boss",
-    "regeneratingBoss": "Regenerating Core"
+    "regeneratingBoss": "Regenerating Core",
+    "fireBoss": "Infernal Core"
   },
   "upgrades": {
     "speed": "Main Cannon – Rapid Fire",
@@ -999,13 +1000,20 @@ const campaignLength = 30;
 /* Planet Defense 6.0 */
 const worlds=[
  {id:'terra',name:'Terra',title:'First Contact',rule:'Standard orbital defense',intro:'Routine asteroid showers threaten our home. Defend the colony and investigate unusual debris.',outro:'The debris follows a pattern. A signal leads toward Inferno.',bosses:['giant','shielded','splitting'],weights:{fast:6,armored:2,split:2,fragment:2,metal:1},color:'#83caff'},
- {id:'inferno',name:'Inferno',title:'Firestorm',rule:'Sustained fire heats the main gun, slowing reload',intro:'The signal intensifies over the volcanic world. Comets and unstable rocks explode in chains.',outro:'The fragments carry a pulse that cannot be natural. Trace it to Cryos.',bosses:['giant','splitting','armoredBoss'],weights:{fast:3,comet:5,volatile:4,fragment:2,split:2},color:'#ff9c66'},
+ {id:'inferno',name:'Inferno',title:'Firestorm',rule:'Sustained fire overheats and temporarily disables the main gun',intro:'The signal intensifies over the volcanic world. Comets and unstable rocks explode in chains.',outro:'The fragments carry a pulse that cannot be natural. Trace it to Cryos.',bosses:['splitting','armoredBoss','fireBoss'],weights:{fast:3,comet:5,volatile:4,fragment:2,split:2},color:'#ff9c66'},
  {id:'cryos',name:'Cryos',title:'Frozen Orbit',rule:'Periodic cold fronts slow main-gun reload',intro:'Ice conceals armored and shielded threats. Their structure appears engineered.',outro:'The shielding responds to the signal. Its next source lies near Titan.',bosses:['shielded','splitting','armoredBoss'],weights:{fast:3,armored:5,split:4,metal:3,shieldRock:2,fragment:2},color:'#a5cfff'},
- {id:'titan',name:'Titan',title:'Gravity Well',rule:'Gravity disturbances bend incoming paths',intro:'An anomaly bends trajectories and pulls asteroids into magnetic clusters.',outro:'The anomaly is a relay. A dark world is transmitting commands.',bosses:['shielded','armoredBoss','magneticBoss'],weights:{fast:3,magnetic:4,zigzag:4,comet:3,fragment:2,metal:1},color:'#e4bc90'},
- {id:'nexus',name:'Nexus',title:'The Source',rule:'Heat, cold and gravity anomalies rotate',intro:'The formations are not random. Something on Nexus controls their adaptation and regeneration.',outro:'The controlling core is destroyed. The worlds are safe for now, but scattered threats remain in Endless.',bosses:['magneticBoss','armoredBoss','regeneratingBoss'],weights:{fast:3,adaptive:3,phaseRock:4,repairRock:3,shieldRock:2,volatile:2,magnetic:1,armored:2},color:'#c39aff'}
+ {id:'titan',name:'Titan',title:'Gravity Well',rule:'Gravity disturbances bend incoming paths',intro:'An anomaly bends trajectories and pulls asteroids into magnetic clusters.',outro:'The anomaly is a relay. A dark world is transmitting commands.',bosses:['armoredBoss','giant','magneticBoss'],weights:{fast:3,magnetic:4,zigzag:4,comet:3,fragment:2,metal:1},color:'#e4bc90'},
+ {id:'nexus',name:'Nexus',title:'The Source',rule:'Heat, cold and gravity anomalies rotate',intro:'The formations are not random. Something on Nexus controls their adaptation and regeneration.',outro:'The controlling core is destroyed. The worlds are safe for now, but scattered threats remain in Endless.',bosses:['magneticBoss','fireBoss','regeneratingBoss'],weights:{fast:3,adaptive:3,phaseRock:4,repairRock:3,shieldRock:2,volatile:2,magnetic:1,armored:2},color:'#c39aff'}
 ];
 const legacyExpedition={kind:'legacy',world:'terra',seed:0,pool:['terra'],skin:null,weapon:'standard'};
-let expedition={...legacyExpedition},mainHeat=0;
+let expedition={...legacyExpedition},mainHeat=0,mainOverheated=false,lastMainVolley=-Infinity;
+function resetMainHeat(){mainHeat=0;mainOverheated=false;lastMainVolley=-Infinity;}
+function coolMainHeat(dt){
+ if(activeAnomaly()!=='inferno'){resetMainHeat();return;}
+ if(mainOverheated||elapsed-lastMainVolley>.32*gameTempo){mainHeat=Math.max(0,mainHeat-dt/(2.2*gameTempo));if(mainOverheated&&mainHeat<=.35)mainOverheated=false;}
+}
+function registerMainVolley(){if(activeAnomaly()!=='inferno')return;lastMainVolley=elapsed;mainHeat=Math.min(1,mainHeat+.065);if(mainHeat>=1-1e-8){mainHeat=1;mainOverheated=true;}}
+
 function worldById(id){return worlds.find(w=>w.id===id)||worlds[0];}
 function worldProgress(p=loadResearchProfile()){return Object.fromEntries(worlds.map(w=>[w.id,Number.isInteger(p.worldProgress?.[w.id])?Math.min(3,Math.max(0,p.worldProgress[w.id])):0]));}
 function worldUnlocked(id,p=loadResearchProfile()){const i=worlds.findIndex(w=>w.id===id);return i===0||(i>0&&worldProgress(p)[worlds[i-1].id]>0);}
@@ -1060,7 +1068,7 @@ function applyExpeditionAppearance(){
  const skin=(expedition.kind==='legacy'?loadPlanetSkin():planetSkins.find(k=>k.id===expedition.skin))||planetSkins[0];
  if(planetSkin!==skin){planetSkin=skin;landscape=null;}
  activeWeaponSkin=weaponSkins.find(k=>k.id===expedition.weapon)||weaponSkins[0];
- mainHeat=0;
+ resetMainHeat();
 }
 function launchExpedition(kind,world='terra'){
  if(mode!=='ready'||!window.Phaser||typeof PlanetRenderer!=='function')return;
@@ -1906,21 +1914,22 @@ function makeSky(){
   return art;
 }
 
-function arsenalLayout(w,h,groundBottom){
-  // Keep the entire arsenal above the surface even in short landscape layouts.
-  // Reserve two columns in portrait, add columns only when necessary.
-  const gap=5,size=h<230?40:46;
+function arsenalLayout(w,h,groundBottom,count=10){
+  // One right-hand column, 15% smaller than the former 46/40 px controls.
+  // On unusually short displays, fit the currently visible arsenal without wrapping.
+  const gap=3,normal=(h<230?40:46)*.85;
   const bottom=Math.max(16,Math.min(Math.ceil(groundBottom+14),Math.floor(h*.38)));
-  const rows=Math.max(1,Math.floor((h-bottom-10+gap)/(size+gap)));
-  const availableColumns=Math.max(1,Math.floor((w-16+gap)/(size+gap)));
-  const columns=Math.min(availableColumns,Math.max(2,Math.ceil(10/rows)));
-  return {size,bottom,columns};
+  const size=Math.max(1,Math.min(normal,(h-bottom-8-gap*(Math.max(1,count)-1))/Math.max(1,count)));
+  return {size,bottom,columns:1,gap};
 }
+let lastArsenalCount=-1;
 function resizeArsenal(){
-  const layout=arsenalLayout(width,height,height-groundAt(gunX));
+  const count=Object.values(weaponIndicators).filter(i=>!i.node.hidden).length;
+  const layout=arsenalLayout(width,height,height-groundAt(gunX),Math.max(1,count));
   specialStatus.style.setProperty('--arsenal-size',layout.size+'px');
   specialStatus.style.setProperty('--arsenal-bottom',layout.bottom+'px');
-  specialStatus.style.setProperty('--arsenal-columns',String(layout.columns));
+  specialStatus.style.setProperty('--arsenal-gap',layout.gap+'px');
+  lastArsenalCount=count;
 }
 function resize() {
   const rect = canvas.getBoundingClientRect();
@@ -1947,14 +1956,6 @@ function resize() {
       item.y *= sy;
       item.vx *= sx;
       item.vy *= sy;
-    }
-    for (const shot of shots) {
-      if (!shot.insideFragment || !shot.piercedThrough.hit) continue;
-      const item = shot.piercedThrough;
-      const fixed = shot.destroyedFragmentCenter ??= {x: item.x, y: item.y, size: item.size};
-      fixed.x *= sx;
-      fixed.y *= sy;
-      fixed.size *= unit / oldUnit;
     }
     for (const item of asteroids) {
       item.size *= unit / oldUnit;
@@ -1984,7 +1985,7 @@ const rockTextureCache=new Map();
 function artRGB(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)];}
 function artShade(hex,f,offset=0){return 'rgb('+artRGB(hex).map(v=>Math.max(0,Math.min(255,Math.round(v*f+offset)))).join(',')+')';}
 function rockTexture(item,type){
-  const k=item.regeneratingBoss?'regenerating':item.magneticBoss?'magnetic':item.armoredBoss?'armored':item.kind;
+  const k=item.fireBoss?'volatile':item.regeneratingBoss?'regenerating':item.magneticBoss?'magnetic':item.armoredBoss?'armored':item.kind;
   const variant=Math.abs(Math.floor(item.twist*100))%5,key=k+':'+variant+(item.kind==='boss'?':large':'');
   if(rockTextureCache.has(key))return rockTextureCache.get(key);
   const seed=variant*19+Object.keys(asteroidTypes).indexOf(k)*31;
@@ -2093,7 +2094,7 @@ function rock(item) {
   ctx.save();
   if(phaseActive(item))ctx.globalAlpha=.35;
   const size = item.size;
-  const type = asteroidTypes[item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind];
+  const type = asteroidTypes[item.fireBoss?'volatile':item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind];
   drawFlightCue(item);
   if (item.frozenUntil > elapsed) {
     circle(item.x, item.y, size * 1.22, '#8eeaff40');
@@ -2162,7 +2163,7 @@ function rock(item) {
     if(!reducedMotion){for(let j=0;j<3;j++)artArc(0,0,size*.44,size*.44,elapsed*1.8+j*TAU/3,elapsed*1.8+j*TAU/3+.8,'#a9f77e',1.4);}
   }
   if(item.kind==='shieldRock'){ctx.strokeStyle='#a2d1ff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,-size*.57);ctx.lineTo(size*.5,-size*.28);ctx.lineTo(size*.35,size*.3);ctx.lineTo(0,size*.58);ctx.lineTo(-size*.35,size*.3);ctx.lineTo(-size*.5,-size*.28);ctx.closePath();ctx.stroke();}
-  if(item.kind==='volatile'){ctx.strokeStyle='#ffcb72';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-size*.65,-size*.35);ctx.lineTo(-size*.12,-size*.12);ctx.lineTo(-size*.35,size*.2);ctx.lineTo(size*.5,size*.55);ctx.moveTo(-size*.12,-size*.12);ctx.lineTo(size*.55,-size*.5);ctx.stroke();circle(0,0,size*.21,'#ffd26e');}
+  if(item.kind==='volatile'||item.fireBoss){ctx.strokeStyle='#ffcb72';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-size*.65,-size*.35);ctx.lineTo(-size*.12,-size*.12);ctx.lineTo(-size*.35,size*.2);ctx.lineTo(size*.5,size*.55);ctx.moveTo(-size*.12,-size*.12);ctx.lineTo(size*.55,-size*.5);ctx.stroke();circle(0,0,size*.21,'#ffd26e');}
   if(item.kind==='repairRock'){ctx.fillStyle='#bcff9c';ctx.fillRect(-size*.13,-size*.52,size*.26,size*1.04);ctx.fillRect(-size*.52,-size*.13,size*1.04,size*.26);}
   if(item.kind==='phaseRock'){ctx.strokeStyle='#e2c7ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-size*.6,-size*.2);ctx.lineTo(size*.6,-size*.2);ctx.moveTo(-size*.45,size*.25);ctx.lineTo(size*.45,size*.25);ctx.stroke();}
   if(item.kind==='adaptive'){ctx.strokeStyle='#f3d9ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,-size*.72);ctx.lineTo(size*.52,0);ctx.lineTo(0,size*.72);ctx.lineTo(-size*.52,0);ctx.closePath();ctx.moveTo(0,-size*.72);ctx.lineTo(0,size*.72);ctx.stroke();}
@@ -2378,14 +2379,14 @@ function drawGun(){
   artBase(29,weaponPaint('#3f657a','metal'),weaponPaint('#172f45','dark'),weaponPaint('#6f9cb5','edge'),weaponPaint('#91f6db','accent'));
   artPoly([[-19,7],[-20,-7],[-13,-13],[13,-13],[20,-7],[19,7]],weaponPaint('#38566b','metal'),weaponPaint('#7ba8bc','edge'));
   artLine([[-19,3],[-12,-11]],'#a3bdc9',3);artLine([[19,3],[12,-11]],'#a3bdc9',3);
-  const recoil=artRecoil(nextShot,mainReload())*2.7;
+  const recoil=mainOverheated?0:artRecoil(nextShot,mainReload())*2.7;
   ctx.save();ctx.rotate(aim);
   for(const [barrel,spread] of mainBarrels[mainShots-1]){
     ctx.save();ctx.translate(-recoil,barrel);ctx.rotate(mainBarrelAngle(spread)-aim);
     const t=mainShots===1?12:7;
     artBox(0,-t/2,30,t,weaponPaint('#a5cfdf','edge'),weaponPaint('#2f4d65','dark'),'#8caebe');
     artBox(6,-t/2-1,10,t+2,weaponPaint('#618ca3','metal'),weaponPaint('#385970','dark'),'#789bb1');
-    artLine([[16,-t/2+2],[23,-t/2+2]],weaponPaint('#91f6db','accent'),1.4);
+    artLine([[16,-t/2+2],[23,-t/2+2]],mainHeat>.65?'#ff8b38':weaponPaint('#91f6db','accent'),mainHeat>.65?2.5:1.4);
     artBox(23,-t/2-1,7,t+2,weaponPaint('#a4bac6','edge'),weaponPaint('#304651','dark'),'#b8ced8');
     artBox(27,-t/2,2.1,t,weaponPaint('#a1f3db','accent'),'#387d7e');
     artLine([[30,-t/2+1],[30,t/2-1]],'#14242e',1.8);
@@ -2828,10 +2829,11 @@ const shieldParts = Array.from(shieldHud.querySelectorAll('i'));
 let displayedChargeProgress = -1;
 function showSpecials(){
   const anomaly=activeAnomaly(),node=document.getElementById('anomaly-status');
-  const label=anomaly==='inferno'?'Heat '+Math.round(mainHeat*100)+'%':anomaly==='cryos'?(Math.floor(elapsed/(6*gameTempo))%2===1?'Cold front':'Cold clear'):anomaly==='titan'?'Gravity shift':'';
-  if(node.textContent!==label)node.textContent=label;node.hidden=!label;
+  const label=anomaly==='inferno'?(mainOverheated?'OVERHEAT ':'Heat ')+Math.round(mainHeat*100)+'%':anomaly==='cryos'?(Math.floor(elapsed/(6*gameTempo))%2===1?'Cold front':'Cold clear'):anomaly==='titan'?'Gravity shift':'';
+  if(node.textContent!==label)node.textContent=label;node.hidden=!label;node.classList.toggle('overheated',mainOverheated&&anomaly==='inferno');
   if(specialStatus.hidden){specialStatus.hidden=false;arena.classList.add('has-specials');}
-  updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,piercing?'Piercing Ammo active':'');
+  updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,mainOverheated?'OVERHEATED · Cooling':piercing?'Piercing Ammo active':'',mainOverheated?false:null);
+  weaponIndicators.main.node.classList.toggle('is-overheated',mainOverheated);
   weaponIndicators.main.node.classList.toggle('has-piercing',piercing);
   updateWeaponIndicator('rocket',weaponName('rocket'),nextRocketAt,rocketInterval*researchCooldownFactor(),rocketCount);
   const turretTimes=turrets.map(t=>t.nextShotAt);
@@ -2841,6 +2843,7 @@ function showSpecials(){
   for(const [kind,readyAt,count] of [['mortar',mortarAt,1],['slow',slowAt,1],['freeze',freezeAt,tech.freezeDouble?2:1],['repel',repelAt,1]])updateWeaponIndicator(kind,weaponName(kind),readyAt,cooldown(kind),count);
   updateWeaponIndicator('plasma',weaponName('plasma'),plasmaAt,cooldown('plasma'),tech.plasmaDual?2:1);
   updateWeaponIndicator('nanobots',weaponName('nanobots'),nanobotsAt,cooldown('nano'));
+  if(Object.values(weaponIndicators).filter(i=>!i.node.hidden).length!==lastArsenalCount)resizeArsenal();
   const charges=shieldCharges(),due=tech.shieldDue[0],capacity=shieldCapacity();
   if (shieldHud.hidden === tech.forceField) shieldHud.hidden = !tech.forceField;
   if(tech.forceField){
@@ -3013,6 +3016,7 @@ function beginWave(savedKinds=null) {
     armoredBoss: bossName('armoredBoss'),
     magneticBoss: bossName('magneticBoss') + ' • Destroy its escorts',
     regeneratingBoss: bossName('regeneratingBoss') + ' • Freeze to stop regeneration',
+    fireBoss: bossName('fireBoss') + ' • Accelerates and releases volatile rocks',
     splitOnly: 'Splitting Asteroid Mix',
     mixed: 'Mixed Asteroids',
     sides: 'Two-Sided Attack'
@@ -3044,7 +3048,7 @@ function beginWave(savedKinds=null) {
   turrets.forEach((turret, index) => {
     turret.nextShotAt = elapsed + Math.min(.38,turretInterval*.5) + index*turretInterval*.5;
   });
-  const theme=themeFor(wave);mainHeat=0;waveNote.textContent = (expedition.kind==='legacy'?'':theme.name+' · ')+(titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`)+(expedition.kind==='campaign'&&wave===1?' · '+theme.rule:'');
+  const theme=themeFor(wave);resetMainHeat();waveNote.textContent = (expedition.kind==='legacy'?'':theme.name+' · ')+(titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`)+(expedition.kind==='campaign'&&wave===1?' · '+theme.rule:'');
   waveNoteUntil = elapsed + 4 * gameTempo;
   waveNote.hidden = false;
   saveCheckpoint('next');
@@ -3267,6 +3271,13 @@ function makeAsteroid(kind, position = {}) {
     if (wave === 20) durability = 50;
     if (position.magneticBoss) durability = 60;
     if (position.regeneratingBoss) durability = 80;
+    if(expedition.kind!=='legacy'){
+      const stage=Math.min(3,Math.max(1,Math.floor(wave/5)));
+      if(position.armoredBoss)durability=20+stage*5;
+      if(position.magneticBoss)durability=18+stage*9;
+      if(position.regeneratingBoss)durability=54;
+      if(position.fireBoss)durability=18+stage*5;
+    }
     durability = roundHP(durability * 1.2);
   }
   if(expedition.kind!=='legacy'){const tier=worlds.indexOf(themeFor(wave));const factor=1+tier*.10+(expedition.kind==='endless'?Math.max(0,wave-30)*.012:0);durability=roundHP(durability*factor);}
@@ -3343,9 +3354,11 @@ function addWaveAsteroid() {
       vy: height * asteroidTypes.boss.speed,
       armoredBoss: waveProfile === 'armoredBoss',
       magneticBoss: waveProfile === 'magneticBoss',
-      regeneratingBoss: waveProfile === 'regeneratingBoss'
+      regeneratingBoss: waveProfile === 'regeneratingBoss',
+      fireBoss: waveProfile === 'fireBoss'
     });
     if (core.regeneratingBoss) core.vy = height * .095;
+    if (core.fireBoss) core.vy=height*.105;
     asteroids.push(core);
     if (core.magneticBoss) {
       // Count the three escorts as part of the wave's spawn budget.
@@ -3384,6 +3397,7 @@ function magneticSplits(item) {
 
 function splitAsteroid(item) {
   if (item.regeneratingBoss) return [];
+  if(item.fireBoss)return [-1.5,-.5,.5,1.5].map((side,i)=>makeAsteroid(i===0||i===3?'volatile':'fragment',{x:Math.max(6,Math.min(width-6,item.x+side*item.size*.68)),y:item.y-item.size*.60,vx:item.vx+side*width*.16,vy:height*.21}));
   if (isMagnetic(item)) {
     if (!magneticSplits(item)) return [];
     return [-1,0,1].map(side => makeAsteroid('fragment', {
@@ -3424,11 +3438,11 @@ function splitAsteroid(item) {
 function mainReload() { const anomaly=activeAnomaly();const cold=anomaly==='cryos'&&Math.floor(elapsed/(6*gameTempo))%2===1;return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor()*(cold?1.32:1)*(anomaly==='inferno'?1+mainHeat*.40:1); }
 
 function fire(frameTime = 0) {
-  if (elapsed < nextShot) return;
+  if (elapsed < nextShot || (activeAnomaly()==='inferno'&&mainOverheated)) return;
   // Carry fractional frame time between volleys only while firing continuously.
   const due = nextShot >= elapsed - frameTime - 1e-8 ? nextShot : elapsed;
   nextShot = due + mainReload();
-  if(activeAnomaly()==='inferno')mainHeat=Math.min(1,mainHeat+.075);
+  registerMainVolley();
   const speed = Math.max(unit * 1.75, height * 1.65);
   for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
     const side = barrel * gunScale();
@@ -3732,7 +3746,7 @@ function advanceBodyMotion(item,dt,startTime,slowFactor){
   const pushDt=Math.min(dt,Math.max(0,(item.repelUntil??0)-startTime));
   if(pushDt>0)item.y-=(item.repelVelocity||0)*pushDt;
   const remaining=(dt-pushDt)*slowFactor*enemyTempo();
-  if(item.kind==='comet')Object.assign(item,cometMotion(item,remaining));
+  if(item.kind==='comet'||item.fireBoss)Object.assign(item,cometMotion(item,remaining));
   else item.y+=item.vy*remaining;
   if((item.x<item.size&&item.vx<0)||(item.x>width-item.size&&item.vx>0)){
     item.x=Math.max(item.size,Math.min(width-item.size,item.x));
@@ -4028,7 +4042,7 @@ function updateEnemyAbilities(dt){
 }
 function damageAsteroid(item, damage, fragments, source='environment') {
   if(!enemyHasEntered(item)||item.hit||item.anchor?.hit)return;
-  const glow = asteroidTypes[item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind].glow;
+  const glow = asteroidTypes[item.fireBoss?'volatile':item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind].glow;
   if (source!=='shieldImpact'&&bossShielded(item)) {
     burst(item.x, item.y, asteroidTypes.orbiter.glow, item.size, 5);
     playSound('armor');
@@ -4397,34 +4411,17 @@ function impactMortar(target,fragments,strength){
   }
 }
 
-// Keep the bullet in flight. Resume collisions only after it exits the first
-// fragment, using both trajectories over this frame.
-function fragmentExitTime(shot, dt, from = 0) {
-  if (!shot.insideFragment) return from;
-  const item = shot.piercedThrough;
-  const fixed = shot.destroyedFragmentCenter;
-  const dx = shot.vx * dt - (item.hit ? 0 : item.stepX ?? item.vx * dt);
-  const dy = shot.vy * dt - (item.hit ? 0 : item.stepY ?? item.vy * dt);
-  const x = shot.x - (fixed?.x ?? item.x) - dx * (1 - from);
-  const y = shot.y - (fixed?.y ?? item.y) - dy * (1 - from);
-  const radius = Math.max(7, (fixed?.size ?? item.size) * 1.1);
-  const c = x*x + y*y - radius*radius;
-  let exit = from;
-  if (c <= 1e-6) {
-    const speedSquared = dx*dx + dy*dy;
-    if (!speedSquared) return null;
-    const dot = x*dx + y*dy;
-    exit += Math.max(0, (-dot + Math.sqrt(Math.max(0, dot*dot - speedSquared*c))) / speedSquared);
-    if (exit > 1) return null;
-  }
-  shot.insideFragment = false;
-  return exit;
+// A piercing shot ignores the first penetrated body's identity for its remaining flight.
+// Do not delay the next collision until the exit: overlapping enemies must still be hit.
+function piercingBlocked(item){
+  return item.kind==='boss'||item.kind==='orbiter'||!!item.anchor||!!bossShielded(item)||(item.personalShield||0)>0;
 }
 function firstImpact(shot,dt,from=0){
   let target=null,earliest=Infinity;
   for(const item of asteroids){
     if(!enemyHasEntered(item)||item.hit||item.anchor?.hit||phaseActive(item)||item===shot.phasedThrough||item===shot.piercedThrough)continue;
-    const time=impactTime(shot,item,dt,undefined,from);
+    const radius=shot.kind==='main'&&shot.piercing?(bossShielded(item)?item.size*1.49:(item.personalShield||0)>0?item.size*1.3:undefined):undefined;
+    const time=impactTime(shot,item,dt,radius,from);
     if(time>=earliest)continue;
     target=item;earliest=time;
   }
@@ -4522,9 +4519,7 @@ function freezeEnemy(item,duration){
 }
 function hitWithShot(shot,dt,fragments){
   if(shot.hit)return;
-  const start=fragmentExitTime(shot,dt);
-  if(start===null)return;
-  let collision=firstImpact(shot,dt,start);
+  let collision=firstImpact(shot,dt,0);
   if(!collision)return;
   let {item,time}=collision;
   if(shot.kind==='freeze'){
@@ -4540,26 +4535,13 @@ function hitWithShot(shot,dt,fragments){
     return;
   }
   const source=shot.kind==='cluster'?'rocket':shot.kind||'main';
-  if(source==='main'&&(shot.piercesRemaining??Number(Boolean(shot.piercing)))>0&&isSmallFragment(item)&&!bossShielded(item)){
-    // Consume a penetration, NOT the bullet. The fragment may survive.
-    // Its object identity remains excluded for the full lifetime of the bullet.
+  if(source==='main'&&(shot.piercesRemaining??Number(Boolean(shot.piercing)))>0&&!piercingBlocked(item)){
     shot.piercesRemaining=0;
     shot.piercedThrough=item;
-    shot.insideFragment=true;
     damageAsteroid(item,shot.damage,fragments,'main');
-    if (item.hit) {
-      shot.destroyedFragmentCenter = {
-        x: item.x - (item.stepX ?? item.vx * dt) * (1 - time),
-        y: item.y - (item.stepY ?? item.vy * dt) * (1 - time),
-        size: item.size
-      };
-    }
     const x=shot.x-shot.vx*dt*(1-time),y=shot.y-shot.vy*dt*(1-time);
     burst(x,y,'255,226,125',Math.max(5,item.size*.75),7);
-    // Continue through the entire first fragment before testing the next enemy.
-    const exit=fragmentExitTime(shot,dt,time);
-    if(exit===null)return;
-    collision=firstImpact(shot,dt,exit);
+    collision=firstImpact(shot,dt,time);
     if(!collision)return;
     item=collision.item;
   }
@@ -4675,7 +4657,7 @@ function update(dt) {
   const previousPoints = points;
   const previousHealth = health;
   elapsed += dt;
-  mainHeat=Math.max(0,mainHeat-dt/(4*gameTempo));
+  coolMainHeat(dt);
   rechargeShield();
   updateNanobots();
   pulse = Math.max(0, pulse - dt * 2);
@@ -4740,7 +4722,7 @@ function update(dt) {
     playSound('impact');
     if (canVibrate && vibration.checked) navigator.vibrate(major ? 140 : 65);
     waveTookDamage = true;
-    const damage = major ? ((expedition.kind!=='endless'&&wave===15) ? health : (item.regeneratingBoss ? 7 : item.magneticBoss ? 6 : item.armoredBoss ? 5 : 4)) :
+    const damage = major ? ((expedition.kind!=='endless'&&wave===15) ? health : (item.regeneratingBoss ? 7 : item.magneticBoss ? 6 : item.fireBoss ? 5 : item.armoredBoss ? 5 : 4)) :
       (item.kind==='volatile'?4:['metal','magnetic','adaptive','repairRock'].includes(item.kind)?3:['armored','split','comet','shieldRock','phaseRock'].includes(item.kind)?2:1);
     markImpact(item.x, surface, '#ffb09d', `Planet −${Math.min(health, damage)}`);
     planetHitUntil = elapsed + impactDuration;
