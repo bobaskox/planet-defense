@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e1a">
 <meta name="description" content="Defend a planet from falling asteroids. Aim the cannon and upgrade your defenses.">
-<title>Planet Defense 5.5</title>
+<title>Planet Defense 6.0</title>
 <style>
 :root {
   color-scheme: dark;
@@ -423,6 +423,13 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 .skin-card strong{font-size:14px;color:#e4edf7}.skin-card small{font-size:10px;color:#a6bfd3}.skin-choice{font:700 11px/1.3 system-ui;color:var(--skin-air)}
 
 #campaign-map{width:min(94vw,480px);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+#system-map{position:relative;height:184px;overflow:hidden;border:1px solid #375270;border-radius:9px;background:radial-gradient(ellipse at 15% 50%,#26354955,#070c18 65%);margin:10px 0}
+#system-map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#system-map .orbit-node{position:absolute;transform:translate(-50%,-50%);width:45px;height:53px;min-height:0!important;padding:0!important;border:0!important;background:none!important;display:grid;place-items:center;gap:3px;color:#cce0f7;font-size:9px}
+#system-map .orbit-node:disabled{opacity:.42}
+#system-map .orbit-planet{display:block;width:27px;height:27px;border-radius:50%;border:1px solid var(--world-color);background:radial-gradient(circle at 30% 25%,#e6f4ff99,var(--world-color) 20%,var(--world-dark) 65%,#080d18 96%);box-shadow:0 0 8px var(--world-color)}
+#system-map .orbit-node[data-cleared="true"] .orbit-planet{outline:2px solid #ffd16b;outline-offset:3px}
+#anomaly-status{display:block;font:600 9px system-ui;color:#ffd2a0;white-space:nowrap;margin-top:1px;line-height:1.05}#anomaly-status[hidden]{display:none}
 #world-list{position:relative;display:grid;gap:12px;padding:12px 0 16px}
 #world-list:before{content:"";position:absolute;left:37px;top:24px;bottom:40px;border-left:2px dashed #6684a9;opacity:.6}
 .world-node{display:grid!important;grid-template-columns:58px 1fr 16px;align-items:center;gap:10px;text-align:left!important;padding:12px 8px!important;position:relative;border:1px solid var(--world-color)!important;background:linear-gradient(115deg,#182439,#0d1426)!important;white-space:normal!important}
@@ -440,7 +447,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <p>Defend the planet through 30 waves.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V5.5</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V6.0</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -464,7 +471,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
       <div class="hud">
         <div class="metric"><span>Score</span><output id="points" aria-live="off">0</output></div>
         <div class="metric"><span>Best</span><output id="record" aria-live="off">0</output></div>
-        <div class="metric"><span id="wave-mode">Wave</span><output id="wave" aria-live="off">1</output></div>
+        <div class="metric"><span id="wave-mode">Wave</span><output id="wave" aria-live="off">1</output><small id="anomaly-status" hidden></small></div>
         <div class="metric planet-metric"><div class="planet-label"><span>Planet HP</span><output id="planet-hp">10/10</output></div><div id="shield-hud" role="img" aria-label="Force Field: 2 of 2 charges" hidden><span class="shield-label"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5 14 4v4.5c0 3-3.4 5.2-6 6-2.6-.8-6-3-6-6V4z" fill="#284c69" stroke="#9cdfff" stroke-width="1.2"/><path d="m8 4 3.4 1.5v3L8 11l-3.4-2.5v-3z" fill="#79caff"/></svg><b id="shield-count">2/2</b></span><i></i><i></i></div><div id="integrity" role="img" aria-label="Planet health 10 of 10"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
       </div>
       <div class="arena-buttons">
@@ -714,7 +721,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         </section>
       </div>
     </dialog>
-    <dialog id="campaign-map" aria-labelledby="campaign-map-title"><h2 id="campaign-map-title">Planetary Campaign</h2><p id="campaign-total"></p><p>Defend five worlds. Earn 1 star for victory, 2 for ending with at least 5 HP, 3 for taking no planet damage in all 15 waves. Three stars unlock a world variant.</p><div id="world-list"></div><button id="campaign-close" class="secondary" type="button">Back</button></dialog>
+    <dialog id="campaign-map" aria-labelledby="campaign-map-title"><h2 id="campaign-map-title">Planetary Campaign</h2><p id="campaign-total"></p><p>Defend five worlds. Earn 1 star for victory, 2 for ending with at least 5 HP, 3 for taking no planet damage in all 15 waves. Three stars unlock a world variant.</p><div id="system-map" aria-label="Interactive planetary system map"></div><div id="world-list"></div><button id="campaign-close" class="secondary" type="button">Back</button></dialog>
 <dialog id="victory-dialog" aria-labelledby="victory-title" aria-describedby="victory-summary">
       <h2 id="victory-title">Planet Saved!</h2>
       <p id="victory-summary"></p>
@@ -1009,6 +1016,7 @@ function themeFor(n,c=expedition){
  if(c.kind!=='endless')return worlds[0];
  const block=Math.floor((n-1)/5),pool=c.pool;
  if(!block)return worlds[0];
+ if(c.themeVersion===2){const cycle=Math.floor((block-1)/pool.length),order=pool.slice();let random=(c.seed^Math.imul(cycle+1,0x9e3779b9))>>>0;for(let i=order.length-1;i>0;i--){random=(Math.imul(random,1664525)+1013904223)>>>0;const j=random%(i+1);[order[i],order[j]]=[order[j],order[i]];}return worldById(order[(block-1)%pool.length]);}
  return worldById(pool[((c.seed>>>0)%pool.length+block-1)%pool.length]);
 }
 function activeAnomaly(n=wave,c=expedition){if(c.kind==='legacy')return 'terra';const id=themeFor(n,c).id;return id==='nexus'?['inferno','cryos','titan'][Math.floor((n-1)/5)%3]:id;}
@@ -1045,7 +1053,7 @@ function makeExpedition(kind,world='terra'){
  const choices=loadCosmeticChoices(),p=loadResearchProfile();
  const skin=kind==='campaign'?planetSkins.find(k=>k.id===choices.worlds?.[world]&&k.world===world&&cosmeticOwned(k,p))||planetSkins.find(k=>k.id===world):planetSkins.find(k=>k.id===choices.endless&&cosmeticOwned(k,p))||planetSkins[0];
  const weapon=weaponSkins.find(k=>k.id===choices.weapon&&cosmeticOwned(k,p))||weaponSkins[0];
- return {kind,world,seed:Math.floor(Math.random()*4294967296),pool:availableThemes(p),skin:skin.id,weapon:weapon.id};
+ return {kind,world,themeVersion:2,seed:Math.floor(Math.random()*4294967296),pool:availableThemes(p),skin:skin.id,weapon:weapon.id};
 }
 function applyExpeditionAppearance(){planetSkin=(expedition.kind==='legacy'?loadPlanetSkin():planetSkins.find(k=>k.id===expedition.skin))||planetSkins[0];activeWeaponSkin=weaponSkins.find(k=>k.id===expedition.weapon)||weaponSkins[0];landscape=null;mainHeat=0;}
 function launchExpedition(kind,world='terra'){
@@ -1059,6 +1067,14 @@ function renderCampaignMap(){
  const p=loadResearchProfile(),progress=worldProgress(p),list=document.getElementById('world-list');
  document.getElementById('campaign-total').textContent=Object.values(progress).reduce((a,b)=>a+b,0)+' / 15 stars · '+Object.values(progress).filter(n=>n>0).length+' / 5 worlds defended';
  list.replaceChildren();
+ const map=document.getElementById('system-map'),positions=[[19,68],[34,31],[51,70],[69,32],[86,65]];
+ map.innerHTML='<svg viewBox="0 0 340 184" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="campaign-sun"><stop stop-color="#fff5c8"/><stop offset=".55" stop-color="#ffad52"/><stop offset="1" stop-color="#a8412d"/></radialGradient></defs><g fill="none" stroke="#607da1" opacity=".27">'+[38,66,100,136,172].map(r=>'<ellipse cx="9" cy="93" rx="'+r*1.83+'" ry="'+r*.58+'"/>').join('')+'</g><circle cx="7" cy="93" r="15" fill="url(#campaign-sun)"/><polyline points="'+positions.map(([x,y])=>x*3.4+','+y*1.84).join(' ')+'" fill="none" stroke="#a9c5eb" stroke-width="1.5" stroke-dasharray="4 5"/></svg>';
+ for(const [i,w] of worlds.entries()){
+   const node=document.createElement('button');node.type='button';node.className='orbit-node';node.disabled=!worldUnlocked(w.id,p);node.dataset.cleared=String(progress[w.id]>0);
+   node.style.left=positions[i][0]+'%';node.style.top=positions[i][1]+'%';node.style.setProperty('--world-color',w.color);node.style.setProperty('--world-dark',planetSkins.find(k=>k.id===w.id).shadow);
+   node.setAttribute('aria-label',w.name+' '+progress[w.id]+' of 3 stars');node.innerHTML='<span class="orbit-planet" aria-hidden="true"></span><span>'+w.name+'</span>';
+   node.addEventListener('click',()=>launchExpedition('campaign',w.id));map.append(node);
+ }
  for(const [i,w] of worlds.entries()){
    const button=document.createElement('button'),stars=progress[w.id],unlocked=worldUnlocked(w.id,p),r=modeRecord({kind:'campaign',world:w.id});
    button.type='button';button.className='world-node secondary';button.disabled=!unlocked;
@@ -1386,7 +1402,8 @@ function registerStatisticsRun(id){
   if(!id)return;
   const s=loadStatistics();
   if(s.active?.id===id){lifetime=s;return;}
-  saveStatistics({...s,runs:s.runs+1,active:{id,progress:zeroMission()}});
+  const key=expedition.kind,entry=s.byMode?.[key]||{runs:0,totals:zeroMission()};
+  saveStatistics({...s,runs:s.runs+1,byMode:{...s.byMode,[key]:{...entry,runs:entry.runs+1}},active:{id,progress:zeroMission()}});
 }
 function missionSnapshot(){return {kills:missionKills,bosses:missionBosses,waves:missionWaves,perfect:missionPerfect,seconds:Math.max(0,Math.floor(elapsed/gameTempo)-missionTimeBase)};}
 function recordStatistics(){
@@ -1394,8 +1411,9 @@ function recordStatistics(){
   const s=loadStatistics();
   if(s.active?.id!==researchRunId)return;
   const m=missionSnapshot(),p=s.active.progress,totals={...s.totals},progress={...p};
-  for(const k of Object.keys(totals)){totals[k]+=Math.max(0,m[k]-p[k]);progress[k]=Math.max(p[k],m[k]);}
-  saveStatistics({...s,bestWave:Math.max(s.bestWave,wave),totals,active:{id:researchRunId,progress}});
+  const key=expedition.kind,entry=s.byMode?.[key]||{runs:0,totals:zeroMission()},modeTotals={...entry.totals};
+  for(const k of Object.keys(totals)){const delta=Math.max(0,m[k]-p[k]);totals[k]+=delta;modeTotals[k]+=delta;progress[k]=Math.max(p[k],m[k]);}
+  saveStatistics({...s,bestWave:Math.max(s.bestWave,wave),totals,byMode:{...s.byMode,[key]:{...entry,totals:modeTotals}},active:{id:researchRunId,progress}});
 }
 function trackWaveReached(){
   recordExpedition();const s=loadStatistics();if(s.active?.id===researchRunId&&wave>s.bestWave)saveStatistics({...s,bestWave:wave});
@@ -1409,13 +1427,13 @@ function reportCells(id,values){
   for(const [label,value] of values){const cell=document.createElement('div'),name=document.createElement('span'),number=document.createElement('strong');cell.className='report-cell';name.textContent=label;number.textContent=value;cell.append(name,number);grid.append(cell);}
 }
 function renderMission(){
-  reportCells('mission-grid',[['Wave reached',wave],['Score',points],['Enemies destroyed',missionKills],['Bosses defeated',missionBosses],['Perfect waves',missionPerfect],['Survival time',formatMissionTime(Math.floor(elapsed/gameTempo))]]);
+  reportCells('mission-grid',[['Mission',expeditionLabel()],['Wave reached',wave],['Score',points],['Enemies destroyed',missionKills],['Bosses defeated',missionBosses],['Perfect waves',missionPerfect],['Survival time',formatMissionTime(Math.floor(elapsed/gameTempo))]]);
   document.getElementById('mission-stardust').textContent=currentRunEarned()+' ✦';
 }
 function renderStatistics(){
   lifetime=loadStatistics();researchProfile=loadResearchProfile();
   const t=lifetime.totals;
-  reportCells('statistics-grid',[['Runs started',lifetime.runs],['Best wave',lifetime.bestWave||'—'],['Endless best score',modeRecord({kind:'endless'}).score],['Endless best wave',modeRecord({kind:'endless'}).wave||'—'],['Campaign stars',Object.values(worldProgress()).reduce((a,b)=>a+b,0)+'/15'],['Enemies destroyed',t.kills],['Bosses defeated',t.bosses],['Waves cleared',t.waves],['Perfect waves',t.perfect],['Time in battle',formatMissionTime(t.seconds)],['Stardust earned',lifetimeStardust()],['Stardust balance',researchProfile.balance]]);
+  reportCells('statistics-grid',[['Runs started',lifetime.runs],['Best wave',lifetime.bestWave||'—'],['Endless best score',modeRecord({kind:'endless'}).score],['Endless best wave',modeRecord({kind:'endless'}).wave||'—'],['Campaign stars',Object.values(worldProgress()).reduce((a,b)=>a+b,0)+'/15'],['Campaign runs',lifetime.byMode?.campaign?.runs||0],['Campaign waves cleared',lifetime.byMode?.campaign?.totals?.waves||0],['Endless runs',lifetime.byMode?.endless?.runs||0],['Endless waves cleared',lifetime.byMode?.endless?.totals?.waves||0],['Enemies destroyed',t.kills],['Bosses defeated',t.bosses],['Waves cleared',t.waves],['Perfect waves',t.perfect],['Time in battle',formatMissionTime(t.seconds)],['Stardust earned',lifetimeStardust()],['Stardust balance',researchProfile.balance]]);
 }
 function showPlayfield(){
   document.body.classList.remove('menu-active');document.getElementById('main-menu').hidden=true;arena.hidden=false;
@@ -2798,6 +2816,9 @@ const shieldCount = document.getElementById('shield-count');
 const shieldParts = Array.from(shieldHud.querySelectorAll('i'));
 let displayedChargeProgress = -1;
 function showSpecials(){
+  const anomaly=activeAnomaly(),node=document.getElementById('anomaly-status');
+  const label=anomaly==='inferno'?'Heat '+Math.round(mainHeat*100)+'%':anomaly==='cryos'?(Math.floor(elapsed/(6*gameTempo))%2===1?'Cold front':'Cold clear'):anomaly==='titan'?'Gravity shift':'';
+  if(node.textContent!==label)node.textContent=label;node.hidden=!label;
   if(specialStatus.hidden){specialStatus.hidden=false;arena.classList.add('has-specials');}
   updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,piercing?'Piercing Ammo active':'');
   weaponIndicators.main.node.classList.toggle('has-piercing',piercing);
