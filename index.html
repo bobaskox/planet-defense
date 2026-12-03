@@ -444,7 +444,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 <main>
   <header>
     <h1>Planet Defense</h1>
-    <p>Defend the planet through 30 waves.</p>
+    <p>Defend five planets through 15 waves each, or play Endless.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
     <div class="menu-top"><span>FLIGHT CONTROL / V6.0</span><strong id="menu-balance">✦ 0</strong></div>
@@ -721,7 +721,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         </section>
       </div>
     </dialog>
-    <dialog id="campaign-map" aria-labelledby="campaign-map-title"><h2 id="campaign-map-title">Planetary Campaign</h2><p id="campaign-total"></p><p>Defend five worlds. Earn 1 star for victory, 2 for ending with at least 5 HP, 3 for taking no planet damage in all 15 waves. Three stars unlock a world variant.</p><div id="system-map" aria-label="Interactive planetary system map"></div><div id="world-list"></div><button id="campaign-close" class="secondary" type="button">Back</button></dialog>
+
 <dialog id="victory-dialog" aria-labelledby="victory-title" aria-describedby="victory-summary">
       <h2 id="victory-title">Planet Saved!</h2>
       <p id="victory-summary"></p>
@@ -762,6 +762,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 
   </div>
 </main>
+    <dialog id="campaign-map" aria-labelledby="campaign-map-title"><h2 id="campaign-map-title">Planetary Campaign</h2><p id="campaign-total"></p><p>Defend five worlds. Earn 1 star for victory, 2 for ending with at least 5 HP, 3 for taking no planet damage in all 15 waves. Three stars unlock a world variant.</p><div id="system-map" aria-label="Interactive planetary system map"></div><div id="world-list"></div><button id="campaign-close" class="secondary" type="button">Back</button></dialog>
     <dialog id="research-dialog" aria-labelledby="research-title">
       <h2 id="research-title">Research Lab</h2>
       <p class="stardust-text">Stardust: <output id="lab-balance">0</output> ✦</p>
@@ -1055,13 +1056,18 @@ function makeExpedition(kind,world='terra'){
  const weapon=weaponSkins.find(k=>k.id===choices.weapon&&cosmeticOwned(k,p))||weaponSkins[0];
  return {kind,world,themeVersion:2,seed:Math.floor(Math.random()*4294967296),pool:availableThemes(p),skin:skin.id,weapon:weapon.id};
 }
-function applyExpeditionAppearance(){planetSkin=(expedition.kind==='legacy'?loadPlanetSkin():planetSkins.find(k=>k.id===expedition.skin))||planetSkins[0];activeWeaponSkin=weaponSkins.find(k=>k.id===expedition.weapon)||weaponSkins[0];landscape=null;mainHeat=0;}
+function applyExpeditionAppearance(){
+ const skin=(expedition.kind==='legacy'?loadPlanetSkin():planetSkins.find(k=>k.id===expedition.skin))||planetSkins[0];
+ if(planetSkin!==skin){planetSkin=skin;landscape=null;}
+ activeWeaponSkin=weaponSkins.find(k=>k.id===expedition.weapon)||weaponSkins[0];
+ mainHeat=0;
+}
 function launchExpedition(kind,world='terra'){
  if(mode!=='ready'||!window.Phaser||typeof PlanetRenderer!=='function')return;
  if(kind==='campaign'&&!worldUnlocked(world))return;
  if(readCheckpoint()&&!confirm('Start a new run? Your current checkpoint will be replaced. Research, Stardust and campaign progress are kept.'))return;
  const map=document.getElementById('campaign-map');if(map.open)map.close();
- expedition=makeExpedition(kind,world);activateAudio();start();
+ activateAudio();start(kind,world);
 }
 function renderCampaignMap(){
  const p=loadResearchProfile(),progress=worldProgress(p),list=document.getElementById('world-list');
@@ -1305,6 +1311,7 @@ function bootPhaser(){
             const renderer=this.game.renderer.type===Phaser.WEBGL?'WebGL':'Canvas';
             rendererStatus('Phaser 3.90 · '+renderer+' active');
             draw();
+            if(mode==='ready')this.game.loop.sleep();
           }catch(error){failPhaser(error);}
         },
         update(time,delta){
@@ -1438,9 +1445,11 @@ function renderStatistics(){
 function showPlayfield(){
   document.body.classList.remove('menu-active');document.getElementById('main-menu').hidden=true;arena.hidden=false;
   expandedInPage=gameSettings.expanded;updateFullscreen();resize();bootPhaser();
+  if(phaserScene&&!phaserGame.loop.running)phaserGame.loop.wake();
 }
 function showMainMenu(){
   releaseControls();
+  if(phaserScene)phaserGame.loop.sleep();
   if(nativeParticles){try{nativeParticles.killAll();}catch(e){}}
   lastVisualShake=-100;
   if(document.fullscreenElement===arena)document.exitFullscreen().catch(()=>{});
@@ -1476,6 +1485,8 @@ let mainShots = 1;
 const damageUpgradeStep = .7;
 const maxRapidFireLevel = 10;
 function roundHP(value) { return Math.round(value * 10) / 10; }
+// Keep fractional combat damage across hits, including percentage modifiers.
+function combatHP(value) { return Math.round(value * 1e6) / 1e6; }
 function nextWeaponDamage(value) { return roundHP(value + damageUpgradeStep); }
 let shotDamage = 1;
 let turretDamage = 1, upgradesRemaining = 0;
@@ -2881,6 +2892,7 @@ function setMode(next) {
     } else if (next === 'victory') {
       document.getElementById('victory-summary').textContent =
         expedition.kind==='campaign'?worldById(expedition.world).name+' defended! '+('★'.repeat(cleanWaves>=15?3:health>=5?2:1))+' · Score '+points+' · Stardust '+currentRunEarned()+' ✦. '+worldById(expedition.world).outro+(researchSaveError?' Progress could not be saved.':''):`Cleared ${campaignLength} waves. Score ${points}. Perfect waves ${cleanWaves}/${campaignLength}. Stardust earned: ${currentRunEarned()} ✦.`;
+      document.getElementById('continue-endless').textContent=expedition.kind==='legacy'?'Continue in Endless':'Planetary Map';
       playSound('victory');
       victoryDialog.showModal();
     } else {
@@ -2981,7 +2993,8 @@ function validWavePlan(n,kinds,c=expedition){
   if(n%5===0)return kinds.length===0;
   if(kinds.length!==waveSize(n,profileForWave(n,c)))return false;
   const allowed=['fast','armored','split','fragment',...(n>=7?['metal']:[]),...(n>=8?['zigzag']:[]),...(n>=9?['comet']:[]),...(n>=12?['magnetic']:[]),...(n>=8?['shieldRock']:[]),...(n>=10?['volatile']:[]),...(n>=14?['repairRock']:[]),...(n>=17?['phaseRock']:[]),...(n>=21?['adaptive']:[])];
-  if(!kinds.every(k=>(c.kind==='legacy'?allowed:Object.keys(expeditionWeights(n,c))).includes(k)))return false;
+  const pool=c.kind==='legacy'?allowed:Object.keys(expeditionWeights(n,c));
+  if(!kinds.every(k=>pool.includes(k)))return false;
   if(kinds.filter(k=>k==='magnetic').length>(n<18?1:2))return false;
   return kinds.every((k,i)=>(k!=='magnetic'||(kinds[i+1]==='fragment'&&['fragment','fast'].includes(kinds[i+2])))&&(k!=='repairRock'||(kinds[i+1]==='armored'&&kinds[i+2]==='fast')));
 }
@@ -3040,9 +3053,9 @@ function beginWave(savedKinds=null) {
   if (isBossWave()) playSound('boss');
 }
 
-function start() {
+function start(kind=expedition.kind,world=expedition.world) {
   clearCheckpoint();
-  if(expedition.kind!=='legacy')expedition=makeExpedition(expedition.kind,expedition.world);
+  if(kind!=='legacy')expedition=makeExpedition(kind,world);
   applyExpeditionAppearance();resetModeRecord();
   researchProfile=loadResearchProfile();runResearch={...researchProfile.levels};maxPlanetHealth=10+runResearch.planet;
   newResearchRun();
@@ -3693,10 +3706,10 @@ function attractAndAbsorb(dt, magnets) {
     }
     if (!enemyHasEntered(nearest)||!enemyHasEntered(item)||nearest.y+nearest.size <= 0 || item.y+item.size <= 0 ||
         Math.hypot(nearest.x-item.x,nearest.y-item.y) > nearest.size+item.size*.65) continue;
-    const gain=roundHP(2*Math.max(0,item.health));
+    const gain=combatHP(2*Math.max(0,item.health));
     if (!gain) continue;
     item.hit=true;
-    nearest.health=roundHP(nearest.health+gain);nearest.maxHealth=roundHP(nearest.maxHealth+gain);
+    nearest.health=combatHP(nearest.health+gain);nearest.maxHealth=combatHP(nearest.maxHealth+gain);
     nearest.absorbedCount=(nearest.absorbedCount||0)+1;
     nearest.size+=Math.max(nearest.size*.12,item.size*.40);
     nearest.flash=.19;
@@ -3764,6 +3777,7 @@ function projectAsteroid(item,travel){
 }
 
 function moveAsteroids(dt) {
+  const gravityShift=activeAnomaly()==='titan';
   const magnets = asteroids.filter(item => isMagnetic(item) && !item.hit);
   const movingSlow = slowInFlight && slowShot ? slowShotPosition() : null;
   for (const item of asteroids) {
@@ -3773,7 +3787,7 @@ function moveAsteroids(dt) {
     item.flash = Math.max(0, item.flash - dt);
     const oldX = item.x;
     const oldY = item.y;
-    if(activeAnomaly()==='titan'&&!item.anchor&&!item.hit&&!(item.frozenUntil>elapsed)&&item.kind!=='zigzag'){item.vx=Math.max(-width*.22,Math.min(width*.22,item.vx+Math.sin(elapsed*.9+item.twist)*width*.065*dt));}
+    if(gravityShift&&!item.anchor&&!(item.frozenUntil>elapsed)&&!(item.paralyzedUntil>elapsed)&&item.kind!=='zigzag'){item.vx=Math.max(-width*.22,Math.min(width*.22,item.vx+Math.sin(elapsed*.9+item.twist)*width*.065*dt));}
     const inField = slowField && elapsed < slowField.until &&
       Math.hypot(item.x - slowField.x, item.y - slowField.y) <= slowRadius() + item.size;
     if (inField && gravitySynergy) applyFieldRepulsion(item);
@@ -3799,6 +3813,7 @@ function moveAsteroids(dt) {
 function saveRecord() {
   if (points <= record) return;
   record = points;recordExpedition();
+  if(expedition.kind!=='legacy')return;
   try { localStorage.setItem(bestKey, String(Math.max(record,Number(localStorage.getItem(bestKey))||0))); } catch (error) {}
 }
 
@@ -3952,6 +3967,8 @@ function resumeCheckpoint() {
 }
 
 function finishWave() {
+  const phase = wave === runLimit() ? 'victory' : 'upgrade';
+  if(phase==='victory'&&expedition.kind==='campaign'&&!waveBossDefeated){setMode('finished');return;}
   missionWaves++;if(!waveTookDamage)missionPerfect++;
   recordStatistics();
   awardStardust(wave,!waveTookDamage,waveBossDefeated);refreshResearchBalance();
@@ -3963,8 +3980,7 @@ function finishWave() {
   }
   upgradesRemaining = upgradeAllowance(wave);
   upgradeOffers=rollUpgradeOffers();
-  const phase = wave === runLimit() ? 'victory' : 'upgrade';
-  if(phase==='victory'&&expedition.kind==='campaign'){if(!waveBossDefeated){setMode('finished');return;}if(!saveWorldResult())researchSaveError=true;}
+  if(phase==='victory'&&expedition.kind==='campaign'&&!saveWorldResult())researchSaveError=true;
   saveCheckpoint(phase);
   setMode(phase);
 }
@@ -4002,7 +4018,7 @@ function updateEnemyAbilities(dt){
         for(const other of asteroids){
           if(other===item||other.hit||other.anchor?.hit||other.y+other.size<0||other.health>=other.maxHealth||Math.hypot(other.x-item.x,other.y-item.y)>repairRadius()+other.size)continue;
           const gain=Math.min(1,other.maxHealth-other.health);
-          other.health=roundHP(other.health+gain);
+          other.health=combatHP(other.health+gain);
           burst(other.x,other.y,'169,247,126',other.size,4);
           markImpact(other.x,other.y,'#a9f77e','+'+roundHP(gain)+' HP');
         }
@@ -4026,16 +4042,16 @@ function damageAsteroid(item, damage, fragments, source='environment') {
     damage*=1-previous;
     // Keep resistance in exact 15 percentage point steps.
     item.resistance[source]=Math.min(.6,Math.round((previous+.15)*100)/100);
-    damage=Math.max(.1,roundHP(damage));
+    damage=Math.max(.1,combatHP(damage));
   }
   if(item.kind==='shieldRock'&&damage>0){
     item.shieldRegenAt=elapsed+4*gameTempo;
-    const absorbed=Math.min(item.personalShield,roundHP(damage));
-    item.personalShield=roundHP(item.personalShield-absorbed);
-    damage=roundHP(damage-absorbed);
+    const absorbed=Math.min(item.personalShield,combatHP(damage));
+    item.personalShield=combatHP(item.personalShield-absorbed);
+    damage=combatHP(damage-absorbed);
     if(damage<=0){item.flash=.085;burst(item.x,item.y,'121,201,255',item.size,5);playSound('armor');return;}
   }
-  item.health = roundHP(item.health - damage);
+  item.health = combatHP(item.health - damage);
   if (item.regeneratingBoss && item.health > 0) {
     if (item.health < 20) item.finalPhase = true;
     if (!item.shieldUsed && item.health <= item.maxHealth/2) {
@@ -4573,7 +4589,7 @@ function updateRegeneratingBoss(dt, fragments) {
       if(item.regenRemaining<=1e-8){
         item.regenRemaining+=3*gameTempo;
         const gain=Math.min(5,item.maxHealth-item.health);
-        if(gain>0){item.health=roundHP(item.health+gain);burst(item.x,item.y,'169,247,126',item.size,12);markImpact(item.x,item.y,'#a9f77e','+'+roundHP(gain)+' HP');}
+        if(gain>0){item.health=combatHP(item.health+gain);burst(item.x,item.y,'169,247,126',item.size,12);markImpact(item.x,item.y,'#a9f77e','+'+roundHP(gain)+' HP');}
       }
     }
     item.spawnRemaining-=dt;
@@ -4926,7 +4942,9 @@ for (const kind of Object.keys(supportUpgrades)) {
 upgradeDialog.addEventListener('cancel', event => event.preventDefault());
 victoryDialog.addEventListener('cancel', event => event.preventDefault());
 document.getElementById('continue-endless').addEventListener('click', () => {
-  victoryDialog.close();clearCheckpoint();showMainMenu();openCampaignMap();
+  victoryDialog.close();
+  if(expedition.kind==='legacy'){saveCheckpoint('upgrade');setMode('upgrade');return;}
+  clearCheckpoint();showMainMenu();openCampaignMap();
 });
 document.getElementById('restart-campaign').addEventListener('click', () => {
   victoryDialog.close();
