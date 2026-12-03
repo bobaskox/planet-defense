@@ -421,6 +421,16 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 .skin-card[aria-pressed="true"]{border-color:var(--skin-air);box-shadow:inset 0 0 12px #9fd9ff22}
 .skin-preview{display:block;width:100%;height:62px;border-radius:4px;background:radial-gradient(ellipse 120% 94% at 50% 138%,var(--skin-ground) 70%,var(--skin-light) 75%,var(--skin-air) 78%,transparent 84%),radial-gradient(circle at 20% 30%,#e0e9ff 0 1px,transparent 2px),radial-gradient(circle at 75% 21%,#d3d5fa 0 1px,transparent 2px),linear-gradient(140deg,#121a34,#080d1a)}
 .skin-card strong{font-size:14px;color:#e4edf7}.skin-card small{font-size:10px;color:#a6bfd3}.skin-choice{font:700 11px/1.3 system-ui;color:var(--skin-air)}
+
+#campaign-map{width:min(94vw,480px);max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+#world-list{position:relative;display:grid;gap:12px;padding:12px 0 16px}
+#world-list:before{content:"";position:absolute;left:37px;top:24px;bottom:40px;border-left:2px dashed #6684a9;opacity:.6}
+.world-node{display:grid!important;grid-template-columns:58px 1fr 16px;align-items:center;gap:10px;text-align:left!important;padding:12px 8px!important;position:relative;border:1px solid var(--world-color)!important;background:linear-gradient(115deg,#182439,#0d1426)!important;white-space:normal!important}
+.world-node:disabled{opacity:.48;filter:saturate(.6)}
+.world-orb{width:53px;height:53px;border-radius:50%;border:1px solid var(--world-color);background:radial-gradient(ellipse at 29% 21%,#ffffff66 0%,var(--world-color) 25%,var(--world-dark) 67%,#040810 95%);box-shadow:0 0 13px var(--world-color),inset -5px -5px 10px #040810}
+.world-node:nth-child(4) .world-orb:after{content:"";position:absolute;width:72px;height:17px;border:3px solid #d4ae8f;border-radius:50%;transform:translate(-12px,17px) rotate(-23deg)}
+.world-copy{display:grid;gap:4px;line-height:1.35;min-width:0}.world-copy strong{font-size:14px;color:#e4edf7}.world-copy small{font-size:11px;color:#bacbdf;white-space:normal;display:block}.world-stars{color:#ffd16b;letter-spacing:2px;font-size:16px}.world-arrow{color:#abc8ec}
+.skin-card .skin-actions{display:grid;gap:5px;width:100%}.skin-card .skin-actions button{width:100%;font-size:11px;padding:6px;min-height:32px;white-space:normal}.skin-card{border:1px solid #3f5d78;border-radius:6px;background:#111d2c}.weapon-preview{height:48px;width:100%;position:relative;background:linear-gradient(145deg,#17263b,#080d19);border-radius:4px}.weapon-preview:before{content:"";position:absolute;left:23%;top:52%;width:54%;height:28%;border-radius:3px;background:linear-gradient(var(--weapon-edge),var(--weapon-metal))}.weapon-preview:after{content:"";position:absolute;left:48%;top:22%;width:39%;height:21%;transform:rotate(-25deg);background:linear-gradient(var(--weapon-edge),var(--weapon-metal));border:1px solid var(--weapon-edge);border-radius:3px}
 </style>
 </head>
 <body class="menu-active">
@@ -439,14 +449,15 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 <path d="M159 56 169 44 179 44 187 56Z" fill="#526f86" stroke="#b3d2e8"/><path d="M174 44 174 32 182 32 182 44Z" fill="#a2c2d5" stroke="#d4e5ef"/><circle cx="178" cy="32" r="2" fill="#92f4d6"/><path d="M264 28 273 36 266 46 253 41 251 33Z" fill="#8f6c68" stroke="#ffc099"/><path d="M259 18 261 23M249 15 254 24" stroke="#ffc099" opacity=".6"/></svg><p>Protect the last line of defense.</p><p id="phaser-status" role="status">Phaser 3.90 loading</p></div>
     <div class="menu-actions">
       <button id="resume-save" class="menu-primary" type="button" hidden>Continue</button>
-      <button id="menu-new" class="menu-primary" type="button">New Game <small>Campaign · 30 waves</small></button>
+      <button id="menu-new" class="menu-primary" type="button">Campaign <small>5 planets · 15 waves each</small></button>
+<button id="menu-endless" class="menu-primary" type="button">Endless <small id="endless-menu-label">Survive · Mixed threats</small></button>
       <button id="research-open" class="secondary" type="button">Research Lab <span id="research-balance">✦ 0</span></button>
       <button id="store-open" class="secondary" type="button">Supply Store <small class="store-test-tag">TEST</small></button>
       <button id="statistics-open" class="secondary" type="button">Statistics <span>›</span></button>
       <button id="settings-open" class="secondary" type="button">Settings <span>›</span></button>
     </div>
     <a class="legacy-link" href="./legacy-v4.2.html">Legacy version 4.2</a>
-    <div class="menu-footer"><span>BEST SCORE <b id="menu-best">0</b></span><span>BEST WAVE <b id="menu-wave">—</b></span></div>
+    <div class="menu-footer"><span>ENDLESS BEST <b id="menu-best">0</b></span><span>ENDLESS WAVE <b id="menu-wave">—</b></span></div>
   </section>
   <section id="arena" class="terminal" aria-label="Playfield" hidden>
     <div class="toolbar">
@@ -703,12 +714,13 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         </section>
       </div>
     </dialog>
-    <dialog id="victory-dialog" aria-labelledby="victory-title" aria-describedby="victory-summary">
+    <dialog id="campaign-map" aria-labelledby="campaign-map-title"><h2 id="campaign-map-title">Planetary Campaign</h2><p id="campaign-total"></p><p>Defend five worlds. Earn 1 star for victory, 2 for ending with at least 5 HP, 3 for taking no planet damage in all 15 waves. Three stars unlock a world variant.</p><div id="world-list"></div><button id="campaign-close" class="secondary" type="button">Back</button></dialog>
+<dialog id="victory-dialog" aria-labelledby="victory-title" aria-describedby="victory-summary">
       <h2 id="victory-title">Planet Saved!</h2>
       <p id="victory-summary"></p>
       <div class="victory-actions">
-        <button id="continue-endless" type="button">Play Endless</button>
-        <button id="restart-campaign" class="secondary" type="button">Restart Campaign</button>
+        <button id="continue-endless" type="button">Planetary Map</button>
+        <button id="restart-campaign" class="secondary" type="button">Replay Planet</button>
         <button id="end-campaign" class="secondary" type="button">End Run / Research Lab</button>
       </div>
     </dialog>
@@ -779,9 +791,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <div class="store-confirm-actions"><button id="store-cancel" class="secondary" type="button">Cancel</button><button id="store-buy" type="button">Simulate Purchase</button></div>
   </div>
   <p id="store-feedback" class="store-feedback" role="status" aria-live="polite"></p>
-  <h3 class="settings-heading">PLANET SKINS · FREE PREVIEW</h3>
-  <p>Cosmetic only. Choose a planet appearance for your next mission.</p>
-  <div class="planet-skins"><button type="button" class="secondary skin-card" data-planet-skin="terra" aria-pressed="false" style="--skin-air:#83caff;--skin-ground:#122c3b;--skin-light:#7ab99d"><span class="skin-preview" aria-hidden="true"></span><strong>Terra</strong><small>Oceanic frontier</small><span class="skin-choice">Equip · Free</span></button><button type="button" class="secondary skin-card" data-planet-skin="inferno" aria-pressed="false" style="--skin-air:#ff9c66;--skin-ground:#2a1b29;--skin-light:#f29a58"><span class="skin-preview" aria-hidden="true"></span><strong>Inferno</strong><small>Volcanic world</small><span class="skin-choice">Equip · Free</span></button><button type="button" class="secondary skin-card" data-planet-skin="cryos" aria-pressed="false" style="--skin-air:#a5cfff;--skin-ground:#203c61;--skin-light:#d0eeff"><span class="skin-preview" aria-hidden="true"></span><strong>Cryos</strong><small>Frozen outpost</small><span class="skin-choice">Equip · Free</span></button><button type="button" class="secondary skin-card" data-planet-skin="cyberworld" aria-pressed="false" style="--skin-air:#9e94ff;--skin-ground:#151c35;--skin-light:#9696d6"><span class="skin-preview" aria-hidden="true"></span><strong>Cyberworld</strong><small>Artificial planet</small><span class="skin-choice">Equip · Free</span></button></div>
+<h3 class="settings-heading">PLANET VARIANTS</h3><p>Equip a variant on its own campaign planet or use any owned appearance in Endless. Unlock variants with Stardust or a perfect campaign. Cosmetic only.</p><div class="planet-skins" id="planet-variants"></div><h3 class="settings-heading">WEAPON SKINS</h3><p>Change weapon plating on all worlds. No damage or reload bonuses.</p><div class="planet-skins" id="weapon-variants"></div>
   <div class="store-bottom"><button id="store-reset" class="secondary" type="button">Reset Test Balance</button><button id="store-close" class="secondary" type="button">Back</button></div>
 </dialog>
 <dialog id="statistics-dialog" aria-labelledby="statistics-title">
@@ -977,6 +987,88 @@ const keys = new Set();
 const TAU = 2 * Math.PI;
 const zigzagRate = TAU / 2.65;
 const campaignLength = 30;
+
+/* Planet Defense 6.0 */
+const worlds=[
+ {id:'terra',name:'Terra',title:'First Contact',rule:'Standard orbital defense',intro:'Routine asteroid showers threaten our home. Defend the colony and investigate unusual debris.',outro:'The debris follows a pattern. A signal leads toward Inferno.',bosses:['giant','shielded','splitting'],weights:{fast:6,armored:2,split:2,fragment:2,metal:1},color:'#83caff'},
+ {id:'inferno',name:'Inferno',title:'Firestorm',rule:'Sustained fire heats the main gun, slowing reload',intro:'The signal intensifies over the volcanic world. Comets and unstable rocks explode in chains.',outro:'The fragments carry a pulse that cannot be natural. Trace it to Cryos.',bosses:['giant','splitting','armoredBoss'],weights:{fast:3,comet:5,volatile:4,fragment:2,split:2},color:'#ff9c66'},
+ {id:'cryos',name:'Cryos',title:'Frozen Orbit',rule:'Periodic cold fronts slow main-gun reload',intro:'Ice conceals armored and shielded threats. Their structure appears engineered.',outro:'The shielding responds to the signal. Its next source lies near Titan.',bosses:['shielded','splitting','armoredBoss'],weights:{fast:3,armored:5,split:4,metal:3,shieldRock:2,fragment:2},color:'#a5cfff'},
+ {id:'titan',name:'Titan',title:'Gravity Well',rule:'Gravity disturbances bend incoming paths',intro:'An anomaly bends trajectories and pulls asteroids into magnetic clusters.',outro:'The anomaly is a relay. A dark world is transmitting commands.',bosses:['shielded','armoredBoss','magneticBoss'],weights:{fast:3,magnetic:4,zigzag:4,comet:3,fragment:2,metal:1},color:'#e4bc90'},
+ {id:'nexus',name:'Nexus',title:'The Source',rule:'Heat, cold and gravity anomalies rotate',intro:'The formations are not random. Something on Nexus controls their adaptation and regeneration.',outro:'The controlling core is destroyed. The worlds are safe for now, but scattered threats remain in Endless.',bosses:['magneticBoss','armoredBoss','regeneratingBoss'],weights:{fast:3,adaptive:3,phaseRock:4,repairRock:3,shieldRock:2,volatile:2,magnetic:1,armored:2},color:'#c39aff'}
+];
+const legacyExpedition={kind:'legacy',world:'terra',seed:0,pool:['terra'],skin:null,weapon:'standard'};
+let expedition={...legacyExpedition},mainHeat=0;
+function worldById(id){return worlds.find(w=>w.id===id)||worlds[0];}
+function worldProgress(p=loadResearchProfile()){return Object.fromEntries(worlds.map(w=>[w.id,Number.isInteger(p.worldProgress?.[w.id])?Math.min(3,Math.max(0,p.worldProgress[w.id])):0]));}
+function worldUnlocked(id,p=loadResearchProfile()){const i=worlds.findIndex(w=>w.id===id);return i===0||(i>0&&worldProgress(p)[worlds[i-1].id]>0);}
+function availableThemes(p=loadResearchProfile()){const progress=worldProgress(p);return worlds.filter((w,i)=>i===0||progress[w.id]>0).map(w=>w.id);}
+function runLimit(c=expedition){return c.kind==='campaign'?15:c.kind==='legacy'?campaignLength:Infinity;}
+function expeditionLabel(c=expedition){return c.kind==='campaign'?worldById(c.world).name:c.kind==='endless'?'Endless':'Legacy Campaign';}
+function themeFor(n,c=expedition){
+ if(c.kind==='campaign')return worldById(c.world);
+ if(c.kind!=='endless')return worlds[0];
+ const block=Math.floor((n-1)/5),pool=c.pool;
+ if(!block)return worlds[0];
+ return worldById(pool[((c.seed>>>0)%pool.length+block-1)%pool.length]);
+}
+function activeAnomaly(n=wave,c=expedition){if(c.kind==='legacy')return 'terra';const id=themeFor(n,c).id;return id==='nexus'?['inferno','cryos','titan'][Math.floor((n-1)/5)%3]:id;}
+function expeditionWeights(n,c=expedition){
+ const t=themeFor(n,c),weights={fast:5,armored:2,split:1,fragment:2};
+ if(n<=2)return weights;
+ for(const [k,v] of Object.entries(t.weights)){
+   if(n<6&&['magnetic','adaptive','repairRock','phaseRock'].includes(k))continue;
+   if(n<4&&['volatile','shieldRock','comet'].includes(k))continue;
+   weights[k]=v;
+ }
+ if(c.kind==='endless'&&n>10&&c.pool.length>1){
+   const other=worldById(c.pool[(Math.floor((n-1)/5)+1+(c.seed>>>0)%c.pool.length)%c.pool.length]);
+   for(const [k,v] of Object.entries(other.weights))weights[k]=(weights[k]||0)+v*.42;
+ }
+ return weights;
+}
+function researchRequirement(key){return key==='arsenal'?'terra':key==='selection'?'cryos':null;}
+function researchAvailable(key,p){const required=researchRequirement(key);return !required||p.levels[key]>0||worldProgress(p)[required]>0;}
+function saveWorldResult(){
+ if(expedition.kind!=='campaign')return true;
+ const p=loadResearchProfile(),progress=worldProgress(p),stars=cleanWaves>=15?3:health>=5?2:1;
+ return progress[expedition.world]>=stars||commitResearch({...p,worldProgress:{...progress,[expedition.world]:stars}});
+}
+const expeditionRecordsKey='planet-defense-expedition-records-v1';
+function safeLocal(key){try{return localStorage.getItem(key);}catch(e){return null;}}
+function loadExpeditionRecords(){try{const p=JSON.parse(safeLocal(expeditionRecordsKey));return p&&typeof p==='object'?p:{};}catch(e){return {};}}
+function recordSlot(c=expedition){return c.kind==='campaign'?'campaign:'+c.world:c.kind;}
+function modeRecord(c=expedition){const p=loadExpeditionRecords()[recordSlot(c)];return {score:Math.max(0,Number(p?.score)||0),wave:Math.max(0,Number(p?.wave)||0)};}
+function recordExpedition(){const p=loadExpeditionRecords(),key=recordSlot(),old=modeRecord(),next={score:Math.max(old.score,points),wave:Math.max(old.wave,wave)};if(next.score===old.score&&next.wave===old.wave)return;try{localStorage.setItem(expeditionRecordsKey,JSON.stringify({...p,[key]:next}));}catch(e){}}
+function resetModeRecord(){record=expedition.kind==='legacy'?Math.max(modeRecord().score,Number(safeLocal(bestKey))||0):modeRecord().score;}
+function validExpedition(c){return c&&['legacy','campaign','endless'].includes(c.kind)&&worlds.some(w=>w.id===c.world)&&Number.isSafeInteger(c.seed)&&Array.isArray(c.pool)&&c.pool.length>0&&c.pool.length<=worlds.length&&c.pool[0]==='terra'&&new Set(c.pool).size===c.pool.length&&c.pool.every(id=>worlds.some(w=>w.id===id))&&(c.skin===null||planetSkins.some(k=>k.id===c.skin&&(c.kind!=='campaign'||k.world===c.world)))&&weaponSkins.some(k=>k.id===c.weapon);}
+function makeExpedition(kind,world='terra'){
+ const choices=loadCosmeticChoices(),p=loadResearchProfile();
+ const skin=kind==='campaign'?planetSkins.find(k=>k.id===choices.worlds?.[world]&&k.world===world&&cosmeticOwned(k,p))||planetSkins.find(k=>k.id===world):planetSkins.find(k=>k.id===choices.endless&&cosmeticOwned(k,p))||planetSkins[0];
+ const weapon=weaponSkins.find(k=>k.id===choices.weapon&&cosmeticOwned(k,p))||weaponSkins[0];
+ return {kind,world,seed:Math.floor(Math.random()*4294967296),pool:availableThemes(p),skin:skin.id,weapon:weapon.id};
+}
+function applyExpeditionAppearance(){planetSkin=(expedition.kind==='legacy'?loadPlanetSkin():planetSkins.find(k=>k.id===expedition.skin))||planetSkins[0];activeWeaponSkin=weaponSkins.find(k=>k.id===expedition.weapon)||weaponSkins[0];landscape=null;mainHeat=0;}
+function launchExpedition(kind,world='terra'){
+ if(mode!=='ready'||!window.Phaser||typeof PlanetRenderer!=='function')return;
+ if(kind==='campaign'&&!worldUnlocked(world))return;
+ if(readCheckpoint()&&!confirm('Start a new run? Your current checkpoint will be replaced. Research, Stardust and campaign progress are kept.'))return;
+ const map=document.getElementById('campaign-map');if(map.open)map.close();
+ expedition=makeExpedition(kind,world);activateAudio();start();
+}
+function renderCampaignMap(){
+ const p=loadResearchProfile(),progress=worldProgress(p),list=document.getElementById('world-list');
+ document.getElementById('campaign-total').textContent=Object.values(progress).reduce((a,b)=>a+b,0)+' / 15 stars · '+Object.values(progress).filter(n=>n>0).length+' / 5 worlds defended';
+ list.replaceChildren();
+ for(const [i,w] of worlds.entries()){
+   const button=document.createElement('button'),stars=progress[w.id],unlocked=worldUnlocked(w.id,p),r=modeRecord({kind:'campaign',world:w.id});
+   button.type='button';button.className='world-node secondary';button.disabled=!unlocked;
+   button.style.setProperty('--world-color',w.color);button.style.setProperty('--world-dark',planetSkins.find(s=>s.id===w.id).shadow);
+   button.innerHTML='<span class="world-orb" aria-hidden="true"></span><span class="world-copy"><strong>'+String(i+1).padStart(2,'0')+' · '+w.name+' — '+w.title+'</strong><span class="world-stars">'+('★'.repeat(stars)+'☆'.repeat(3))+'</span><small>'+w.rule+'</small><small>'+ (unlocked?w.intro:'Locked · Defend '+worlds[i-1].name+' first.')+'</small><small>'+(r.wave?'Best wave '+r.wave+' · Score '+r.score:'15 waves · 3 boss encounters')+'</small></span><span class="world-arrow">'+(unlocked?'›':'🔒')+'</span>';
+   button.addEventListener('click',()=>launchExpedition('campaign',w.id));list.append(button);
+ }
+}
+function openCampaignMap(){if(mode!=='ready')return;renderCampaignMap();document.getElementById('campaign-map').showModal();}
+
 let maxPlanetHealth = 10;
 const perfectBonus = 3;
 const turretPositions = [.23, .77];
@@ -1021,7 +1113,7 @@ function newResearchRun(cleared=0){
 }
 function waveStardust(n,perfect,bossDefeated){
   const tier=Math.min(6,Math.floor((n-1)/5));
-  return 2+tier+(perfect?1:0)+(n%5===0&&bossDefeated?10+5*tier:0)+(n===30?50:0);
+  return 2+tier+(perfect?1:0)+(n%5===0&&bossDefeated?10+5*tier:0)+(n===runLimit()?50:0);
 }
 function awardStardust(n,perfect,bossDefeated){
   const p=loadResearchProfile(),run=p.run;
@@ -1033,6 +1125,7 @@ function awardStardust(n,perfect,bossDefeated){
 function purchaseResearch(key){
   const p=loadResearchProfile(),u=researchCatalog.find(u=>u.key===key);
   if(!u||!['ready','finished'].includes(mode))return 'Research is available between runs.';
+  if(!researchAvailable(key,p))return 'Defend '+worldById(researchRequirement(key)).name+' to unlock this technology.';
   const level=p.levels[key],cost=u.cost[level];
   if(level>=u.max)return 'Maximum level reached.';
   if(p.balance<cost)return 'Not enough Stardust.';
@@ -1059,7 +1152,7 @@ function renderResearch(){
     row.className='research-entry';title.textContent=u.name+' '+level+'/'+u.max;desc.textContent=u.desc;levels.className='research-levels';
     for(let i=0;i<u.max;i++){const part=document.createElement('i');if(i<level)part.className='owned';levels.append(part);}
     const current=document.createElement('p');current.className='research-current';current.textContent=researchCurrent(u,level);
-    detail.append(title,desc,current,levels);buy.type='button';buy.textContent=level>=u.max?'MAX':u.cost[level]+' ✦';buy.disabled=level>=u.max||researchProfile.balance<u.cost[level];
+    detail.append(title,desc,current,levels);buy.type='button';buy.textContent=level>=u.max?'MAX':u.cost[level]+' ✦';buy.disabled=level>=u.max||researchProfile.balance<u.cost[level]||!researchAvailable(u.key,researchProfile);if(!researchAvailable(u.key,researchProfile)){buy.textContent='LOCKED';desc.textContent+=' Defend '+worldById(researchRequirement(u.key)).name+' to unlock.';}
     buy.setAttribute('aria-label','Upgrade '+u.name+' for '+(u.cost[level]??0)+' Stardust');
     buy.addEventListener('click',()=>{document.getElementById('research-feedback').textContent=purchaseResearch(u.key);renderResearch();});
     row.append(detail,buy);list.append(row);
@@ -1173,7 +1266,7 @@ function failPhaser(error){
     if(game)try{game.destroy(true);}catch(e){}
     for(const dialog of [upgradeDialog,victoryDialog,missionDialog])if(dialog.open)dialog.close();
     showMainMenu();
-    document.getElementById('menu-new').disabled=true;resumeSave.disabled=true;
+    document.getElementById('menu-new').disabled=true;document.getElementById('menu-endless').disabled=true;resumeSave.disabled=true;
     rendererStatus('Renderer unavailable. Open legacy 4.2 below; your last checkpoint is retained.');
   },0);
 }
@@ -1305,10 +1398,10 @@ function recordStatistics(){
   saveStatistics({...s,bestWave:Math.max(s.bestWave,wave),totals,active:{id:researchRunId,progress}});
 }
 function trackWaveReached(){
-  const s=loadStatistics();if(s.active?.id===researchRunId&&wave>s.bestWave)saveStatistics({...s,bestWave:wave});
+  recordExpedition();const s=loadStatistics();if(s.active?.id===researchRunId&&wave>s.bestWave)saveStatistics({...s,bestWave:wave});
 }
 function lifetimeStardust(p=researchProfile){
-  return p.balance+researchCatalog.reduce((sum,u)=>sum+u.cost.slice(0,p.levels[u.key]).reduce((a,b)=>a+b,0),0);
+  return p.balance+(Number(p.cosmeticSpent)||0)+researchCatalog.reduce((sum,u)=>sum+u.cost.slice(0,p.levels[u.key]).reduce((a,b)=>a+b,0),0);
 }
 function formatMissionTime(seconds){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
 function reportCells(id,values){
@@ -1322,7 +1415,7 @@ function renderMission(){
 function renderStatistics(){
   lifetime=loadStatistics();researchProfile=loadResearchProfile();
   const t=lifetime.totals;
-  reportCells('statistics-grid',[['Runs started',lifetime.runs],['Best wave',lifetime.bestWave||'—'],['Best score',record],['Enemies destroyed',t.kills],['Bosses defeated',t.bosses],['Waves cleared',t.waves],['Perfect waves',t.perfect],['Time in battle',formatMissionTime(t.seconds)],['Stardust earned',lifetimeStardust()],['Stardust balance',researchProfile.balance]]);
+  reportCells('statistics-grid',[['Runs started',lifetime.runs],['Best wave',lifetime.bestWave||'—'],['Endless best score',modeRecord({kind:'endless'}).score],['Endless best wave',modeRecord({kind:'endless'}).wave||'—'],['Campaign stars',Object.values(worldProgress()).reduce((a,b)=>a+b,0)+'/15'],['Enemies destroyed',t.kills],['Bosses defeated',t.bosses],['Waves cleared',t.waves],['Perfect waves',t.perfect],['Time in battle',formatMissionTime(t.seconds)],['Stardust earned',lifetimeStardust()],['Stardust balance',researchProfile.balance]]);
 }
 function showPlayfield(){
   document.body.classList.remove('menu-active');document.getElementById('main-menu').hidden=true;arena.hidden=false;
@@ -1336,8 +1429,7 @@ function showMainMenu(){
   expandedInPage=false;arena.classList.remove('is-expanded');document.body.classList.remove('game-expanded');
   mode='ready';arena.hidden=true;document.getElementById('main-menu').hidden=false;document.body.classList.add('menu-active');
   researchProfile=loadResearchProfile();lifetime=loadStatistics();offerCheckpoint();updateResearchAccess();
-  document.getElementById('menu-best').textContent=record;
-  document.getElementById('menu-wave').textContent=lifetime.bestWave||'—';
+  const endless=modeRecord({kind:'endless'});document.getElementById('menu-best').textContent=endless.score;document.getElementById('menu-wave').textContent=endless.wave||'—';document.getElementById('endless-menu-label').textContent=availableThemes().length+' / 5 threat pools · Survive';
 }
 let researchTab='Defense';
 const researchGroups={Defense:['planet','shield'],Weapons:['damage','cooling'],Technology:['arsenal','selection']};
@@ -1687,23 +1779,42 @@ function makeNebula(){
   p.putImageData(img,0,0);return art;
 }
 const nebulaArt=makeNebula();
-const planetSkins=Object.freeze([{"id":"terra","name":"Terra","desc":"Oceanic frontier","base":[32,64,76],"light":"#7ab99d","shadow":"#122c3b","accent":"#8be7d4","air":"#83caff","strata":"#537a85","panel":"#416271"},{"id":"inferno","name":"Inferno","desc":"Volcanic world","base":[77,42,37],"light":"#f29a58","shadow":"#2a1b29","accent":"#ff9a42","air":"#ff9c66","strata":"#a45d40","panel":"#654c4a"},{"id":"cryos","name":"Cryos","desc":"Frozen outpost","base":[65,100,131],"light":"#d0eeff","shadow":"#203c61","accent":"#a9eaff","air":"#a5cfff","strata":"#7097b5","panel":"#537e9a"},{"id":"cyberworld","name":"Cyberworld","desc":"Artificial planet","base":[40,45,77],"light":"#9696d6","shadow":"#151c35","accent":"#a6f1ff","air":"#9e94ff","strata":"#6776ab","panel":"#484d7c"}]);
-const planetSkinKey='planet-defense-planet-skin-v1';
-function loadPlanetSkin(){try{return planetSkins.find(s=>s.id===localStorage.getItem(planetSkinKey))||planetSkins[0];}catch(e){return planetSkins[0];}}
-let planetSkin=loadPlanetSkin(),landscapeSurface=null;
-function selectPlanetSkin(id){
-  const skin=planetSkins.find(s=>s.id===id);
-  if(!skin||mode!=='ready')return false;
-  try{localStorage.setItem(planetSkinKey,id);}catch(e){return false;}
-  planetSkin=skin;landscape=null;return true;
-}
+const planetSkins=Object.freeze([{"id":"terra","name":"Terra","desc":"Oceanic frontier","base":[32,64,76],"light":"#7ab99d","shadow":"#122c3b","accent":"#8be7d4","air":"#83caff","strata":"#537a85","panel":"#416271","world":"terra","cost":0},{"id":"inferno","name":"Inferno","desc":"Volcanic world","base":[77,42,37],"light":"#f29a58","shadow":"#2a1b29","accent":"#ff9a42","air":"#ff9c66","strata":"#a45d40","panel":"#654c4a","world":"inferno","cost":0},{"id":"cryos","name":"Cryos","desc":"Frozen outpost","base":[65,100,131],"light":"#d0eeff","shadow":"#203c61","accent":"#a9eaff","air":"#a5cfff","strata":"#7097b5","panel":"#537e9a","world":"cryos","cost":0},{"id":"cyberworld","name":"Cyberworld","desc":"Artificial planet","base":[40,45,77],"light":"#9696d6","shadow":"#151c35","accent":"#a6f1ff","air":"#9e94ff","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0},{"id":"titan","world":"titan","name":"Titan","desc":"Gravity well","base":[91,66,59],"light":"#e4bc90","shadow":"#30283c","accent":"#f5d3a6","air":"#ddbbad","strata":"#927575","panel":"#715961","cost":0},{"id":"nexus","name":"Nexus","desc":"Anomalous world","base":[40,45,77],"light":"#9696d6","shadow":"#151c35","accent":"#a6f1ff","air":"#9e94ff","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0},{"id":"terra-neon","name":"Neon Civilization","desc":"terra variant","base":[31,51,80],"light":"#ffd386","shadow":"#101d38","accent":"#ffe79c","air":"#a7d4ff","strata":"#537a85","panel":"#416271","world":"terra","cost":130},{"id":"terra-champion","name":"Terra Champion","desc":"Perfect campaign reward","base":[41,66,100],"light":"#ffe5a0","shadow":"#101d38","accent":"#fff0ae","air":"#ffd16b","strata":"#537a85","panel":"#416271","world":"terra","cost":0,"stars":3},{"id":"inferno-obsidian","name":"Obsidian Forge","desc":"inferno variant","base":[51,31,43],"light":"#ff7d50","shadow":"#220f22","accent":"#ffb65c","air":"#ff6f80","strata":"#a45d40","panel":"#654c4a","world":"inferno","cost":150},{"id":"inferno-champion","name":"Inferno Champion","desc":"Perfect campaign reward","base":[61,46,63],"light":"#ffe5a0","shadow":"#220f22","accent":"#fff0ae","air":"#ffd16b","strata":"#a45d40","panel":"#654c4a","world":"inferno","cost":0,"stars":3},{"id":"cryos-aurora","name":"Aurora Glacier","desc":"cryos variant","base":[41,84,104],"light":"#8cf6dd","shadow":"#173452","accent":"#bcffe6","air":"#87ecdc","strata":"#7097b5","panel":"#537e9a","world":"cryos","cost":150},{"id":"cryos-champion","name":"Cryos Champion","desc":"Perfect campaign reward","base":[51,99,124],"light":"#ffe5a0","shadow":"#173452","accent":"#fff0ae","air":"#ffd16b","strata":"#7097b5","panel":"#537e9a","world":"cryos","cost":0,"stars":3},{"id":"titan-copper","world":"titan","name":"Copper Rings","desc":"titan variant","base":[105,57,38],"light":"#ffd598","shadow":"#39202a","accent":"#ffbd77","air":"#e6a689","strata":"#927575","panel":"#715961","cost":170},{"id":"titan-champion","world":"titan","name":"Titan Champion","desc":"Perfect campaign reward","base":[115,72,58],"light":"#ffe5a0","shadow":"#39202a","accent":"#fff0ae","air":"#ffd16b","strata":"#927575","panel":"#715961","cost":0,"stars":3},{"id":"nexus-void","name":"Void Crystal","desc":"nexus variant","base":[55,33,96],"light":"#d4a0ff","shadow":"#1a1036","accent":"#f2bbff","air":"#bb7dff","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":200},{"id":"nexus-champion","name":"Nexus Champion","desc":"Perfect campaign reward","base":[65,48,116],"light":"#ffe5a0","shadow":"#1a1036","accent":"#fff0ae","air":"#ffd16b","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0,"stars":3}]);
+const planetSkinKey='planet-defense-planet-skin-v1',cosmeticsKey='planet-defense-cosmetics-v1';
+const weaponSkins=[
+ {id:'standard',name:'Standard Arsenal',cost:0,metal:'#3f657a',edge:'#a5cfdf',dark:'#172f45',accent:'#91f6db'},
+ {id:'golden',name:'Golden Arsenal',cost:180,metal:'#967034',edge:'#ffe19b',dark:'#3a261c',accent:'#ffe494'},
+ {id:'cyber',name:'Cyber Arsenal',cost:150,metal:'#17566c',edge:'#72eaff',dark:'#142641',accent:'#39f8ff'},
+ {id:'alien',name:'Alien Technology',cost:200,metal:'#68458f',edge:'#d8a4ff',dark:'#2f1948',accent:'#e5b4ff'},
+ {id:'military',name:'Military Edition',cost:120,metal:'#526c41',edge:'#b1c890',dark:'#293b29',accent:'#c9df8b'}
+];
+function loadCosmeticChoices(){try{const c=JSON.parse(safeLocal(cosmeticsKey));if(c&&typeof c==='object')return c;}catch(e){}return {worlds:{},endless:safeLocal(planetSkinKey)||'terra',weapon:'standard'};}
+function cosmeticOwned(k,p=loadResearchProfile()){return k.stars?worldProgress(p)[k.world]>=k.stars:k.cost===0||p.cosmetics?.[k.id]===true;}
+function buyCosmetic(k){const p=loadResearchProfile();if(cosmeticOwned(k,p))return true;if(k.stars||p.balance<k.cost)return false;return commitResearch({...p,balance:p.balance-k.cost,cosmeticSpent:(Number(p.cosmeticSpent)||0)+k.cost,cosmetics:{...p.cosmetics,[k.id]:true}});}
+function equipCosmetic(k,slot){const p=loadResearchProfile();if(mode!=='ready'||!cosmeticOwned(k,p))return false;const c=loadCosmeticChoices(),next=slot==='world'?{...c,worlds:{...c.worlds,[k.world]:k.id}}:{...c,[slot]:k.id};try{localStorage.setItem(cosmeticsKey,JSON.stringify(next));return true;}catch(e){return false;}}
+function loadPlanetSkin(){return planetSkins.find(k=>k.id===loadCosmeticChoices().endless&&cosmeticOwned(k))||planetSkins[0];}
+let planetSkin=loadPlanetSkin(),landscapeSurface=null,activeWeaponSkin=weaponSkins[0];
 function renderPlanetSkins(){
-  for(const button of document.querySelectorAll('[data-planet-skin]')){
-    const selected=button.dataset.planetSkin===planetSkin.id;
-    button.setAttribute('aria-pressed',String(selected));
-    button.querySelector('.skin-choice').textContent=selected?'Equipped':'Equip · Free';
-  }
+ const p=loadResearchProfile(),c=loadCosmeticChoices();
+ for(const [id,items,isPlanet] of [['planet-variants',planetSkins,true],['weapon-variants',weaponSkins,false]]){
+   const list=document.getElementById(id);list.replaceChildren();
+   for(const k of items){
+     const owned=cosmeticOwned(k,p),card=document.createElement('div');card.className='skin-card';
+     if(isPlanet){card.style.setProperty('--skin-air',k.air);card.style.setProperty('--skin-ground',k.shadow);card.style.setProperty('--skin-light',k.light);}
+     else{card.style.setProperty('--weapon-metal',k.metal);card.style.setProperty('--weapon-edge',k.edge);}
+     const preview=document.createElement('span');preview.className=isPlanet?'skin-preview':'weapon-preview';preview.setAttribute('aria-hidden','true');
+     const name=document.createElement('strong');name.textContent=k.name;
+     const detail=document.createElement('small');detail.textContent=isPlanet?(k.stars?'Earn 3 stars on '+worldById(k.world).name:worldById(k.world).name+' · cosmetic'):'All planets · cosmetic';
+     const actions=document.createElement('div');actions.className='skin-actions';
+     const add=(label,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=disabled;b.addEventListener('click',()=>{const ok=fn();renderStore();refreshResearchBalance();storeFeedback.textContent=ok?'Saved: '+k.name:'Unable to save or insufficient Stardust.';});actions.append(b);};
+     if(!owned)add(k.stars?'Locked · 3 stars':'Unlock '+k.cost+' ✦',()=>buyCosmetic(k),!!k.stars||p.balance<k.cost);
+     else if(isPlanet){add((c.worlds?.[k.world]||k.world)===k.id?'Campaign · Equipped':'Equip on '+worldById(k.world).name,()=>equipCosmetic(k,'world'));add(c.endless===k.id?'Endless · Equipped':'Equip in Endless',()=>equipCosmetic(k,'endless'));}
+     else add((c.weapon||'standard')===k.id?'Equipped':'Equip weapon skin',()=>equipCosmetic(k,'weapon'));
+     card.append(preview,name,detail,actions);list.append(card);
+   }
+ }
 }
+function weaponPaint(color,part){return activeWeaponSkin.id==='standard'?color:activeWeaponSkin[part];}
 function makeSurface(){
   const art=document.createElement('canvas'),top=Math.max(0,Math.floor(groundAt(gunX)-31)),skin=planetSkin;
   const w=Math.max(1,Math.min(1100,Math.round(width*1.5))),h=Math.max(1,Math.ceil((height-top)*1.5));
@@ -1716,8 +1827,8 @@ function makeSurface(){
     const a=grain(u*22,v*9)*.54+grain(u*65,v*25)*.29+noise(i,j)*.17;
     const seam=Math.abs(Math.sin(u*48+grain(u*8,v*6)*7+v*8));
     let f=.52+a*.9;
-    if(skin.id==='inferno'&&seam<.07){image.data[k]=220;image.data[k+1]=78;image.data[k+2]=25;}
-    else if(skin.id==='cryos'&&seam<.045){image.data[k]=140;image.data[k+1]=202;image.data[k+2]=237;}
+    if(skin.world==='inferno'&&seam<.07){image.data[k]=220;image.data[k+1]=78;image.data[k+2]=25;}
+    else if(skin.world==='cryos'&&seam<.045){image.data[k]=140;image.data[k+1]=202;image.data[k+2]=237;}
     else for(let n=0;n<3;n++)image.data[k+n]=skin.base[n]*f;
     image.data[k+3]=255;
   }
@@ -1726,7 +1837,7 @@ function makeSurface(){
   for(let i=0;i<Math.ceil(width/17);i++){
     const x=noise(i,42)*width,y=groundAt(x)+18+noise(i,43)*22,sz=3+noise(i,44)*7;
     p.beginPath();p.ellipse(x,y,sz,sz*.34,0,0,TAU);p.fillStyle=skin.shadow;p.fill();p.strokeStyle=skin.strata;p.lineWidth=.9;p.stroke();
-    if(skin.id==='inferno'){p.strokeStyle=skin.accent;p.lineWidth=.65;p.beginPath();p.moveTo(x-sz,y);p.lineTo(x,y+3);p.lineTo(x+sz,y);p.stroke();}
+    if(skin.world==='inferno'){p.strokeStyle=skin.accent;p.lineWidth=.65;p.beginPath();p.moveTo(x-sz,y);p.lineTo(x,y+3);p.lineTo(x+sz,y);p.stroke();}
   }
   for(let i=0;i<Math.ceil(width/52);i++){
     const x=i*52+3,y=groundAt(x)+4,pw=45;
@@ -1735,7 +1846,7 @@ function makeSurface(){
     p.fillStyle=skin.shadow;p.fillRect(x+5,y+4,pw-11,6);p.fillStyle=skin.accent;p.fillRect(x+7,y+6,10,1.8);
     for(let k=0;k<4;k++){p.fillStyle=k===3?skin.accent:skin.strata;p.fillRect(x+20+k*4,y+5,2,4);}
     for(const dx of [3,pw-3]){p.beginPath();p.arc(x+dx,y+11,1,0,TAU);p.fillStyle='#b8c5ce';p.fill();}
-    if(skin.id==='cyberworld'){p.strokeStyle=skin.accent;p.globalAlpha=.5;p.beginPath();p.moveTo(x+5,y+14);p.lineTo(x+15,y+25);p.lineTo(x+32,y+25);p.stroke();p.globalAlpha=1;}
+    if(skin.world==='nexus'){p.strokeStyle=skin.accent;p.globalAlpha=.5;p.beginPath();p.moveTo(x+5,y+14);p.lineTo(x+15,y+25);p.lineTo(x+32,y+25);p.stroke();p.globalAlpha=1;}
   }
   p.restore();
   const g=p.createRadialGradient(gunX,planetY,Math.max(0,planetRadius-8),gunX,planetY,planetRadius+26);
@@ -2220,43 +2331,43 @@ function mainBarrelAngle(spread) {
 function drawTurret(turret){
   const {x,y}=turretPosition(turret),s=gunScale(),recoil=artRecoil(turret.nextShotAt,turretInterval*researchCooldownFactor())*1.5;
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
-  artBase(17,'#3b5f80','#192e47','#709cc3','#9ed2ff');
-  artPoly([[-12,5],[-13,-5],[-7,-10],[7,-10],[13,-5],[12,5]],'#304f70','#89b4da');
-  artBox(-8,-6,16,9,'#496d92','#20354e');
+  artBase(17,weaponPaint('#3b5f80','metal'),weaponPaint('#192e47','dark'),weaponPaint('#709cc3','edge'),weaponPaint('#9ed2ff','accent'));
+  artPoly([[-12,5],[-13,-5],[-7,-10],[7,-10],[13,-5],[12,5]],weaponPaint('#304f70','metal'),weaponPaint('#89b4da','edge'));
+  artBox(-8,-6,16,9,weaponPaint('#496d92','metal'),weaponPaint('#20354e','dark'));
   ctx.save();ctx.rotate(turret.aim);
   for(const barrel of turretDouble?[-4,4]:[0]){
     const t=turretDouble?5:7;
-    artBox(1-recoil,barrel-t/2,18,t,'#91b5d5','#36516c','#97b4cd');
+    artBox(1-recoil,barrel-t/2,18,t,weaponPaint('#91b5d5','edge'),weaponPaint('#36516c','dark'),'#97b4cd');
     for(let k=0;k<3;k++)artLine([[7+k*2-recoil,barrel-t/2],[7+k*2-recoil,barrel+t/2]],'#263b53',.8);
-    artBox(14-recoil,barrel-t/2-1,5,t+2,turretInterval<turretBaseInterval*.7?'#ffc093':'#b1d9ff','#557997','#9cc9ef');
-    if(recoil>.18)artGlow(20,barrel,2+recoil,'#a2d1ff','#ffffff');
-  }ctx.restore();circle(0,0,8,'#1b3148');artGlow(0,0,4,'#a2d1ff','#e1f3ff');
-  artPower(Math.round((turretDamage-1)/.7),-5,6,'#a2d1ff');ctx.restore();
+    artBox(14-recoil,barrel-t/2-1,5,t+2,turretInterval<turretBaseInterval*.7?'#ffc093':weaponPaint('#b1d9ff','edge'),'#557997','#9cc9ef');
+    if(recoil>.18)artGlow(20,barrel,2+recoil,weaponPaint('#a2d1ff','accent'),'#ffffff');
+  }ctx.restore();circle(0,0,8,weaponPaint('#1b3148','dark'));artGlow(0,0,4,weaponPaint('#a2d1ff','accent'),'#e1f3ff');
+  artPower(Math.round((turretDamage-1)/.7),-5,6,weaponPaint('#a2d1ff','accent'));ctx.restore();
 }
 function drawGun(){
   ctx.save();ctx.translate(gunX,gunY);ctx.scale(gunScale(),gunScale());
-  artBase(29,'#3f657a','#172f45','#6f9cb5','#91f6db');
-  artPoly([[-19,7],[-20,-7],[-13,-13],[13,-13],[20,-7],[19,7]],'#38566b','#7ba8bc');
+  artBase(29,weaponPaint('#3f657a','metal'),weaponPaint('#172f45','dark'),weaponPaint('#6f9cb5','edge'),weaponPaint('#91f6db','accent'));
+  artPoly([[-19,7],[-20,-7],[-13,-13],[13,-13],[20,-7],[19,7]],weaponPaint('#38566b','metal'),weaponPaint('#7ba8bc','edge'));
   artLine([[-19,3],[-12,-11]],'#a3bdc9',3);artLine([[19,3],[12,-11]],'#a3bdc9',3);
   const recoil=artRecoil(nextShot,mainReload())*2.7;
   ctx.save();ctx.rotate(aim);
   for(const [barrel,spread] of mainBarrels[mainShots-1]){
     ctx.save();ctx.translate(-recoil,barrel);ctx.rotate(mainBarrelAngle(spread)-aim);
     const t=mainShots===1?12:7;
-    artBox(0,-t/2,30,t,'#a5cfdf','#2f4d65','#8caebe');
-    artBox(6,-t/2-1,10,t+2,'#618ca3','#385970','#789bb1');
-    artLine([[16,-t/2+2],[23,-t/2+2]],'#91f6db',1.4);
-    artBox(23,-t/2-1,7,t+2,'#a4bac6','#304651','#b8ced8');
-    artBox(27,-t/2,2.1,t,'#a1f3db','#387d7e');
+    artBox(0,-t/2,30,t,weaponPaint('#a5cfdf','edge'),weaponPaint('#2f4d65','dark'),'#8caebe');
+    artBox(6,-t/2-1,10,t+2,weaponPaint('#618ca3','metal'),weaponPaint('#385970','dark'),'#789bb1');
+    artLine([[16,-t/2+2],[23,-t/2+2]],weaponPaint('#91f6db','accent'),1.4);
+    artBox(23,-t/2-1,7,t+2,weaponPaint('#a4bac6','edge'),weaponPaint('#304651','dark'),'#b8ced8');
+    artBox(27,-t/2,2.1,t,weaponPaint('#a1f3db','accent'),'#387d7e');
     artLine([[30,-t/2+1],[30,t/2-1]],'#14242e',1.8);
     if(recoil>.25){artGlow(32,0,Math.min(4,1.8+recoil),'#9dffe5','#ffffff');artLine([[32,0],[36+recoil*2,0]],'#d4fff4',1.5);}
     for(let k=0;k<Math.min(5,reloadLevel+1);k++)artLine([[9+k*2,-t/2],[9+k*2,-t/2+2]],'#263e4d',.8);
-    artPower(Math.round((shotDamage-1)/.7),7,-1,'#91f6db');
+    artPower(Math.round((shotDamage-1)/.7),7,-1,weaponPaint('#91f6db','accent'));
     for(let k=0;k<Math.min(4,reloadLevel);k++)artLine([[10+k*2,t/2-1],[10+k*2,t/2+1]],'#ffc48c',.9);
     ctx.restore();
   }ctx.restore();
   if(!reducedMotion&&recoil>.15){const age=Math.max(0,1-recoil/2.7);ctx.save();ctx.translate(15+age*12,-8-age*9);ctx.rotate(age*5);artBox(-2,-.8,4,1.6,'#ffd991','#95713e');ctx.restore();}
-  circle(0,0,12,'#233f5a');artArc(0,0,10,10,0,TAU,'#729cb2',1);artGlow(0,0,6,'#9dfce4','#e0fff3');
+  circle(0,0,12,weaponPaint('#233f5a','dark'));artArc(0,0,10,10,0,TAU,'#729cb2',1);artGlow(0,0,6,weaponPaint('#9dfce4','accent'),'#e0fff3');
   if(nextRocketAt!==null){
     const p=artCharge(nextRocketAt,rocketInterval*researchCooldownFactor()),age=elapsed-(nextRocketAt-rocketInterval*researchCooldownFactor());
     for(const pod of rocketCount===3?[-14,0,14]:rocketCount===2?[-14,14]:[-14]){
@@ -2654,8 +2765,8 @@ function drawImpactMarks() {
 
 function showStats() {
   pointsLabel.value = points;
-  waveLabel.value = wave;
-  waveMode.textContent = wave > campaignLength ? 'Endless' : 'Wave';
+  waveLabel.value = expedition.kind==='campaign'?wave+'/15':wave;
+  waveMode.textContent = expedition.kind==='endless'?'Endless':expedition.kind==='campaign'?worldById(expedition.world).name:wave>campaignLength?'Endless':'Wave';
   recordLabel.value = record;
   integrity.setAttribute('aria-label', `Planet health ${health} of ${maxPlanetHealth}`);
   while(segments.length<maxPlanetHealth){const part=document.createElement('i');integrity.append(part);segments.push(part);}
@@ -2748,7 +2859,7 @@ function setMode(next) {
       showUpgrades();
     } else if (next === 'victory') {
       document.getElementById('victory-summary').textContent =
-        `Cleared ${campaignLength} waves. Score ${points}. Perfect waves ${cleanWaves}/${campaignLength}. Stardust earned: ${currentRunEarned()} ✦.`;
+        expedition.kind==='campaign'?worldById(expedition.world).name+' defended! '+('★'.repeat(cleanWaves>=15?3:health>=5?2:1))+' · Score '+points+' · Stardust '+currentRunEarned()+' ✦. '+worldById(expedition.world).outro+(researchSaveError?' Progress could not be saved.':''):`Cleared ${campaignLength} waves. Score ${points}. Perfect waves ${cleanWaves}/${campaignLength}. Stardust earned: ${currentRunEarned()} ✦.`;
       playSound('victory');
       victoryDialog.showModal();
     } else {
@@ -2801,7 +2912,8 @@ function planRandomWave(n,profile,count){
   if(n>=14)weights.repairRock=0.65;
   if(n>=17)weights.phaseRock=0.9;
   if(n>=21)weights.adaptive=0.65;
-  if(profile==='splitOnly')weights.split*=3;
+  if(expedition.kind!=='legacy'){for(const k of Object.keys(weights))delete weights[k];Object.assign(weights,expeditionWeights(n));}
+  if(profile==='splitOnly'&&weights.split)weights.split*=3;
   if(profile==='shower')weights.fragment*=3;
   if(profile==='formation')weights.armored*=3;
   const kinds=[];
@@ -2815,7 +2927,8 @@ function planRandomWave(n,profile,count){
     else if(k==='repairRock')kinds.push(k,'armored','fast');
     else kinds.push(k);
   };
-  if(introductions[n]&&count>=3)addKind(introductions[n]);
+  if(expedition.kind==='legacy'&&introductions[n]&&count>=3)addKind(introductions[n]);
+  if(expedition.kind!=='legacy'&&n>2&&count>=3){const themed=Object.keys(themeFor(n).weights).filter(k=>k!=='fast'&&k!=='armored'&&weights[k]);if(themed.length)addKind(themed[(n-1)%themed.length]);}
   while(kinds.length<count){
     const choices=Object.keys(weights).filter(k=>
       (k!=='magnetic'||(magnets<magneticLimit&&kinds.length<=count-3))&&
@@ -2827,7 +2940,10 @@ function planRandomWave(n,profile,count){
   return kinds;
 }
 
-function profileForWave(n){
+function profileForWave(n,c=expedition){
+  if(c.kind!=='legacy'&&n%5===0){const t=themeFor(n,c),i=Math.floor(n/5)-1;return t.bosses[c.kind==='campaign'?i%3:(i+worlds.indexOf(t))%3];}
+  if(c.kind!=='legacy'&&n>2&&n%5!==0){const id=themeFor(n,c).id;if(id==='inferno'&&n%5===3)return 'shower';if(id==='cryos'&&n%5===4)return 'formation';if(id==='titan'&&n%5===2)return 'sides';}
+
   const bossProfiles=['giant','shielded','splitting'];
   if(n===30)return 'regeneratingBoss';
   if(n===25)return 'magneticBoss';
@@ -2839,12 +2955,12 @@ function profileForWave(n){
   if(n%5===2)return n>15?'sides':'mixed';
   return 'regular';
 }
-function validWavePlan(n,kinds){
+function validWavePlan(n,kinds,c=expedition){
   if(!Array.isArray(kinds))return false;
   if(n%5===0)return kinds.length===0;
-  if(kinds.length!==waveSize(n,profileForWave(n)))return false;
+  if(kinds.length!==waveSize(n,profileForWave(n,c)))return false;
   const allowed=['fast','armored','split','fragment',...(n>=7?['metal']:[]),...(n>=8?['zigzag']:[]),...(n>=9?['comet']:[]),...(n>=12?['magnetic']:[]),...(n>=8?['shieldRock']:[]),...(n>=10?['volatile']:[]),...(n>=14?['repairRock']:[]),...(n>=17?['phaseRock']:[]),...(n>=21?['adaptive']:[])];
-  if(!kinds.every(k=>allowed.includes(k)))return false;
+  if(!kinds.every(k=>(c.kind==='legacy'?allowed:Object.keys(expeditionWeights(n,c))).includes(k)))return false;
   if(kinds.filter(k=>k==='magnetic').length>(n<18?1:2))return false;
   return kinds.every((k,i)=>(k!=='magnetic'||(kinds[i+1]==='fragment'&&['fragment','fast'].includes(kinds[i+2])))&&(k!=='repairRock'||(kinds[i+1]==='armored'&&kinds[i+2]==='fast')));
 }
@@ -2894,7 +3010,7 @@ function beginWave(savedKinds=null) {
   turrets.forEach((turret, index) => {
     turret.nextShotAt = elapsed + Math.min(.38,turretInterval*.5) + index*turretInterval*.5;
   });
-  waveNote.textContent = titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`;
+  const theme=themeFor(wave);mainHeat=0;waveNote.textContent = (expedition.kind==='legacy'?'':theme.name+' · ')+(titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`)+(expedition.kind==='campaign'&&wave===1?' · '+theme.rule:'');
   waveNoteUntil = elapsed + 4 * gameTempo;
   waveNote.hidden = false;
   saveCheckpoint('next');
@@ -2905,6 +3021,8 @@ function beginWave(savedKinds=null) {
 
 function start() {
   clearCheckpoint();
+  if(expedition.kind!=='legacy')expedition=makeExpedition(expedition.kind,expedition.world);
+  applyExpeditionAppearance();resetModeRecord();
   researchProfile=loadResearchProfile();runResearch={...researchProfile.levels};maxPlanetHealth=10+runResearch.planet;
   newResearchRun();
   missionKills=missionBosses=missionWaves=missionPerfect=missionTimeBase=0;
@@ -3117,6 +3235,7 @@ function makeAsteroid(kind, position = {}) {
     if (position.regeneratingBoss) durability = 80;
     durability = roundHP(durability * 1.2);
   }
+  if(expedition.kind!=='legacy'){const tier=worlds.indexOf(themeFor(wave));const factor=1+tier*.10+(expedition.kind==='endless'?Math.max(0,wave-30)*.012:0);durability=roundHP(durability*factor);}
   const item = {
     kind,
     x: width * (.10 + Math.random() * .80),
@@ -3268,13 +3387,14 @@ function splitAsteroid(item) {
   }));
 }
 
-function mainReload() { return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor(); }
+function mainReload() { const anomaly=activeAnomaly();const cold=anomaly==='cryos'&&Math.floor(elapsed/(6*gameTempo))%2===1;return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor()*(cold?1.32:1)*(anomaly==='inferno'?1+mainHeat*.40:1); }
 
 function fire(frameTime = 0) {
   if (elapsed < nextShot) return;
   // Carry fractional frame time between volleys only while firing continuously.
   const due = nextShot >= elapsed - frameTime - 1e-8 ? nextShot : elapsed;
   nextShot = due + mainReload();
+  if(activeAnomaly()==='inferno')mainHeat=Math.min(1,mainHeat+.075);
   const speed = Math.max(unit * 1.75, height * 1.65);
   for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
     const side = barrel * gunScale();
@@ -3632,6 +3752,7 @@ function moveAsteroids(dt) {
     item.flash = Math.max(0, item.flash - dt);
     const oldX = item.x;
     const oldY = item.y;
+    if(activeAnomaly()==='titan'&&!item.anchor&&!item.hit&&!(item.frozenUntil>elapsed)&&item.kind!=='zigzag'){item.vx=Math.max(-width*.22,Math.min(width*.22,item.vx+Math.sin(elapsed*.9+item.twist)*width*.065*dt));}
     const inField = slowField && elapsed < slowField.until &&
       Math.hypot(item.x - slowField.x, item.y - slowField.y) <= slowRadius() + item.size;
     if (inField && gravitySynergy) applyFieldRepulsion(item);
@@ -3656,14 +3777,17 @@ function moveAsteroids(dt) {
 
 function saveRecord() {
   if (points <= record) return;
-  record = points;
-  try { localStorage.setItem(bestKey, String(record)); } catch (error) {}
+  record = points;recordExpedition();
+  try { localStorage.setItem(bestKey, String(Math.max(record,Number(localStorage.getItem(bestKey))||0))); } catch (error) {}
 }
 
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
     if (![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if(saved.expedition!==undefined&&!validExpedition(saved.expedition))return null;
+    saved.expedition=saved.expedition||{...legacyExpedition};
+    if(saved.expedition.kind==='campaign'&&saved.wave>15)return null;
     if(saved.version<=19){saved.mission=zeroMission();saved.missionTimeBase=null;}
     if(!validMission(saved.mission)||!(saved.missionTimeBase===null||(Number.isSafeInteger(saved.missionTimeBase)&&saved.missionTimeBase>=0)))return null;
     if(saved.version<=18){saved.runResearch=emptyResearch();saved.researchRunId=null;}
@@ -3718,8 +3842,8 @@ function readCheckpoint() {
       saved.version=16;
       // Preserve the saved wave composition, adding only the new extra enemies.
       if(Array.isArray(saved.waveKinds)&&Number.isInteger(saved.wave)&&saved.wave>0&&saved.wave%5!==0){
-        const oldCount=previousWaveSize(saved.wave,profileForWave(saved.wave));
-        if(saved.waveKinds.length===oldCount)while(saved.waveKinds.length<waveSize(saved.wave,profileForWave(saved.wave)))saved.waveKinds.push('fast');
+        const oldCount=previousWaveSize(saved.wave,profileForWave(saved.wave,saved.expedition));
+        if(saved.waveKinds.length===oldCount)while(saved.waveKinds.length<waveSize(saved.wave,profileForWave(saved.wave,saved.expedition)))saved.waveKinds.push('fast');
       }
     }
     if(saved.version===16){
@@ -3731,7 +3855,7 @@ function readCheckpoint() {
     if(saved.version===19)saved.version=20;
     const interval=(30-5*saved.tech.shieldSpeed)*gameTempo;
     if(saved.tech.shieldCycleDuration<interval*.5-1e-8||saved.tech.shieldCycleDuration>interval+1e-8)return null;
-    if(saved.waveKinds!==null&&!validWavePlan(saved.wave,saved.waveKinds))return null;
+    if(saved.waveKinds!==null&&!validWavePlan(saved.wave,saved.waveKinds,saved.expedition))return null;
     if (typeof saved.rocketBurn !== 'boolean' || (saved.rocketBurn && saved.nextRocketAt===null)) return null;
     if (saved.plasmaAt !== null && !Number.isFinite(saved.plasmaAt)) return null;
     if (typeof saved.gravitySynergy !== 'boolean' || (saved.gravitySynergy && (saved.slowAt === null || saved.repelAt === null))) return null;
@@ -3746,7 +3870,7 @@ function readCheckpoint() {
         saved.health < 1 || saved.health > 10+saved.runResearch.planet || !Array.isArray(saved.turrets) ||
         saved.turrets.length > turretPositions.length || !saved.turrets.every(value => typeof value === 'boolean') ||
         ![saved.nextRocketAt, saved.mortarAt, saved.slowAt, saved.laserAt, saved.laser2At, saved.freezeAt, saved.repelAt].every(value => value === null || Number.isFinite(value))) return null;
-    if (saved.phase === 'victory' && saved.wave < campaignLength) saved.phase = 'upgrade';
+    if(saved.phase==='victory'&&saved.wave<runLimit(saved.expedition))saved.phase='upgrade';
     return saved;
   } catch (error) {
     return null;
@@ -3755,7 +3879,7 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 20, mission:missionSnapshot(), missionTimeBase, runResearch, researchRunId, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    version: 20, expedition:{...expedition}, mission:missionSnapshot(), missionTimeBase, runResearch, researchRunId, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
     turrets: turrets.map(()=>false),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
@@ -3772,15 +3896,16 @@ function offerCheckpoint() {
   const saved = readCheckpoint();
   resumeSave.hidden = !saved;
   if (!saved) return;
-  resumeSave.textContent = saved.phase==='next'?'Continue · Wave '+saved.wave:'Continue · Wave '+saved.wave+' cleared';
+  resumeSave.textContent = 'Continue · '+expeditionLabel(saved.expedition)+' · Wave '+saved.wave+(saved.phase==='next'?'':' cleared');
   resumeSave.title = saved.phase === 'next' ? `From wave ${saved.wave}` : `After wave ${saved.wave}`;
-  document.getElementById('menu-new').title='Start a new campaign (replaces saved campaign)';
+  document.getElementById('menu-new').title='Open planetary campaign map';
 }
 
 function resumeCheckpoint() {
   if (mode !== 'ready') return;
   const saved = readCheckpoint();
   if (!saved) return;
+  expedition=saved.expedition;applyExpeditionAppearance();resetModeRecord();
   runResearch={...saved.runResearch};maxPlanetHealth=10+runResearch.planet;
   researchProfile=loadResearchProfile();researchRunId=saved.researchRunId;
   if(!researchRunId)newResearchRun(saved.phase==='next'?saved.wave-1:saved.wave);
@@ -3817,7 +3942,8 @@ function finishWave() {
   }
   upgradesRemaining = upgradeAllowance(wave);
   upgradeOffers=rollUpgradeOffers();
-  const phase = wave === campaignLength ? 'victory' : 'upgrade';
+  const phase = wave === runLimit() ? 'victory' : 'upgrade';
+  if(phase==='victory'&&expedition.kind==='campaign'){if(!waveBossDefeated){setMode('finished');return;}if(!saveWorldResult())researchSaveError=true;}
   saveCheckpoint(phase);
   setMode(phase);
 }
@@ -4512,6 +4638,7 @@ function update(dt) {
   const previousPoints = points;
   const previousHealth = health;
   elapsed += dt;
+  mainHeat=Math.max(0,mainHeat-dt/(4*gameTempo));
   rechargeShield();
   updateNanobots();
   pulse = Math.max(0, pulse - dt * 2);
@@ -4576,7 +4703,7 @@ function update(dt) {
     playSound('impact');
     if (canVibrate && vibration.checked) navigator.vibrate(major ? 140 : 65);
     waveTookDamage = true;
-    const damage = major ? (wave === 15 ? health : (item.regeneratingBoss ? 7 : item.magneticBoss ? 6 : item.armoredBoss ? 5 : 4)) :
+    const damage = major ? ((expedition.kind!=='endless'&&wave===15) ? health : (item.regeneratingBoss ? 7 : item.magneticBoss ? 6 : item.armoredBoss ? 5 : 4)) :
       (item.kind==='volatile'?4:['metal','magnetic','adaptive','repairRock'].includes(item.kind)?3:['armored','split','comet','shieldRock','phaseRock'].includes(item.kind)?2:1);
     markImpact(item.x, surface, '#ffb09d', `Planet −${Math.min(health, damage)}`);
     planetHitUntil = elapsed + impactDuration;
@@ -4671,11 +4798,6 @@ async function toggleFullscreen() {
 const researchDialog=document.getElementById('research-dialog'),missionDialog=document.getElementById('mission-dialog'),settingsDialog=document.getElementById('settings-dialog'),statisticsDialog=document.getElementById('statistics-dialog');
 const storeDialog=document.getElementById('store-dialog');
 const storeFeedback=document.getElementById('store-feedback');
-for(const button of document.querySelectorAll('[data-planet-skin]'))button.addEventListener('click',()=>{
-  if(!storeDialog.open)return;
-  const ok=selectPlanetSkin(button.dataset.planetSkin);renderPlanetSkins();
-  storeFeedback.textContent=ok?planetSkin.name+' equipped. Cosmetic only.':'Could not save planet skin.';
-});
 document.getElementById('store-open').addEventListener('click',()=>{
   if(mode!=='ready')return;
   cancelTestPack();storeFeedback.textContent='';renderStore();storeDialog.showModal();
@@ -4705,10 +4827,9 @@ function openResearch(){
 document.getElementById('research-open').addEventListener('click',openResearch);
 for(const tab of document.querySelectorAll('[data-research-tab]'))tab.addEventListener('click',()=>{researchTab=tab.dataset.researchTab;renderResearch();});
 document.getElementById('research-close').addEventListener('click',()=>researchDialog.close());
-document.getElementById('menu-new').addEventListener('click',()=>{
-  if(readCheckpoint()&&!confirm('Start a new game? Your saved campaign will be replaced. Stardust and research are kept.'))return;
-  activateAudio();start();
-});
+document.getElementById('menu-new').addEventListener('click',openCampaignMap);
+document.getElementById('menu-endless').addEventListener('click',()=>launchExpedition('endless'));
+document.getElementById('campaign-close').addEventListener('click',()=>document.getElementById('campaign-map').close());
 document.getElementById('pause-menu').addEventListener('click',()=>{
   if(mode==='paused'&&confirm('Return to the main menu? Continue will restart the current wave from its checkpoint.'))showMainMenu();
 });
@@ -4784,9 +4905,7 @@ for (const kind of Object.keys(supportUpgrades)) {
 upgradeDialog.addEventListener('cancel', event => event.preventDefault());
 victoryDialog.addEventListener('cancel', event => event.preventDefault());
 document.getElementById('continue-endless').addEventListener('click', () => {
-  victoryDialog.close();
-  saveCheckpoint('upgrade');
-  setMode('upgrade');
+  victoryDialog.close();clearCheckpoint();showMainMenu();openCampaignMap();
 });
 document.getElementById('restart-campaign').addEventListener('click', () => {
   victoryDialog.close();
@@ -4828,7 +4947,7 @@ showStats();
 showMainMenu();
 const rendererAvailable=!!window.Phaser&&typeof PlanetRenderer==='function';
 rendererStatus(rendererAvailable?'Phaser 3.90 ready':'Renderer unavailable. Open legacy 4.2 below.');
-if(!rendererAvailable){document.getElementById('menu-new').disabled=true;resumeSave.disabled=true;}
+if(!rendererAvailable){document.getElementById('menu-new').disabled=true;document.getElementById('menu-endless').disabled=true;resumeSave.disabled=true;}
 </script>
 
 
