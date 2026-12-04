@@ -1005,7 +1005,7 @@ const campaignLength = 30;
 const worlds=[
  {id:'terra',name:'Terra',title:'First Contact',rule:'Standard orbital defense',intro:'Routine asteroid showers threaten our home. Defend the colony and investigate unusual debris.',outro:'The debris follows a pattern. A signal leads toward Inferno.',bosses:['giant','shielded','splitting'],weights:{fast:6,armored:2,split:2,fragment:2,metal:1},color:'#83caff'},
  {id:'inferno',name:'Inferno',title:'Firestorm',rule:'Sustained fire overheats and temporarily disables the main gun',intro:'The signal intensifies over the volcanic world. Comets and unstable rocks explode in chains.',outro:'The fragments carry a pulse that cannot be natural. Trace it to Cryos.',bosses:['splitting','armoredBoss','fireBoss'],weights:{fast:3,comet:5,volatile:4,fragment:2,split:2},color:'#ff9c66'},
- {id:'cryos',name:'Cryos',title:'Frozen Orbit',rule:'Periodic cold fronts slow main-gun reload',intro:'Ice conceals armored and shielded threats. Their structure appears engineered.',outro:'The shielding responds to the signal. Its next source lies near Titan.',bosses:['shielded','splitting','armoredBoss'],weights:{fast:3,armored:5,split:4,metal:3,shieldRock:2,fragment:2},color:'#a5cfff'},
+ {id:'cryos',name:'Cryos',title:'Frozen Orbit',rule:'Cold fronts halve main cannon fire rate',intro:'Ice conceals armored and shielded threats. Their structure appears engineered.',outro:'The shielding responds to the signal. Its next source lies near Titan.',bosses:['shielded','splitting','armoredBoss'],weights:{fast:3,armored:5,split:4,metal:3,shieldRock:2,fragment:2},color:'#a5cfff'},
  {id:'titan',name:'Titan',title:'Gravity Well',rule:'Gravity disturbances bend incoming paths',intro:'An anomaly bends trajectories and pulls asteroids into magnetic clusters.',outro:'The anomaly is a relay. A dark world is transmitting commands.',bosses:['armoredBoss','giant','magneticBoss'],weights:{fast:3,magnetic:4,zigzag:4,comet:3,fragment:2,metal:1},color:'#e4bc90'},
  {id:'nexus',name:'Nexus',title:'The Source',rule:'Heat, cold and gravity anomalies rotate',intro:'The formations are not random. Something on Nexus controls their adaptation and regeneration.',outro:'The controlling core is destroyed. The worlds are safe for now, but scattered threats remain in Endless.',bosses:['magneticBoss','fireBoss','regeneratingBoss'],weights:{fast:3,adaptive:3,phaseRock:4,repairRock:3,shieldRock:2,volatile:2,magnetic:1,armored:2},color:'#c39aff'}
 ];
@@ -1033,7 +1033,12 @@ function themeFor(n,c=expedition){
  return worldById(pool[((c.seed>>>0)%pool.length+block-1)%pool.length]);
 }
 function activeAnomaly(n=wave,c=expedition){if(c.kind==='legacy')return 'terra';const id=themeFor(n,c).id;return id==='nexus'?['inferno','cryos','titan'][Math.floor((n-1)/5)%3]:id;}
+const coldReloadMultiplier=2;
 function coldFrontActive(at=elapsed,anomaly=activeAnomaly()){return anomaly==='cryos'&&Math.floor(at/(6*gameTempo))%2===1;}
+function syncColdReload(previousTime){
+  const anomaly=activeAnomaly(),before=coldFrontActive(previousTime,anomaly),now=coldFrontActive(elapsed,anomaly);
+  if(before!==now&&nextShot>elapsed)nextShot=elapsed+(nextShot-elapsed)*(now?coldReloadMultiplier:1/coldReloadMultiplier);
+}
 // Visual state only: the existing cold-front timing and reload penalty are unchanged.
 let coldVisual={active:false,amount:0,flash:0};
 function resetColdVisual(){coldVisual={active:false,amount:0,flash:0};}
@@ -2966,7 +2971,7 @@ function showSpecials(){
   const label=anomalyLabel(anomaly);
   if(node.textContent!==label)node.textContent=label;node.hidden=!label;node.classList.toggle('overheated',mainOverheated&&anomaly==='inferno');
   if(specialStatus.hidden){specialStatus.hidden=false;arena.classList.add('has-specials');}
-  updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,mainOverheated?'OVERHEAT':piercing?'Piercing Ammo active':'',mainOverheated?false:null);
+  updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,mainOverheated?'OVERHEAT':(coldFrontActive()?'Cold front: half fire rate'+(piercing?' · Piercing Ammo active':''):piercing?'Piercing Ammo active':''),mainOverheated?false:null);
   weaponIndicators.main.node.classList.toggle('is-overheated',mainOverheated);
   weaponIndicators.main.node.classList.toggle('has-piercing',piercing);
   updateWeaponIndicator('rocket',weaponName('rocket'),nextRocketAt,rocketInterval*researchCooldownFactor(),rocketCount);
@@ -3569,7 +3574,7 @@ function splitAsteroid(item) {
   }));
 }
 
-function mainReload() { const anomaly=activeAnomaly();const cold=coldFrontActive(elapsed,anomaly);return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor()*(cold?1.32:1)*(anomaly==='inferno'?1+mainHeat*.40:1); }
+function mainReload() { const anomaly=activeAnomaly();const cold=coldFrontActive(elapsed,anomaly);return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor()*(cold?coldReloadMultiplier:1)*(anomaly==='inferno'?1+mainHeat*.40:1); }
 
 function fire(frameTime = 0) {
   if (elapsed < nextShot || (activeAnomaly()==='inferno'&&mainOverheated)) return;
@@ -4798,7 +4803,9 @@ function drawForceField(){
 function update(dt) {
   const previousPoints = points;
   const previousHealth = health;
+  const previousTime=elapsed;
   elapsed += dt;
+  syncColdReload(previousTime);
   coolMainHeat(dt);updateColdVisual(dt);
   rechargeShield();
   updateNanobots();
