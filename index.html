@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e1a">
 <meta name="description" content="Defend a planet from falling asteroids. Aim the cannon and upgrade your defenses.">
-<title>Planet Defense 2.0.0</title>
+<title>Planet Defense 2.1.0</title>
 <style>
 :root {
   color-scheme: dark;
@@ -442,6 +442,8 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 /* Authentic cached thumbnails rendered by the same artwork routines as battle. */
 .cosmetic-preview{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#0a1322;border:1px solid #45617c;border-radius:6px;object-fit:contain}
 .skin-card{gap:7px}.skin-card .skin-actions{margin-top:auto}.skin-card strong{line-height:1.2}
+#boss-hud{position:absolute;z-index:2;pointer-events:none;top:7px;left:50%;transform:translateX(-50%);width:min(76%,340px);box-sizing:border-box;padding:5px 8px;background:#0b1528dc;border:1px solid #536880;border-radius:6px;color:#e5edf8;text-align:center;font:600 10px/1.2 system-ui}
+#boss-hud[hidden]{display:none}.boss-hud-title{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.boss-hud-track{height:6px;background:#302f45;border-radius:3px;margin:3px 0;overflow:hidden}.boss-hud-track i{height:100%;display:block;background:#ffb184}.boss-hud-track+#boss-hud-phase{color:#d2c5ed}#boss-hud-warning{color:#ffdc9b;min-height:12px}.stage.boss-active .wave-note{top:77px;max-width:76%}
 </style>
 </head>
 <body class="menu-active">
@@ -451,7 +453,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <p>Defend five planets through 15 waves each, or play Endless.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V2.0.0</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V2.1.0</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -501,6 +503,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         <div id="weapon-plasma" class="weapon-status" style="--weapon-color:#ffcd65" role="img" aria-label="Electric Shock" title="Electric Shock" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-plasma-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-plasma-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffcd65"/><stop offset=".58" stop-color="#ffcd65"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-plasma-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ffcd65"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M5 25 9 21h14l4 4v3H5zM12 5h8v19h-8z" fill="url(#hud-plasma-metal)" stroke="#b88e61"/><path d="M9 10h14v2H9zm0 4h14v2H9zm0 4h14v2H9z" fill="url(#hud-plasma-accent)" stroke="#ffdc8c" stroke-width=".6"/><circle cx="16" cy="5" r="4" fill="url(#hud-plasma-glow)" stroke="#fff1b1"/><path d="m5 5 3-3 3 2m10 0 3-2 3 3" fill="none" stroke="#fff1b1" stroke-width="1.2"/></svg><span class="weapon-count" hidden></span></div>
         <div id="weapon-nanobots" class="weapon-status" style="--weapon-color:#a9f77e" role="img" aria-label="Repair Nanobots" title="Repair Nanobots" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-nanobots-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-nanobots-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a9f77e"/><stop offset=".58" stop-color="#a9f77e"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-nanobots-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#a9f77e"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="m3 15 6-7h14l6 7-6 7H9zM7 13l5-7h8l5 7-3 9H10z" fill="url(#hud-nanobots-metal)" stroke="#a3c6b0"/><circle cx="16" cy="15" r="6" fill="#233d3a" stroke="#a9f77e"/><path d="M16 11v8m-4-4h8" stroke="#bfff96" stroke-width="2.7"/><path d="M7 23 5 28m20-5 2 5" stroke="#a9f77e" stroke-width="1.5"/><circle cx="5" cy="15" r="1.6" fill="currentColor"/><circle cx="27" cy="15" r="1.6" fill="currentColor"/></svg><span class="weapon-count" hidden></span></div>
       </div>
+      <div id="boss-hud" hidden><div class="boss-hud-title"><strong id="boss-hud-name"></strong><span id="boss-hud-hp"></span></div><div class="boss-hud-track"><i id="boss-hud-fill"></i></div><div id="boss-hud-phase"></div><div id="boss-hud-warning"></div></div>
       <div id="wave-note" class="wave-note" role="status" hidden=""></div>
       <div id="combo-note" class="combo-note" hidden="">Combo +2</div>
       <p id="status" role="status"></p>
@@ -2275,6 +2278,7 @@ function rock(item) {
       ctx.stroke();
     }
   }
+  if(item.evolution){ctx.globalAlpha=1;drawEvolvedBossArt(item,size);}
   ctx.restore();
   if (item.maxHealth > 1) {
     const span = size * 1.54;
@@ -3187,7 +3191,7 @@ function beginWave(savedKinds=null) {
   turrets.forEach((turret, index) => {
     turret.nextShotAt = elapsed + Math.min(.38,turretInterval*.5) + index*turretInterval*.5;
   });
-  const theme=themeFor(wave);resetMainHeat();waveNote.textContent = (expedition.kind==='legacy'?'':theme.name+' · ')+(titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`)+(expedition.kind==='campaign'&&wave===1?' · '+theme.rule:'');
+  const theme=themeFor(wave);resetMainHeat();updateBossHud();const evolution=evolutionFor(wave);waveNote.textContent = (expedition.kind==='legacy'?'':theme.name+' · ')+(evolution?`Wave ${wave} · ${evolvedBosses[evolution].name}`:titles[waveProfile] ? `Wave ${wave} · ${titles[waveProfile]}` : `Wave ${wave}`)+(expedition.kind==='campaign'&&wave===1?' · '+theme.rule:'');
   waveNoteUntil = elapsed + 4 * gameTempo;
   waveNote.hidden = false;
   saveCheckpoint('next');
@@ -3450,6 +3454,161 @@ function makeAsteroid(kind, position = {}) {
   return item;
 }
 
+
+const evolvedBosses=Object.freeze({
+ terra:{name:'Worldbreaker',phases:['Outer Shell','Fractured Shell','Exposed Core'],thresholds:[.50,.25],color:'#ffc181',profile:'splitting'},
+ inferno:{name:'Infernal Core',phases:['Molten Shell','Unstable Core','Critical Heat'],thresholds:[.70,.30],color:'#ff9d59',profile:'fireBoss'},
+ cryos:{name:'Frost Titan',phases:['Glacial Armor','Cracked Armor','Exposed Core'],thresholds:[.70,.30],color:'#a9eaff',profile:'armoredBoss'},
+ titan:{name:'Gravity Devourer',phases:['Satellite Guard','Gravity Well','Unstable Gravity'],thresholds:[.70,.30],color:'#75f4dd',profile:'magneticBoss'},
+ nexus:{name:'The Architect',phases:['Defense','Gravity','Critical Core'],thresholds:[.70,.30],color:'#d9a8ff',profile:'regeneratingBoss'}
+});
+function evolutionFor(n,c=expedition){
+ if(c.kind==='legacy'||n%5!==0)return null;
+ const id=themeFor(n,c).id,def=evolvedBosses[id];
+ if(c.kind==='campaign')return n===15?id:null;
+ return profileForWave(n,c)===def?.profile?id:null;
+}
+function bossAlert(b,message,seconds=1.6){
+ b.bossAlert=message;b.bossAlertUntil=elapsed+seconds*gameTempo;
+}
+function bossSatellites(b,out,count=3){
+ b.shields=Array.from({length:count},(_,i)=>{
+   const orbitAngle=i*TAU/count;
+   return makeAsteroid('orbiter',{anchor:b,orbitAngle,...orbitPosition(b,orbitAngle),vx:0,vy:0,health:2,maxHealth:2});
+ });
+ out.push(...b.shields);
+}
+function bossDebris(b,out,kinds){
+ // Keep extra threats bounded and do not spawn a new volley right at the surface.
+ if(b.y+b.size>groundAt(b.x)-height*.19)return;
+ const room=Math.max(0,10-asteroids.filter(x=>x.evolvedDebris&&!x.hit).length-out.filter(x=>x.evolvedDebris).length);
+ const count=Math.min(room,kinds.length);
+ for(let i=0;i<count;i++){
+   const side=count===1?0:(i/(count-1)*2-1);
+   out.push(makeAsteroid(kinds[i],{evolvedDebris:true,x:Math.max(12,Math.min(width-12,b.x+side*b.size*.90)),y:b.y-b.size*.40,vx:b.vx*.35+side*width*.16,vy:height*.19}));
+ }
+}
+function initEvolvedBoss(b,id,out){
+ b.evolution=id;b.bossPhase=1;b.bossClock=0;b.bossNext=3*gameTempo;b.bossWarned=false;b.bossBaseHP=b.maxHealth;b.bossBaseVy=b.vy;
+ if(id==='terra')b.vy=height*.09;
+ if(id==='inferno')b.vy=height*.085;
+ if(id==='cryos'){b.vy=height*.082;b.iceArmorMax=Math.max(3,Math.round(b.maxHealth*.09));b.iceArmor=b.iceArmorMax;}
+ if(id==='titan'){b.vy=height*.082;bossSatellites(b,out);}
+ if(id==='nexus'){b.vy=height*.078;b.shieldUntil=elapsed+1.6*gameTempo;b.regenRemaining=3*gameTempo;}
+ b.bossBaseVy=b.vy;
+ bossAlert(b,id==='titan'?'Destroy the satellites':id==='cryos'?'Break the ice armor':id==='nexus'?'Defense shield active':'Target the asteroid',2);
+}
+function evolveBossPhase(b,out){
+ if(!b.evolution||b.hit||b.health<=0)return;
+ const def=evolvedBosses[b.evolution],ratio=b.health/b.bossBaseHP;
+ const target=ratio<=def.thresholds[1]?3:ratio<=def.thresholds[0]?2:1;
+ while(b.bossPhase<target){
+   b.bossPhase++;const phase=b.bossPhase,id=b.evolution;
+   b.bossClock=0;b.bossNext=(id==='nexus'?3.5:3)*gameTempo;b.bossWarned=false;
+   if(id==='terra'){
+     if(phase===2){b.vy=Math.max(b.vy,b.bossBaseVy*1.22);bossDebris(b,out,['fragment','fragment']);}
+     else b.vy=Math.max(b.vy,b.bossBaseVy*1.35);
+   }
+   if(id==='inferno'&&phase===3){b.vy=Math.max(b.vy,b.bossBaseVy*1.55);b.boosted=true;}
+   if(id==='cryos'){b.iceArmor=phase===2?b.iceArmorMax:0;if(phase===3)b.vy=Math.max(b.vy,b.bossBaseVy*1.2);}
+   if(id==='titan'&&phase===3)b.vy=Math.max(b.vy,b.bossBaseVy*1.18);
+   if(id==='nexus'){
+     b.shieldUntil=0;b.finalPhase=phase===3;
+     b.magneticBoss=phase===2;
+     if(phase===2&&target===2)bossSatellites(b,out);
+     if(phase===3){for(const orb of b.shields||[])orb.hit=true;b.vy=Math.max(b.vy,b.bossBaseVy*1.35);}
+   }
+   bossAlert(b,phase===3?'CORE EXPOSED':def.phases[phase-1].toUpperCase(),1.7);
+   burst(b.x,b.y,id==='inferno'?'255,151,82':id==='cryos'?'157,225,255':id==='nexus'?'209,157,255':'154,230,220',b.size,12);
+ }
+}
+function absorbIceArmor(b,damage,out){
+ if(!(b.iceArmor>0)||damage<=0)return damage;
+ const absorbed=Math.min(damage,b.iceArmor);b.iceArmor=combatHP(b.iceArmor-absorbed);
+ if(b.iceArmor<=0){b.iceArmor=0;bossDebris(b,out,['fragment']);bossAlert(b,'ICE ARMOR BROKEN',1.4);burst(b.x,b.y,'157,225,255',b.size,12);}
+ return combatHP(damage-absorbed);
+}
+function evolvedCoreHit(b,shot,dt){
+ if(!b.evolution||b.bossPhase!==3||!['main','turret'].includes(shot.kind))return false;
+ // The visible central weak spot is a projected aim target on the near face.
+ const dx=shot.vx*dt-(b.stepX??b.vx*dt),dy=shot.vy*dt-(b.stepY??b.vy*dt),len=Math.hypot(dx,dy);
+ if(len<1e-8)return false;
+ const x=shot.x-b.x,y=shot.y-b.y;
+ return Math.abs(x*dy-y*dx)/len<=b.size*.43;
+}
+function gravityBurst(b){
+ b.gravityQuietUntil=elapsed+1.8*gameTempo;
+ for(const other of asteroids){
+   if(other===b||other.hit||other.anchor||other.kind==='boss'||other.kind==='orbiter'||other.frozenUntil>elapsed||other.paralyzedUntil>elapsed||Math.hypot(other.x-b.x,other.y-b.y)>magneticRadius(b))continue;
+   other.magneticTarget=null;other.magneticVX=other.magneticVY=null;
+   const side=other.x<b.x?-1:1;
+   if(other.kind==='zigzag')other.lane=Math.max(.15,Math.min(.85,other.lane+side*.08));
+   else other.vx=side*Math.max(width*.21,Math.abs(other.vx));
+ }
+ b.gravityFlashUntil=elapsed+.55*gameTempo;burst(b.x,b.y,'117,244,221',b.size,16);
+}
+function updateEvolvedBosses(dt,out){
+ for(const b of asteroids){
+   if(!b.evolution||b.hit||!enemyHasEntered(b))continue;
+   evolveBossPhase(b,out);
+   if(b.frozenUntil>elapsed||b.paralyzedUntil>elapsed)continue;
+   const id=b.evolution,phase=b.bossPhase;
+   if(id==='cryos'&&phase<3&&coldFrontActive()&&b.iceArmor>0)b.iceArmor=Math.min(b.iceArmorMax,combatHP(b.iceArmor+dt/gameTempo*.6));
+   if(id==='nexus'&&phase===1){
+     b.regenRemaining-=dt;
+     if(b.regenRemaining<=0){b.regenRemaining+=3*gameTempo;const gain=Math.min(2,b.bossBaseHP-b.health);if(gain>0){b.health=combatHP(b.health+gain);markImpact(b.x,b.y,'#d9a8ff','+'+roundHP(gain)+' HP');}}
+   }
+   const periodic=id==='inferno'||id==='titan'||id==='nexus';
+   if(!periodic)continue;
+   b.bossClock+=dt;
+   const gravity=id==='titan'||id==='nexus'&&phase===2;
+   const defense=id==='nexus'&&phase===1;
+   const warning=gravity?'GRAVITY PULSE INCOMING':defense?'SHIELD CHARGING':id==='inferno'?'MOLTEN DEBRIS INCOMING':'CORE BURST INCOMING';
+   if(!b.bossWarned&&b.bossClock>=b.bossNext-.85*gameTempo){b.bossWarned=true;bossAlert(b,warning,.9);}
+   if(b.bossClock<b.bossNext)continue;
+   b.bossClock=0;b.bossWarned=false;b.bossNext=(gravity?4.8:defense?5:phase===3?3:4)*gameTempo;
+   if(gravity){gravityBurst(b);bossAlert(b,'GRAVITY PULSE',.8);}
+   else if(defense){b.shieldUntil=elapsed+1.25*gameTempo;bossAlert(b,'DEFENSE SHIELD',1.25);}
+   else {bossDebris(b,out,id==='inferno'?[phase===3?'volatile':'fragment','fragment']:['fragment','fragment','fragment']);bossAlert(b,id==='inferno'?'MOLTEN DEBRIS':'CORE BURST',.9);}
+ }
+}
+function updateBossHud(){
+ const node=document.getElementById('boss-hud'),b=asteroids.find(x=>x.kind==='boss'&&!x.hit&&enemyHasEntered(x));
+ const visible=!!b&&(mode==='playing'||mode==='paused');
+ node.hidden=!visible;node.parentElement.classList.toggle('boss-active',visible);
+ if(!visible)return;
+ const def=evolvedBosses[b.evolution],pct=Math.max(0,Math.min(100,100*b.health/b.maxHealth));
+ const name=def?.name||bossName(waveProfile)||'Boss';
+ const phase=def?'PHASE '+['I','II','III'][b.bossPhase-1]+' · '+def.phases[b.bossPhase-1]:'BOSS ENCOUNTER';
+ const warning=b.bossAlertUntil>elapsed?b.bossAlert:bossShielded(b)?'Destroy satellites / wait for shield':b.iceArmor>0?'ICE ARMOR '+Math.ceil(b.iceArmor)+' / '+b.iceArmorMax:b.bossPhase===3?'Aim at the glowing core':'';
+ const put=(id,t)=>{const el=document.getElementById(id);if(el.textContent!==t)el.textContent=t;};
+ put('boss-hud-name',name);put('boss-hud-phase',phase);put('boss-hud-hp',Math.ceil(pct)+'%');put('boss-hud-warning',warning);
+ const bar=document.getElementById('boss-hud-fill');bar.style.width=pct+'%';bar.style.backgroundColor=def?.color||'#ffb184';
+}
+function drawEvolvedBossArt(item,size){
+ if(!item.evolution)return;
+ const color=evolvedBosses[item.evolution].color,phase=item.bossPhase;
+ ctx.save();
+ // Outer plating and bright central target read clearly against the existing rock.
+ if(phase<3){
+   for(let i=0;i<6;i++){const a=i*TAU/6;artArc(0,0,size*.83,size*.83,a+.10,a+.64,color,phase===1?2.5:1.3);}
+ }
+ if(item.iceArmor>0){
+   ctx.globalAlpha=.35+.55*item.iceArmor/item.iceArmorMax;
+   for(let i=0;i<5;i++){const a=i*TAU/5,x=Math.cos(a)*size*.72,y=Math.sin(a)*size*.72;
+     artPoly([[x,y-size*.19],[x+size*.12,y],[x,y+size*.19],[x-size*.12,y]],'#a9eaff90','#e8fbff',.9);}
+   ctx.globalAlpha=1;
+ }
+ if(phase===3){
+   const pulse=reducedMotion?0:.035*Math.sin(elapsed*8);
+   artGlow(0,0,size*(.37+pulse),color,'#f8f6ff');artArc(0,0,size*.43,size*.43,0,TAU,color,1.5);
+   for(let i=0;i<5;i++){const a=i*TAU/5;artLine([[Math.cos(a)*size*.45,Math.sin(a)*size*.45],[Math.cos(a+.13)*size*.77,Math.sin(a+.13)*size*.77]],color,1.4);}
+ }
+ if(item.bossWarned){ctx.globalAlpha=.6;artArc(0,0,size*1.06,size*1.06,0,TAU,color,2);}
+ if(item.gravityFlashUntil>elapsed){const progress=1-(item.gravityFlashUntil-elapsed)/(.55*gameTempo);ctx.globalAlpha=(1-progress)*.65;artArc(0,0,size*(1.15+progress*2),size*(1.15+progress*2),0,TAU,color,2);}
+ ctx.restore();
+}
+
 function bossShielded(item) {
   return item.shieldUntil > elapsed || item.shields?.some(orbiter => !orbiter.hit);
 }
@@ -3499,6 +3658,7 @@ function addWaveAsteroid() {
     if (core.regeneratingBoss) core.vy = height * .095;
     if (core.fireBoss) core.vy=height*.105;
     asteroids.push(core);
+    const evolution=evolutionFor(wave);if(evolution)initEvolvedBoss(core,evolution,asteroids);
     if (core.magneticBoss) {
       // Count the three escorts as part of the wave's spawn budget.
       for (const [side,kind] of [[-1,'armored'],[1,'armored'],[0,'fragment']]) {
@@ -3528,13 +3688,15 @@ function addWaveAsteroid() {
   asteroids.push(fragment);
 }
 
-function isMagnetic(item) { return item.kind === 'magnetic' || Boolean(item.magneticBoss); }
+function isMagnetic(item) { return item.kind === 'magnetic' || Boolean(item.magneticBoss)&&!(item.gravityQuietUntil>elapsed); }
 
 function magneticSplits(item) {
   return isMagnetic(item) && (item.absorbedCount || 0) >= 2;
 }
 
 function splitAsteroid(item) {
+  if(item.evolution==='terra')return [-1,0,1].map(side=>makeAsteroid('split',{x:Math.max(8,Math.min(width-8,item.x+side*item.size*.75)),y:item.y-item.size*.6,vx:side*width*.18,vy:height*.20}));
+  if(item.evolution==='cryos')return [-1,1].map(side=>makeAsteroid('fragment',{x:item.x+side*item.size*.65,y:item.y-item.size*.6,vx:side*width*.18,vy:height*.21}));
   if (item.regeneratingBoss) return [];
   if(item.fireBoss)return [-1.5,-.5,.5,1.5].map((side,i)=>makeAsteroid(i===0||i===3?'volatile':'fragment',{x:Math.max(6,Math.min(width-6,item.x+side*item.size*.68)),y:item.y-item.size*.60,vx:item.vx+side*width*.16,vy:height*.21}));
   if (isMagnetic(item)) {
@@ -3859,12 +4021,15 @@ function attractAndAbsorb(dt, magnets) {
     }
     if (!enemyHasEntered(nearest)||!enemyHasEntered(item)||nearest.y+nearest.size <= 0 || item.y+item.size <= 0 ||
         Math.hypot(nearest.x-item.x,nearest.y-item.y) > nearest.size+item.size*.65) continue;
-    const gain=combatHP(2*Math.max(0,item.health));
-    if (!gain) continue;
+    const rawGain=combatHP(2*Math.max(0,item.health));
+    if(!rawGain)continue;
+    // Evolved bosses heal within their original HP cap; no endless growth.
+    if(nearest.evolution&&nearest.health>=nearest.bossBaseHP)continue;
+    const gain=nearest.evolution?Math.min(rawGain,nearest.bossBaseHP-nearest.health,3):rawGain;
     item.hit=true;
-    nearest.health=combatHP(nearest.health+gain);nearest.maxHealth=combatHP(nearest.maxHealth+gain);
+    nearest.health=combatHP(nearest.health+gain);
+    if(!nearest.evolution){nearest.maxHealth=combatHP(nearest.maxHealth+gain);nearest.size+=Math.max(nearest.size*.12,item.size*.40);}
     nearest.absorbedCount=(nearest.absorbedCount||0)+1;
-    nearest.size+=Math.max(nearest.size*.12,item.size*.40);
     nearest.flash=.19;
     burst(item.x,item.y,'84,244,220',item.size,9);
     markImpact(nearest.x,nearest.y,'#94ffec','+'+gain+' HP');
@@ -4187,7 +4352,7 @@ function updateEnemyAbilities(dt){
     }
   }
 }
-function damageAsteroid(item, damage, fragments, source='environment') {
+function damageAsteroid(item, damage, fragments, source='environment',coreHit=false) {
   if(!enemyHasEntered(item)||item.hit||item.anchor?.hit)return;
   const glow = asteroidTypes[item.fireBoss?'volatile':item.regeneratingBoss ? 'regenerating' : item.magneticBoss ? 'magnetic' : item.armoredBoss ? 'armored' : item.kind].glow;
   if (source!=='shieldImpact'&&bossShielded(item)) {
@@ -4212,8 +4377,10 @@ function damageAsteroid(item, damage, fragments, source='environment') {
     damage=combatHP(damage-absorbed);
     if(damage<=0){item.flash=.085;burst(item.x,item.y,'121,201,255',item.size,5);playSound('armor');return;}
   }
+  if(item.evolution){if(coreHit&&item.bossPhase===3)damage*=1.5;if(source!=='shieldImpact'&&item.evolution==='cryos')damage=absorbIceArmor(item,damage,fragments);}
   item.health = combatHP(item.health - damage);
-  if (item.regeneratingBoss && item.health > 0) {
+  if(item.evolution&&item.health>0)evolveBossPhase(item,fragments);
+  if (item.regeneratingBoss && !item.evolution && item.health > 0) {
     if (item.health < 20) item.finalPhase = true;
     if (!item.shieldUsed && item.health <= item.maxHealth/2) {
       item.shieldUsed=true;item.shieldUntil=elapsed+2*gameTempo;
@@ -4693,7 +4860,7 @@ function hitWithShot(shot,dt,fragments){
     item=collision.item;
   }
   shot.hit=true;
-  damageAsteroid(item,shot.damage,fragments,source);
+  damageAsteroid(item,shot.damage,fragments,source,evolvedCoreHit(item,shot,dt));
   if(shot.kind==='rocket')explodeRocket(item,fragments,shot,item);
 }
 
@@ -4709,7 +4876,7 @@ function updateNanobots() {
 
 function updateRegeneratingBoss(dt, fragments) {
   for(const item of asteroids){
-    if(!item.regeneratingBoss || item.hit || item.y+item.size<0)continue;
+    if(!item.regeneratingBoss || item.evolution || item.hit || item.y+item.size<0)continue;
     if(item.regenRemaining===undefined){item.regenRemaining=3*gameTempo;item.spawnRemaining=5*gameTempo;}
     if(item.frozenUntil>elapsed)continue;
     if(item.health<20)item.finalPhase=true;
@@ -4830,6 +4997,7 @@ function update(dt) {
   fireSupport();
   const fragments = [];
   updateRegeneratingBoss(dt,fragments);
+  updateEvolvedBosses(dt,fragments);
   updateBurning(fragments);
   updateSynergyEffects(fragments);
   updateSpecialWeapons(fragments);
@@ -4882,7 +5050,8 @@ function update(dt) {
       break;
     }
   }
-  asteroids = asteroids.filter(item => !item.hit && !item.anchor?.hit).concat(fragments);
+  asteroids = asteroids.filter(item => !item.hit && !item.anchor?.hit).concat(fragments.filter(item=>!item.hit&&!item.anchor?.hit));
+  updateBossHud();
   for (const spark of sparks) {
     spark.x += spark.vx * dt;
     spark.y += spark.vy * dt;
