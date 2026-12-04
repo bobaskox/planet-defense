@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e1a">
 <meta name="description" content="Defend a planet from falling asteroids. Aim the cannon and upgrade your defenses.">
-<title>Planet Defense 6.1</title>
+<title>Planet Defense 6.2</title>
 <style>
 :root {
   color-scheme: dark;
@@ -438,6 +438,10 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 .world-node:nth-child(4) .world-orb:after{content:"";position:absolute;width:72px;height:17px;border:3px solid #d4ae8f;border-radius:50%;transform:translate(-12px,17px) rotate(-23deg)}
 .world-copy{display:grid;gap:4px;line-height:1.35;min-width:0}.world-copy strong{font-size:14px;color:#e4edf7}.world-copy small{font-size:11px;color:#bacbdf;white-space:normal;display:block}.world-stars{color:#ffd16b;letter-spacing:2px;font-size:16px}.world-arrow{color:#abc8ec}
 .skin-card .skin-actions{display:grid;gap:5px;width:100%}.skin-card .skin-actions button{width:100%;font-size:11px;padding:6px;min-height:32px;white-space:normal}.skin-card{border:1px solid #3f5d78;border-radius:6px;background:#111d2c}.weapon-preview{height:48px;width:100%;position:relative;background:linear-gradient(145deg,#17263b,#080d19);border-radius:4px}.weapon-preview:before{content:"";position:absolute;left:23%;top:52%;width:54%;height:28%;border-radius:3px;background:linear-gradient(var(--weapon-edge),var(--weapon-metal))}.weapon-preview:after{content:"";position:absolute;left:48%;top:22%;width:39%;height:21%;transform:rotate(-25deg);background:linear-gradient(var(--weapon-edge),var(--weapon-metal));border:1px solid var(--weapon-edge);border-radius:3px}
+
+/* Authentic cached thumbnails rendered by the same artwork routines as battle. */
+.cosmetic-preview{display:block;width:100%;height:auto;aspect-ratio:2/1;background:#0a1322;border:1px solid #45617c;border-radius:6px;object-fit:contain}
+.skin-card{gap:7px}.skin-card .skin-actions{margin-top:auto}.skin-card strong{line-height:1.2}
 </style>
 </head>
 <body class="menu-active">
@@ -447,7 +451,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <p>Defend five planets through 15 waves each, or play Endless.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V6.1</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V6.2</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -799,7 +803,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <div class="store-confirm-actions"><button id="store-cancel" class="secondary" type="button">Cancel</button><button id="store-buy" type="button">Simulate Purchase</button></div>
   </div>
   <p id="store-feedback" class="store-feedback" role="status" aria-live="polite"></p>
-<h3 class="settings-heading">PLANET VARIANTS</h3><p>Equip a variant on its own campaign planet or use any owned appearance in Endless. Unlock variants with Stardust or a perfect campaign. Cosmetic only.</p><div class="planet-skins" id="planet-variants"></div><h3 class="settings-heading">WEAPON SKINS</h3><p>Change weapon plating on all worlds. No damage or reload bonuses.</p><div class="planet-skins" id="weapon-variants"></div>
+<h3 class="settings-heading">PLANET VARIANTS</h3><p>Actual in-game terrain previews. Equip a variant on its own campaign planet or use any owned appearance in Endless. Unlock variants with Stardust or a perfect campaign. Cosmetic only.</p><div class="planet-skins" id="planet-variants"></div><h3 class="settings-heading">WEAPON SKINS</h3><p>Actual main cannon and auto-turret previews. Change weapon plating on all worlds. No damage or reload bonuses.</p><div class="planet-skins" id="weapon-variants"></div>
   <div class="store-bottom"><button id="store-reset" class="secondary" type="button">Reset Test Balance</button><button id="store-close" class="secondary" type="button">Back</button></div>
 </dialog>
 <dialog id="statistics-dialog" aria-labelledby="statistics-title">
@@ -1832,6 +1836,7 @@ function equipCosmetic(k,slot){const p=loadResearchProfile();if(mode!=='ready'||
 function loadPlanetSkin(){return planetSkins.find(k=>k.id===loadCosmeticChoices().endless&&cosmeticOwned(k))||planetSkins[0];}
 let planetSkin=loadPlanetSkin(),landscapeSurface=null,activeWeaponSkin=weaponSkins[0];
 function renderPlanetSkins(){
+ if(cosmeticPreviewObserver){cosmeticPreviewObserver.disconnect();cosmeticPreviewObserver=null;}
  const p=loadResearchProfile(),c=loadCosmeticChoices();
  for(const [id,items,isPlanet] of [['planet-variants',planetSkins,true],['weapon-variants',weaponSkins,false]]){
    const list=document.getElementById(id);list.replaceChildren();
@@ -1839,7 +1844,7 @@ function renderPlanetSkins(){
      const owned=cosmeticOwned(k,p),card=document.createElement('div');card.className='skin-card';
      if(isPlanet){card.style.setProperty('--skin-air',k.air);card.style.setProperty('--skin-ground',k.shadow);card.style.setProperty('--skin-light',k.light);}
      else{card.style.setProperty('--weapon-metal',k.metal);card.style.setProperty('--weapon-edge',k.edge);}
-     const preview=document.createElement('span');preview.className=isPlanet?'skin-preview':'weapon-preview';preview.setAttribute('aria-hidden','true');
+     const preview=document.createElement('canvas');preview.className='cosmetic-preview';preview.width=360;preview.height=180;preview.setAttribute('role','img');preview.setAttribute('aria-label',k.name+(isPlanet?' — in-game terrain preview':' — in-game cannon and turret preview'));queueCosmeticPreview(preview,k,isPlanet);
      const name=document.createElement('strong');name.textContent=k.name;
      const detail=document.createElement('small');detail.textContent=isPlanet?(k.stars?'Earn 3 stars on '+worldById(k.world).name:worldById(k.world).name+' · cosmetic'):'All planets · cosmetic';
      const actions=document.createElement('div');actions.className='skin-actions';
@@ -1851,9 +1856,55 @@ function renderPlanetSkins(){
    }
  }
 }
+
+const cosmeticPreviewCache=new Map(),cosmeticSkyCache=new Map();
+let cosmeticPreviewObserver=null;
+function previewView(w,h){
+ const gunX=w/2,planetRadius=Math.max(w*1.7,h*.72),planetY=h-Math.max(33,w*.087)+planetRadius;
+ return {width:w,height:h,gunX,planetY,planetRadius,groundAt:x=>planetY-Math.sqrt(Math.max(0,planetRadius**2-(x-gunX)**2))};
+}
+function buildCosmeticPreview(k,isPlanet){
+ const key=(isPlanet?'planet:':'weapon:')+k.id;
+ if(cosmeticPreviewCache.has(key))return cosmeticPreviewCache.get(key);
+ // Use real battle terrain and sky, cropped near the horizon.
+ const view=previewView(isPlanet?360:220,isPlanet?520:420),w=view.width,h=view.height,crop=w/2,top=h-crop;
+ const skin=isPlanet?k:planetSkins[0],weapon=isPlanet?weaponSkins[0]:k;
+ const art=document.createElement('canvas');art.width=360;art.height=180;
+ const p=art.getContext('2d');p.save();p.scale(360/w,180/crop);p.translate(0,-top);
+ const skyKey=w+'x'+h;
+ if(!cosmeticSkyCache.has(skyKey))cosmeticSkyCache.set(skyKey,makeSkyBackground(w,h,1));
+ p.drawImage(cosmeticSkyCache.get(skyKey),0,0,w,h);
+ const surface=makeSurface(skin,view);p.drawImage(surface.art,0,surface.top,w,h-surface.top);
+ // Artwork functions use the current rendering context and palette.
+ // Restore both even if a preview fails; never touch combat or save state.
+ const previousCtx=ctx,previousSkin=activeWeaponSkin;
+ try{
+   ctx=p;activeWeaponSkin=weapon;
+   const x=isPlanet?w/2:w*.33,sz=isPlanet?Math.max(.82,w/390)*objectScale:1.38;
+   p.save();p.translate(x,view.groundAt(x)-(isPlanet?Math.max(12,w*.027):16));p.scale(sz,sz);
+   drawCannonModel(-Math.PI/2,1,0,1,0,0);p.restore();
+   if(!isPlanet){const tx=w*.75;p.save();p.translate(tx,view.groundAt(tx)-12);p.scale(1.38,1.38);drawTurretModel(-Math.PI/2,false,1,turretBaseInterval,0);p.restore();}
+ }finally{ctx=previousCtx;activeWeaponSkin=previousSkin;p.restore();}
+ cosmeticPreviewCache.set(key,art);return art;
+}
+function paintCosmeticPreview(canvas,k,isPlanet){
+ const art=buildCosmeticPreview(k,isPlanet);
+ canvas.getContext('2d').drawImage(art,0,0);
+}
+function queueCosmeticPreview(canvas,k,isPlanet){
+ const key=(isPlanet?'planet:':'weapon:')+k.id;
+ if(cosmeticPreviewCache.has(key)||typeof IntersectionObserver!=='function'){paintCosmeticPreview(canvas,k,isPlanet);return;}
+ canvas.previewData={k,isPlanet};
+ if(!cosmeticPreviewObserver)cosmeticPreviewObserver=new IntersectionObserver(entries=>{
+   for(const entry of entries){if(!entry.isIntersecting)continue;const node=entry.target;cosmeticPreviewObserver?.unobserve(node);const {k,isPlanet}=node.previewData;paintCosmeticPreview(node,k,isPlanet);delete node.previewData;}
+ },{root:null,rootMargin:'100px'});
+ cosmeticPreviewObserver.observe(canvas);
+}
+
 function weaponPaint(color,part){return activeWeaponSkin.id==='standard'?color:activeWeaponSkin[part];}
-function makeSurface(){
-  const art=document.createElement('canvas'),top=Math.max(0,Math.floor(groundAt(gunX)-31)),skin=planetSkin;
+function makeSurface(skin=planetSkin,view={width,height,gunX,planetY,planetRadius,groundAt}){
+  const {width,height,gunX,planetY,planetRadius,groundAt}=view;
+  const art=document.createElement('canvas'),top=Math.max(0,Math.floor(groundAt(gunX)-31));
   const w=Math.max(1,Math.min(1100,Math.round(width*1.5))),h=Math.max(1,Math.ceil((height-top)*1.5));
   art.width=w;art.height=h;const p=art.getContext('2d');p.scale(w/width,h/Math.max(1,height-top));p.translate(0,-top);
   p.beginPath();for(let i=0;i<=100;i++){const x=width*i/100,y=groundAt(x);i?p.lineTo(x,y):p.moveTo(x,y);}p.lineTo(width,height);p.lineTo(0,height);p.closePath();
@@ -1892,7 +1943,7 @@ function makeSurface(){
   p.beginPath();p.arc(gunX,planetY,planetRadius,Math.PI,TAU);p.strokeStyle=skin.air;p.lineWidth=1.3;p.stroke();
   return {art,top};
 }
-function makeSky(){
+function makeSkyBackground(width,height,scale){
   const art=document.createElement('canvas');art.width=Math.max(1,Math.round(width*scale));art.height=Math.max(1,Math.round(height*scale));
   const paint=art.getContext('2d');paint.scale(scale,scale);
   paint.fillStyle='#070b16';paint.fillRect(0,0,width,height);paint.drawImage(nebulaArt,0,0,width,height);
@@ -1910,6 +1961,10 @@ function makeSky(){
   for(let k=0;k<8;k++){const x=mx+(noise(k,78)-.5)*moon,y=my+(noise(k,79)-.5)*moon;
     paint.beginPath();paint.ellipse(x,y,moon*.11,moon*.08,-.3,0,TAU);paint.fillStyle='#17263c';paint.fill();paint.strokeStyle='#3e516b';paint.lineWidth=.7;paint.stroke();}
   paint.restore();
+  return art;
+}
+function makeSky(){
+  const art=makeSkyBackground(width,height,scale);
   landscapeSurface=makeSurface();
   return art;
 }
@@ -2361,28 +2416,30 @@ function mainBarrelAngle(spread) {
 function drawTurret(turret){
   const {x,y}=turretPosition(turret),s=gunScale(),recoil=artRecoil(turret.nextShotAt,turretInterval*researchCooldownFactor())*1.5;
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  drawTurretModel(turret.aim,turretDouble,turretDamage,turretInterval,recoil);
+  ctx.restore();
+}
+function drawTurretModel(angle,turretDouble,turretDamage,interval,recoil){
   artBase(17,weaponPaint('#3b5f80','metal'),weaponPaint('#192e47','dark'),weaponPaint('#709cc3','edge'),weaponPaint('#9ed2ff','accent'));
   artPoly([[-12,5],[-13,-5],[-7,-10],[7,-10],[13,-5],[12,5]],weaponPaint('#304f70','metal'),weaponPaint('#89b4da','edge'));
   artBox(-8,-6,16,9,weaponPaint('#496d92','metal'),weaponPaint('#20354e','dark'));
-  ctx.save();ctx.rotate(turret.aim);
+  ctx.save();ctx.rotate(angle);
   for(const barrel of turretDouble?[-4,4]:[0]){
     const t=turretDouble?5:7;
     artBox(1-recoil,barrel-t/2,18,t,weaponPaint('#91b5d5','edge'),weaponPaint('#36516c','dark'),'#97b4cd');
     for(let k=0;k<3;k++)artLine([[7+k*2-recoil,barrel-t/2],[7+k*2-recoil,barrel+t/2]],'#263b53',.8);
-    artBox(14-recoil,barrel-t/2-1,5,t+2,turretInterval<turretBaseInterval*.7?'#ffc093':weaponPaint('#b1d9ff','edge'),'#557997','#9cc9ef');
+    artBox(14-recoil,barrel-t/2-1,5,t+2,interval<turretBaseInterval*.7?'#ffc093':weaponPaint('#b1d9ff','edge'),'#557997','#9cc9ef');
     if(recoil>.18)artGlow(20,barrel,2+recoil,weaponPaint('#a2d1ff','accent'),'#ffffff');
   }ctx.restore();circle(0,0,8,weaponPaint('#1b3148','dark'));artGlow(0,0,4,weaponPaint('#a2d1ff','accent'),'#e1f3ff');
-  artPower(Math.round((turretDamage-1)/.7),-5,6,weaponPaint('#a2d1ff','accent'));ctx.restore();
+  artPower(Math.round((turretDamage-1)/.7),-5,6,weaponPaint('#a2d1ff','accent'));
 }
-function drawGun(){
-  ctx.save();ctx.translate(gunX,gunY);ctx.scale(gunScale(),gunScale());
+function drawCannonModel(aim,mainShots,reloadLevel,shotDamage,mainHeat,recoil){
   artBase(29,weaponPaint('#3f657a','metal'),weaponPaint('#172f45','dark'),weaponPaint('#6f9cb5','edge'),weaponPaint('#91f6db','accent'));
   artPoly([[-19,7],[-20,-7],[-13,-13],[13,-13],[20,-7],[19,7]],weaponPaint('#38566b','metal'),weaponPaint('#7ba8bc','edge'));
   artLine([[-19,3],[-12,-11]],'#a3bdc9',3);artLine([[19,3],[12,-11]],'#a3bdc9',3);
-  const recoil=mainOverheated?0:artRecoil(nextShot,mainReload())*2.7;
   ctx.save();ctx.rotate(aim);
   for(const [barrel,spread] of mainBarrels[mainShots-1]){
-    ctx.save();ctx.translate(-recoil,barrel);ctx.rotate(mainBarrelAngle(spread)-aim);
+    ctx.save();ctx.translate(-recoil,barrel);ctx.rotate(spread);
     const t=mainShots===1?12:7;
     artBox(0,-t/2,30,t,weaponPaint('#a5cfdf','edge'),weaponPaint('#2f4d65','dark'),'#8caebe');
     artBox(6,-t/2-1,10,t+2,weaponPaint('#618ca3','metal'),weaponPaint('#385970','dark'),'#789bb1');
@@ -2398,6 +2455,10 @@ function drawGun(){
   }ctx.restore();
   if(!reducedMotion&&recoil>.15){const age=Math.max(0,1-recoil/2.7);ctx.save();ctx.translate(15+age*12,-8-age*9);ctx.rotate(age*5);artBox(-2,-.8,4,1.6,'#ffd991','#95713e');ctx.restore();}
   circle(0,0,12,weaponPaint('#233f5a','dark'));artArc(0,0,10,10,0,TAU,'#729cb2',1);artGlow(0,0,6,weaponPaint('#9dfce4','accent'),'#e0fff3');
+}
+function drawGun(){
+  ctx.save();ctx.translate(gunX,gunY);ctx.scale(gunScale(),gunScale());
+  drawCannonModel(aim,mainShots,reloadLevel,shotDamage,mainHeat,mainOverheated?0:artRecoil(nextShot,mainReload())*2.7);
   if(nextRocketAt!==null){
     const p=artCharge(nextRocketAt,rocketInterval*researchCooldownFactor()),age=elapsed-(nextRocketAt-rocketInterval*researchCooldownFactor());
     for(const pod of rocketCount===3?[-14,0,14]:rocketCount===2?[-14,14]:[-14]){
