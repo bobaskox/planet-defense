@@ -3509,7 +3509,7 @@ function evolveBossPhase(b,out){
      if(phase===2){b.vy=Math.max(b.vy,b.bossBaseVy*1.22);bossDebris(b,out,['fragment','fragment']);}
      else b.vy=Math.max(b.vy,b.bossBaseVy*1.35);
    }
-   if(id==='inferno'&&phase===3){b.vy=Math.max(b.vy,b.bossBaseVy*1.55);b.boosted=true;}
+   if(id==='inferno'&&phase===3){b.vy=Math.max(b.vy*1.18,b.bossBaseVy*1.55);b.boosted=true;}
    if(id==='cryos'){b.iceArmor=phase===2?b.iceArmorMax:0;if(phase===3)b.vy=Math.max(b.vy,b.bossBaseVy*1.2);}
    if(id==='titan'&&phase===3)b.vy=Math.max(b.vy,b.bossBaseVy*1.18);
    if(id==='nexus'){
@@ -3580,7 +3580,7 @@ function updateBossHud(){
  const def=evolvedBosses[b.evolution],pct=Math.max(0,Math.min(100,100*b.health/b.maxHealth));
  const name=def?.name||bossName(waveProfile)||'Boss';
  const phase=def?'PHASE '+['I','II','III'][b.bossPhase-1]+' · '+def.phases[b.bossPhase-1]:'BOSS ENCOUNTER';
- const warning=b.bossAlertUntil>elapsed?b.bossAlert:bossShielded(b)?'Destroy satellites / wait for shield':b.iceArmor>0?'ICE ARMOR '+Math.ceil(b.iceArmor)+' / '+b.iceArmorMax:b.bossPhase===3?'Aim at the glowing core':'';
+ const warning=b.bossAlertUntil>elapsed?b.bossAlert:bossShielded(b)?(b.shields?.some(o=>!o.hit)?'Destroy the satellites':'Wait for the shield to drop'):b.iceArmor>0?'ICE ARMOR '+Math.ceil(b.iceArmor)+' / '+b.iceArmorMax:b.bossPhase===3?'Aim at the glowing core':'';
  const put=(id,t)=>{const el=document.getElementById(id);if(el.textContent!==t)el.textContent=t;};
  put('boss-hud-name',name);put('boss-hud-phase',phase);put('boss-hud-hp',Math.ceil(pct)+'%');put('boss-hud-warning',warning);
  const bar=document.getElementById('boss-hud-fill');bar.style.width=pct+'%';bar.style.backgroundColor=def?.color||'#ffb184';
@@ -3691,7 +3691,7 @@ function addWaveAsteroid() {
 function isMagnetic(item) { return item.kind === 'magnetic' || Boolean(item.magneticBoss)&&!(item.gravityQuietUntil>elapsed); }
 
 function magneticSplits(item) {
-  return isMagnetic(item) && (item.absorbedCount || 0) >= 2;
+  return (item.kind==='magnetic'||item.magneticBoss) && (item.absorbedCount || 0) >= 2;
 }
 
 function splitAsteroid(item) {
@@ -3699,7 +3699,7 @@ function splitAsteroid(item) {
   if(item.evolution==='cryos')return [-1,1].map(side=>makeAsteroid('fragment',{x:item.x+side*item.size*.65,y:item.y-item.size*.6,vx:side*width*.18,vy:height*.21}));
   if (item.regeneratingBoss) return [];
   if(item.fireBoss)return [-1.5,-.5,.5,1.5].map((side,i)=>makeAsteroid(i===0||i===3?'volatile':'fragment',{x:Math.max(6,Math.min(width-6,item.x+side*item.size*.68)),y:item.y-item.size*.60,vx:item.vx+side*width*.16,vy:height*.21}));
-  if (isMagnetic(item)) {
+  if (item.kind==='magnetic'||item.magneticBoss) {
     if (!magneticSplits(item)) return [];
     return [-1,0,1].map(side => makeAsteroid('fragment', {
       x: Math.max(6,Math.min(width-6,item.x+side*item.size*.68)),
