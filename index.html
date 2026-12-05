@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e1a">
 <meta name="description" content="Defend a planet from falling asteroids. Aim the cannon and upgrade your defenses.">
-<title>Planet Defense 2.1.0</title>
+<title>Planet Defense 2.2.0</title>
 <style>
 :root {
   color-scheme: dark;
@@ -444,6 +444,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 .skin-card{gap:7px}.skin-card .skin-actions{margin-top:auto}.skin-card strong{line-height:1.2}
 #boss-hud{position:absolute;z-index:2;pointer-events:none;top:7px;left:50%;transform:translateX(-50%);width:min(76%,340px);box-sizing:border-box;padding:5px 8px;background:#0b1528dc;border:1px solid #536880;border-radius:6px;color:#e5edf8;text-align:center;font:600 10px/1.2 system-ui}
 #boss-hud[hidden]{display:none}.boss-hud-title{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.boss-hud-track{height:6px;background:#302f45;border-radius:3px;margin:3px 0;overflow:hidden}.boss-hud-track i{height:100%;display:block;background:#ffb184}.boss-hud-track+#boss-hud-phase{color:#d2c5ed}#boss-hud-warning{color:#ffdc9b;min-height:12px}.stage.boss-active .wave-note{top:77px;max-width:76%}
+#weather-hud{position:absolute;z-index:2;pointer-events:none;top:7px;left:50%;transform:translateX(-50%);width:min(76%,340px);box-sizing:border-box;padding:4px 7px;background:#101b2cdb;border:1px solid var(--weather-color,#9dbbd1);border-radius:5px;text-align:center;font:600 10px/1.2 system-ui;color:var(--weather-color,#9dbbd1)}#weather-hud[hidden]{display:none}#weather-hud strong,#weather-hud span{display:block}#weather-hud strong{text-transform:uppercase;letter-spacing:.3px}#weather-detail{font-size:9px;color:#d4deea}.stage.boss-active #weather-hud{top:73px}.stage.weather-active .wave-note{top:47px}.stage.boss-active.weather-active .wave-note{top:115px}
 </style>
 </head>
 <body class="menu-active">
@@ -453,7 +454,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <p>Defend five planets through 15 waves each, or play Endless.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V2.1.0</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V2.2.0</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -503,6 +504,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         <div id="weapon-plasma" class="weapon-status" style="--weapon-color:#ffcd65" role="img" aria-label="Electric Shock" title="Electric Shock" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-plasma-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-plasma-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffcd65"/><stop offset=".58" stop-color="#ffcd65"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-plasma-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ffcd65"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M5 25 9 21h14l4 4v3H5zM12 5h8v19h-8z" fill="url(#hud-plasma-metal)" stroke="#b88e61"/><path d="M9 10h14v2H9zm0 4h14v2H9zm0 4h14v2H9z" fill="url(#hud-plasma-accent)" stroke="#ffdc8c" stroke-width=".6"/><circle cx="16" cy="5" r="4" fill="url(#hud-plasma-glow)" stroke="#fff1b1"/><path d="m5 5 3-3 3 2m10 0 3-2 3 3" fill="none" stroke="#fff1b1" stroke-width="1.2"/></svg><span class="weapon-count" hidden></span></div>
         <div id="weapon-nanobots" class="weapon-status" style="--weapon-color:#a9f77e" role="img" aria-label="Repair Nanobots" title="Repair Nanobots" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-nanobots-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-nanobots-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#a9f77e"/><stop offset=".58" stop-color="#a9f77e"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-nanobots-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#a9f77e"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="m3 15 6-7h14l6 7-6 7H9zM7 13l5-7h8l5 7-3 9H10z" fill="url(#hud-nanobots-metal)" stroke="#a3c6b0"/><circle cx="16" cy="15" r="6" fill="#233d3a" stroke="#a9f77e"/><path d="M16 11v8m-4-4h8" stroke="#bfff96" stroke-width="2.7"/><path d="M7 23 5 28m20-5 2 5" stroke="#a9f77e" stroke-width="1.5"/><circle cx="5" cy="15" r="1.6" fill="currentColor"/><circle cx="27" cy="15" r="1.6" fill="currentColor"/></svg><span class="weapon-count" hidden></span></div>
       </div>
+      <div id="weather-hud" hidden><strong id="weather-name"></strong><span id="weather-detail"></span></div>
       <div id="boss-hud" hidden><div class="boss-hud-title"><strong id="boss-hud-name"></strong><span id="boss-hud-hp"></span></div><div class="boss-hud-track"><i id="boss-hud-fill"></i></div><div id="boss-hud-phase"></div><div id="boss-hud-warning"></div></div>
       <div id="wave-note" class="wave-note" role="status" hidden=""></div>
       <div id="combo-note" class="combo-note" hidden="">Combo +2</div>
@@ -1007,19 +1009,19 @@ const campaignLength = 30;
 /* Planet Defense 6.0 */
 const worlds=[
  {id:'terra',name:'Terra',title:'First Contact',rule:'Standard orbital defense',intro:'Routine asteroid showers threaten our home. Defend the colony and investigate unusual debris.',outro:'The debris follows a pattern. A signal leads toward Inferno.',bosses:['giant','shielded','splitting'],weights:{fast:6,armored:2,split:2,fragment:2,metal:1},color:'#83caff'},
- {id:'inferno',name:'Inferno',title:'Firestorm',rule:'Sustained fire overheats and temporarily disables the main gun',intro:'The signal intensifies over the volcanic world. Comets and unstable rocks explode in chains.',outro:'The fragments carry a pulse that cannot be natural. Trace it to Cryos.',bosses:['splitting','armoredBoss','fireBoss'],weights:{fast:3,comet:5,volatile:4,fragment:2,split:2},color:'#ff9c66'},
- {id:'cryos',name:'Cryos',title:'Frozen Orbit',rule:'Cold fronts halve main cannon fire rate',intro:'Ice conceals armored and shielded threats. Their structure appears engineered.',outro:'The shielding responds to the signal. Its next source lies near Titan.',bosses:['shielded','splitting','armoredBoss'],weights:{fast:3,armored:5,split:4,metal:3,shieldRock:2,fragment:2},color:'#a5cfff'},
- {id:'titan',name:'Titan',title:'Gravity Well',rule:'Gravity disturbances bend incoming paths',intro:'An anomaly bends trajectories and pulls asteroids into magnetic clusters.',outro:'The anomaly is a relay. A dark world is transmitting commands.',bosses:['armoredBoss','giant','magneticBoss'],weights:{fast:3,magnetic:4,zigzag:4,comet:3,fragment:2,metal:1},color:'#e4bc90'},
- {id:'nexus',name:'Nexus',title:'The Source',rule:'Heat, cold and gravity anomalies rotate',intro:'The formations are not random. Something on Nexus controls their adaptation and regeneration.',outro:'The controlling core is destroyed. The worlds are safe for now, but scattered threats remain in Endless.',bosses:['magneticBoss','fireBoss','regeneratingBoss'],weights:{fast:3,adaptive:3,phaseRock:4,repairRock:3,shieldRock:2,volatile:2,magnetic:1,armored:2},color:'#c39aff'}
+ {id:'inferno',name:'Inferno',title:'Firestorm',rule:'Overheating · thermal storms · cooling windows',intro:'The signal intensifies over the volcanic world. Comets and unstable rocks explode in chains.',outro:'The fragments carry a pulse that cannot be natural. Trace it to Cryos.',bosses:['splitting','armoredBoss','fireBoss'],weights:{fast:3,comet:5,volatile:4,fragment:2,split:2},color:'#ff9c66'},
+ {id:'cryos',name:'Cryos',title:'Frozen Orbit',rule:'Cold fronts halve cannon fire rate · ice storms slow asteroids',intro:'Ice conceals armored and shielded threats. Their structure appears engineered.',outro:'The shielding responds to the signal. Its next source lies near Titan.',bosses:['shielded','splitting','armoredBoss'],weights:{fast:3,armored:5,split:4,metal:3,shieldRock:2,fragment:2},color:'#a5cfff'},
+ {id:'titan',name:'Titan',title:'Gravity Well',rule:'Gravity cycles: normal, surge and distortion',intro:'An anomaly bends trajectories and pulls asteroids into magnetic clusters.',outro:'The anomaly is a relay. A dark world is transmitting commands.',bosses:['armoredBoss','giant','magneticBoss'],weights:{fast:3,magnetic:4,zigzag:4,comet:3,fragment:2,metal:1},color:'#e4bc90'},
+ {id:'nexus',name:'Nexus',title:'The Source',rule:'Rotating anomalies · energy interference · temporal distortion',intro:'The formations are not random. Something on Nexus controls their adaptation and regeneration.',outro:'The controlling core is destroyed. The worlds are safe for now, but scattered threats remain in Endless.',bosses:['magneticBoss','fireBoss','regeneratingBoss'],weights:{fast:3,adaptive:3,phaseRock:4,repairRock:3,shieldRock:2,volatile:2,magnetic:1,armored:2},color:'#c39aff'}
 ];
 const legacyExpedition={kind:'legacy',world:'terra',seed:0,pool:['terra'],skin:null,weapon:'standard'};
 let expedition={...legacyExpedition},mainHeat=0,mainOverheated=false,lastMainVolley=-Infinity;
 function resetMainHeat(){mainHeat=0;mainOverheated=false;lastMainVolley=-Infinity;}
 function coolMainHeat(dt){
  if(activeAnomaly()!=='inferno'){resetMainHeat();return;}
- if(mainOverheated||elapsed-lastMainVolley>.32*gameTempo){mainHeat=Math.max(0,mainHeat-dt/(2.2*gameTempo));if(mainOverheated&&mainHeat<=.35)mainOverheated=false;}
+ if(mainOverheated||elapsed-lastMainVolley>.32*gameTempo){mainHeat=Math.max(0,mainHeat-dt*heatCoolingFactor()/(2.2*gameTempo));if(mainOverheated&&mainHeat<=.35)mainOverheated=false;}
 }
-function registerMainVolley(){if(activeAnomaly()!=='inferno')return;lastMainVolley=elapsed;mainHeat=Math.min(1,mainHeat+.065);if(mainHeat>=1-1e-8){mainHeat=1;mainOverheated=true;}}
+function registerMainVolley(){if(activeAnomaly()!=='inferno')return;lastMainVolley=elapsed;mainHeat=Math.min(1,mainHeat+heatPerVolley());if(mainHeat>=1-1e-8){mainHeat=1;mainOverheated=true;}}
 
 function worldById(id){return worlds.find(w=>w.id===id)||worlds[0];}
 function worldProgress(p=loadResearchProfile()){return Object.fromEntries(worlds.map(w=>[w.id,Number.isInteger(p.worldProgress?.[w.id])?Math.min(3,Math.max(0,p.worldProgress[w.id])):0]));}
@@ -1035,14 +1037,85 @@ function themeFor(n,c=expedition){
  if(c.themeVersion===2){const cycle=Math.floor((block-1)/pool.length),order=pool.slice();let random=(c.seed^Math.imul(cycle+1,0x9e3779b9))>>>0;for(let i=order.length-1;i>0;i--){random=(Math.imul(random,1664525)+1013904223)>>>0;const j=random%(i+1);[order[i],order[j]]=[order[j],order[i]];}return worldById(order[(block-1)%pool.length]);}
  return worldById(pool[((c.seed>>>0)%pool.length+block-1)%pool.length]);
 }
-function activeAnomaly(n=wave,c=expedition){if(c.kind==='legacy')return 'terra';const id=themeFor(n,c).id;return id==='nexus'?['inferno','cryos','titan'][Math.floor((n-1)/5)%3]:id;}
-const coldReloadMultiplier=2;
-function coldFrontActive(at=elapsed,anomaly=activeAnomaly()){return anomaly==='cryos'&&Math.floor(at/(6*gameTempo))%2===1;}
-function syncColdReload(previousTime){
-  const anomaly=activeAnomaly(),before=coldFrontActive(previousTime,anomaly),now=coldFrontActive(elapsed,anomaly);
-  if(before!==now&&nextShot>elapsed)nextShot=elapsed+(nextShot-elapsed)*(now?coldReloadMultiplier:1/coldReloadMultiplier);
+
+const weatherTypes=Object.freeze({
+ clear:{name:'Normal Gravity',family:'terra',color:'#9dbbd1',detail:'Normal conditions'},
+ heat:{name:'Thermal Activity',family:'inferno',color:'#ffad75',detail:'Sustained fire builds heat'},
+ storm:{name:'Thermal Storm',family:'inferno',color:'#ff9760',detail:'+30% heat · +15% fire-rock speed'},
+ recovery:{name:'Cooling Window',family:'inferno',color:'#a9eaff',detail:'Heat dissipates faster'},
+ coldClear:{name:'Cold Clear',family:'cryos',color:'#a9eaff',detail:'Normal cannon fire rate'},
+ cold:{name:'Cold Front',family:'cryos',color:'#a9eaff',detail:'Main cannon fire rate −50%'},
+ ice:{name:'Ice Storm',family:'cryos',color:'#8edcff',detail:'Cannon −50% · rocks −15% · ice armor'},
+ surge:{name:'Gravity Surge',family:'titan',color:'#e4bc90',detail:'Asteroid speed +25%'},
+ distortion:{name:'Gravity Distortion',family:'titan',color:'#c9abff',detail:'Curved paths · local gravity field'},
+ interference:{name:'Energy Interference',family:'nexus',color:'#e2adff',detail:'Special weapon recharge −25%'},
+ temporalSlow:{name:'Temporal Distortion',family:'nexus',color:'#b0b9ff',detail:'Asteroids −20% · shots unchanged'},
+ temporalFast:{name:'Temporal Distortion',family:'nexus',color:'#e2adff',detail:'Asteroids +20% · shots unchanged'}
+});
+const weatherSchedules=Object.freeze({
+ inferno:[['heat',5],['storm',8],['recovery',5],['heat',6]],
+ cryos:[['coldClear',6],['cold',6],['coldClear',6],['ice',6]],
+ titan:[['clear',8],['surge',8],['distortion',8]],
+ nexus:[['clear',4],['storm',8],['ice',6],['distortion',8],['interference',5],['temporalSlow',4],['temporalFast',4]]
+});
+function weatherWorld(n=wave,c=expedition){return c.kind==='legacy'?'terra':themeFor(n,c).id;}
+function weatherAt(at=elapsed,world=weatherWorld()){
+ const schedule=weatherSchedules[world];if(!schedule)return {id:'clear',world,remaining:Infinity,age:0,next:null,token:'terra'};
+ const seconds=Math.max(0,at/gameTempo),period=schedule.reduce((sum,p)=>sum+p[1],0),cycle=Math.floor(seconds/period);
+ let pos=seconds-cycle*period;
+ for(let i=0;i<schedule.length;i++){
+   const [id,duration]=schedule[i];
+   if(pos<duration||i===schedule.length-1)return {id,world,remaining:Math.max(0,duration-pos),age:pos,next:schedule[(i+1)%schedule.length][0],token:world+':'+cycle+':'+i};
+   pos-=duration;
+ }
 }
-// Visual state only: the existing cold-front timing and reload penalty are unchanged.
+function activeAnomaly(n=wave,c=expedition,at=elapsed){return weatherTypes[weatherAt(at,weatherWorld(n,c)).id].family;}
+const coldReloadMultiplier=2;
+function coldFrontActive(at=elapsed){const id=weatherAt(at).id;return id==='cold'||id==='ice';}
+function syncColdReload(previousTime){
+ const before=coldFrontActive(previousTime),now=coldFrontActive(elapsed);
+ if(before!==now&&nextShot>elapsed)nextShot=elapsed+(nextShot-elapsed)*(now?coldReloadMultiplier:1/coldReloadMultiplier);
+}
+function heatPerVolley(at=elapsed){const id=weatherAt(at).id;return .065*(id==='storm'?1.3:id==='recovery'?.65:1);}
+function heatCoolingFactor(at=elapsed){return weatherAt(at).id==='recovery'?1.8:1;}
+function weatherSpeed(item,weather){
+ if(weather.id==='ice')return .85;
+ if(weather.id==='surge')return 1.25;
+ if(weather.id==='temporalSlow')return .8;
+ if(weather.id==='temporalFast')return 1.2;
+ if(weather.id==='storm'&&(item?.kind==='comet'||item?.kind==='volatile'||item?.fireBoss))return 1.15;
+ return 1;
+}
+function gravityFieldAt(weather){
+ if(weather.id!=='distortion')return null;
+ const x=width*(.5+.24*Math.sin(weather.age*.55)),y=height*.36;
+ return {x,y,r:Math.min(width*.36,height*.26)};
+}
+function interferenceDuration(from,to,world=weatherWorld()){
+ if(world!=='nexus'||to<=from)return 0;
+ let at=from,total=0;
+ for(let i=0;i<20&&at<to-1e-9;i++){
+   const w=weatherAt(at+1e-8,world),span=Math.min(to-at,Math.max(1e-8,w.remaining*gameTempo));
+   if(w.id==='interference')total+=span;at+=span;
+ }
+ return total;
+}
+function syncInterference(previousTime){
+ const delay=interferenceDuration(previousTime,elapsed)*.25;
+ if(delay<=0)return;
+ // Delay unfinished cooldowns only; ready weapons remain ready. No effect on
+ // projectiles, automatic turrets, repair nanobots or Force Field.
+ const shift=due=>due!==null&&due>previousTime?due+Math.min(delay,(due-previousTime)/3):due;
+ nextRocketAt=shift(nextRocketAt);mortarAt=shift(mortarAt);slowAt=shift(slowAt);
+ laserAt=shift(laserAt);laser2At=shift(laser2At);freezeAt=shift(freezeAt);repelAt=shift(repelAt);plasmaAt=shift(plasmaAt);
+}
+function syncWeatherArmor(item,weather=weatherAt()){
+ if(weather.id!=='ice'){item.weatherIce=0;return;}
+ if(item.kind!=='armored'&&item.kind!=='shieldRock')return;
+ if(item.weatherIceToken!==weather.token){item.weatherIceToken=weather.token;item.weatherIce=1;}
+}
+function updateWeatherArmor(){const w=weatherAt();for(const item of asteroids)if(!item.hit)syncWeatherArmor(item,w);}
+// Cold-front visuals follow the active weather schedule.
 let coldVisual={active:false,amount:0,flash:0};
 function resetColdVisual(){coldVisual={active:false,amount:0,flash:0};}
 function stepColdVisual(state,active,seconds,reduce=false){
@@ -1054,7 +1127,18 @@ function stepColdVisual(state,active,seconds,reduce=false){
 function updateColdVisual(dt){
   coldVisual=stepColdVisual(coldVisual,coldFrontActive(),dt/gameTempo,reducedMotion);
 }
-function anomalyLabel(anomaly=activeAnomaly()){return anomaly==='inferno'?(mainOverheated?'OVERHEAT':'Heat '+Math.round(mainHeat*100)+'%'):anomaly==='cryos'?(coldFrontActive(elapsed,anomaly)?'Cold front':'Cold clear'):anomaly==='titan'?'Gravity shift':'';}
+function anomalyLabel(anomaly=activeAnomaly()){const w=weatherAt();return anomaly==='inferno'?(mainOverheated?'OVERHEAT':'Heat '+Math.round(mainHeat*100)+'%'):w.world==='terra'?'':weatherTypes[w.id].name;}
+function updateWeatherHud(){
+ const node=document.getElementById('weather-hud'),w=weatherAt(),upcoming=w.next&&w.next!==w.id&&w.remaining<=3.00001;
+ const active=!['clear','heat','coldClear'].includes(w.id),show=(mode==='playing'||mode==='paused')&&w.world!=='terra'&&(active||upcoming);
+ if(node.hidden===show)node.hidden=!show;node.parentElement.classList.toggle('weather-active',show);
+ if(!show)return;
+ const info=weatherTypes[upcoming?w.next:w.id],label=(upcoming?'INCOMING · ':'')+info.name;
+ const desc=upcoming?'Starts in '+Math.ceil(w.remaining)+'s · '+info.detail:Math.ceil(w.remaining)+'s · '+info.detail;
+ const name=document.getElementById('weather-name'),detail=document.getElementById('weather-detail');
+ if(name.textContent!==label)name.textContent=label;if(detail.textContent!==desc)detail.textContent=desc;
+ node.style.setProperty('--weather-color',info.color);
+}
 function expeditionWeights(n,c=expedition){
  const t=themeFor(n,c),weights={fast:5,armored:2,split:1,fragment:2};
  if(n<=2)return weights;
@@ -2279,6 +2363,7 @@ function rock(item) {
     }
   }
   if(item.evolution){ctx.globalAlpha=1;drawEvolvedBossArt(item,size);}
+  if(item.weatherIce>0){ctx.globalAlpha=Math.min(1,.4+item.weatherIce*.5);for(let i=0;i<4;i++){const a=i*TAU/4,x=Math.cos(a)*size*.72,y=Math.sin(a)*size*.72;artPoly([[x,y-size*.19],[x+size*.12,y],[x,y+size*.19],[x-size*.12,y]],'#a9eaff','#e9fbff',.7);}ctx.globalAlpha=1;}
   ctx.restore();
   if (item.maxHealth > 1) {
     const span = size * 1.54;
@@ -2539,7 +2624,8 @@ function drawCannonModel(aim,mainShots,reloadLevel,shotDamage,mainHeat,recoil,fr
 }
 function drawGun(){
   ctx.save();ctx.translate(gunX,gunY);ctx.scale(gunScale(),gunScale());
-  drawCannonModel(aim,mainShots,reloadLevel,shotDamage,mainHeat,mainOverheated?0:artRecoil(nextShot,mainReload())*2.7,coldVisual.amount);
+  const recoil=mainOverheated?0:artRecoil(nextShot,mainReload())*2.7;
+  drawCannonModel(aim,mainShots,reloadLevel,shotDamage,mainHeat,recoil,coldVisual.amount);drawHeatOnCannon(recoil);
   if(nextRocketAt!==null){
     const p=artCharge(nextRocketAt,rocketInterval*researchCooldownFactor()),age=elapsed-(nextRocketAt-rocketInterval*researchCooldownFactor());
     for(const pod of rocketCount===3?[-14,0,14]:rocketCount===2?[-14,14]:[-14]){
@@ -2802,9 +2888,49 @@ function draw(){
   if(!phaserScene||!ctx||!landscape||phaserFailed)return;
   try{drawScene();}catch(error){failPhaser(error);}
 }
+
+function drawWeatherSky(){
+ const w=weatherAt(),time=elapsed/gameTempo;
+ ctx.save();
+ if(w.world==='terra'&&!reducedMotion){
+   const t=time%19;if(t<2.8){for(let i=0;i<3;i++){const x=width*(.18+i*.25)+t*width*.12,y=height*(.10+i*.08)+t*height*.11;artLine([[x-18,y-13],[x,y]],'#bddbff70',.9);}}
+ }
+ if(w.id==='storm'){
+   ctx.fillStyle='rgba(255,87,38,.055)';ctx.fillRect(0,0,width,height);
+   if(!reducedMotion)for(let i=0;i<16;i++){const x=width*noise(i,381),y=height*(1-((time*.13+noise(i,382))%1));artLine([[x,y],[x+2,y-5]],'#ffac6570',1);}
+ }
+ if(w.world==='cryos'||w.id==='ice'){
+   for(let j=0;j<3;j++){ctx.beginPath();for(let i=0;i<=24;i++){const x=i*width/24,y=height*(.14+j*.035)+Math.sin(i*.27+j+(reducedMotion?0:time*.25))*height*.035;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.strokeStyle=j%2?'#a6d9ff20':'#7cebd52b';ctx.lineWidth=7+j*3;ctx.stroke();}
+ }
+ const field=gravityFieldAt(w);
+ if(field){for(let j=0;j<3;j++){const p=reducedMotion?0:(time*.28+j/3)%1;ctx.beginPath();ctx.arc(field.x,field.y,Math.max(2,field.r*(.28+.72*(reducedMotion?(j+1)/3:p))),0,TAU);ctx.strokeStyle='rgba(192,163,255,'+(.10+.14*(1-p))+')';ctx.lineWidth=1.5;ctx.stroke();}}
+ if(w.id==='surge'){ctx.strokeStyle='#e4bc9038';ctx.lineWidth=1.2;for(let i=0;i<10;i++){const x=width*noise(i,383),y=height*((noise(i,384)+(reducedMotion?0:time*.35))%1);ctx.beginPath();ctx.moveTo(x,y-12);ctx.lineTo(x,y);ctx.stroke();}}
+ if(w.id==='interference'||w.id.startsWith('temporal')){ctx.fillStyle=w.id==='interference'?'rgba(181,90,255,.07)':'rgba(115,130,255,.06)';ctx.fillRect(0,0,width,height);if(!reducedMotion){for(let i=0;i<3;i++){const y=height*((time*.19+i/3)%1);artLine([[0,y],[width*.3,y+3],[width*.7,y-3],[width,y]],'#d6b7ff35',1.2);}}}
+ ctx.restore();
+}
+function drawWeatherOverlay(){
+ if(weatherAt().id!=='ice')return;
+ ctx.save();
+ for(let i=0;i<9;i++){const x=width*i/8,y=height*.06*(.5+noise(i,386));artLine([[x,0],[x+5,y*.6],[x-3,y]],'#c5ecff55',1.5);artLine([[x,height],[x-5,height-y*.5],[x+4,height-y]],'#c5ecff55',1.5);}
+ ctx.restore();
+}
+function drawHeatOnCannon(recoil){
+ if(mainHeat<.24)return;
+ ctx.save();ctx.rotate(aim);
+ for(const [barrel,spread] of mainBarrels[mainShots-1]){
+   ctx.save();ctx.translate(-recoil,barrel);ctx.rotate(spread);
+   const t=mainShots===1?12:7,alpha=Math.min(.85,(mainHeat-.24)*1.1);
+   ctx.globalAlpha=alpha;artBox(7,-t/2,22,t,mainHeat>.75?'#ff602b':'#e8a343','#ffb46c');
+   artLine([[8,-t/2],[27,-t/2]],'#ffe0a2',1.1);
+   if(mainOverheated&&!reducedMotion){for(let i=0;i<3;i++){const phase=(elapsed/gameTempo*1.8+i/3)%1;ctx.globalAlpha=(1-phase)*.32;circle(23+phase*12,-t/2-phase*8,2+phase*3,'#ac9d9a');ctx.globalAlpha=(1-phase)*.8;artLine([[28+phase*8,t/2+phase*4],[30+phase*11,t/2+phase*7]],'#ffc469',.9);}}
+   ctx.restore();
+ }
+ ctx.restore();
+}
+
 function drawScene(){
   nativeFrameStart();
-  drawMovingStars();drawSurfaceDamage();
+  drawMovingStars();drawWeatherSky();drawSurfaceDamage();
   if (pulse > 0) {
     ctx.fillStyle = `rgba(255,132,124,${pulse * (reducedMotion ? .09 : .32)})`;
     ctx.fillRect(0, 0, width, height);
@@ -2874,7 +3000,7 @@ function drawScene(){
   drawGun();
   drawNanobots();
   drawForceField();
-  drawColdAtmosphere();
+  drawColdAtmosphere();drawWeatherOverlay();
   drawImpactMarks();
   for(const shot of shots){
     if(shot.kind!=='main'||!shot.piercing||!shot.piercedThrough||shot.hit)continue;
@@ -2971,7 +3097,7 @@ const shieldCount = document.getElementById('shield-count');
 const shieldParts = Array.from(shieldHud.querySelectorAll('i'));
 let displayedChargeProgress = -1;
 function showSpecials(){
-  const anomaly=activeAnomaly(),node=document.getElementById('anomaly-status');
+  updateWeatherHud();const anomaly=activeAnomaly(),node=document.getElementById('anomaly-status');
   const label=anomalyLabel(anomaly);
   if(node.textContent!==label)node.textContent=label;node.hidden=!label;node.classList.toggle('overheated',mainOverheated&&anomaly==='inferno');
   if(specialStatus.hidden){specialStatus.hidden=false;arena.classList.add('has-specials');}
@@ -3450,7 +3576,7 @@ function makeAsteroid(kind, position = {}) {
   if(kind==='repairRock')item.healRemaining=2*gameTempo;
   if(kind==='phaseRock'){item.phaseNext=null;item.phaseUntil=0;}
   if(kind==='adaptive')item.resistance={};
-  item.enteredScreen=false;updateEnemyEntry(item);
+  item.enteredScreen=false;updateEnemyEntry(item);syncWeatherArmor(item);
   return item;
 }
 
@@ -3736,7 +3862,7 @@ function splitAsteroid(item) {
   }));
 }
 
-function mainReload() { const anomaly=activeAnomaly();const cold=coldFrontActive(elapsed,anomaly);return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor()*(cold?coldReloadMultiplier:1)*(anomaly==='inferno'?1+mainHeat*.40:1); }
+function mainReload() { const anomaly=activeAnomaly();const cold=coldFrontActive();return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor()*(cold?coldReloadMultiplier:1)*(anomaly==='inferno'?1+mainHeat*.40:1); }
 
 function fire(frameTime = 0) {
   if (elapsed < nextShot || (activeAnomaly()==='inferno'&&mainOverheated)) return;
@@ -4039,10 +4165,18 @@ function attractAndAbsorb(dt, magnets) {
 // Enemy speed no longer scales with wave number.
 function enemyTempo() { return 1; }
 
-function advanceBodyMotion(item,dt,startTime,slowFactor,gravityShift=false){
-  // Use the same horizontal acceleration in simulation and targeting prediction.
-  if(gravityShift&&!item.anchor&&item.kind!=='zigzag')item.vx=Math.max(-width*.22,Math.min(width*.22,item.vx+Math.sin((startTime+dt)*.9+item.twist)*width*.065*dt));
-  const motion=dt*slowFactor*enemyTempo();
+function advanceBodyMotion(item,dt,startTime,slowFactor,weather=weatherAt(startTime)){
+  // Shared motion for actual flight and support-weapon trajectory prediction.
+  if(slowFactor<=0)return;
+  const speed=weatherSpeed(item,weather),gravityShift=weather.id==='distortion';
+  if(gravityShift&&!item.anchor){
+    const field=gravityFieldAt(weather),dx=field.x-item.x,dy=field.y-item.y,d=Math.hypot(dx,dy);
+    const pull=d<field.r&&d>1?dx/d*width*.20*(1-d/field.r):0;
+    const sway=Math.sin((startTime+dt)*.9+item.twist)*width*.065;
+    if(item.kind==='zigzag')item.lane=Math.max(.12,Math.min(.88,item.lane+pull/width*dt*.55*slowFactor));
+    else item.vx=Math.max(-width*.28,Math.min(width*.28,item.vx+(sway+pull)*dt*slowFactor));
+  }
+  const motion=dt*slowFactor*speed*enemyTempo();
   const oldX=item.x;
   if(item.kind==='zigzag'){
     item.flightPhase+=motion*zigzagRate;
@@ -4051,7 +4185,7 @@ function advanceBodyMotion(item,dt,startTime,slowFactor,gravityShift=false){
   }else item.x+=item.vx*motion;
   const pushDt=Math.min(dt,Math.max(0,(item.repelUntil??0)-startTime));
   if(pushDt>0)item.y-=(item.repelVelocity||0)*pushDt;
-  const remaining=(dt-pushDt)*slowFactor*enemyTempo();
+  const remaining=(dt-pushDt)*slowFactor*speed*enemyTempo();
   if(item.kind==='comet'||item.fireBoss)Object.assign(item,cometMotion(item,remaining));
   else item.y+=item.vy*remaining;
   if((item.x<item.size&&item.vx<0)||(item.x>width-item.size&&item.vx>0)){
@@ -4076,14 +4210,14 @@ function projectAsteroid(item,travel){
   const factor=movementSlowFactor(item,elapsed+frozen,movingSlow);
   if(item.anchor){
     const core=projectAsteroid(item.anchor,travel);
-    const next=orbitPosition({...core,size:item.anchor.size},item.orbitAngle+(travel-frozen)*1.65*factor*enemyTempo());
+    const next=orbitPosition({...core,size:item.anchor.size},item.orbitAngle+(travel-frozen)*1.65*factor*enemyTempo()*weatherSpeed(item,weatherAt(elapsed+frozen)));
     return {...next,speed:travel>0?(next.y-item.y)/travel:0};
   }
   if(item.magneticVX!=null&&frozen===0&&!(item.repelUntil>elapsed)&&item.freezeAfterRepel==null){
     return {x:item.x+item.magneticVX*travel,y:item.y+item.magneticVY*travel,speed:item.magneticVY};
   }
   const body={...item};
-  const gravityShift=activeAnomaly()==='titan';
+  const world=weatherWorld();
   let time=elapsed+frozen;
   const freezeAt=item.freezeAfterRepel;
   // Split at known status expirations so the estimate does not keep an expired slow or push.
@@ -4092,11 +4226,10 @@ function projectAsteroid(item,travel){
     if(stop<=time)continue;
     const pendingFreeze=freezeAt!=null&&time>=freezeAt&&time<freezeAt+gameTempo;
     if(!pendingFreeze){
-      if(gravityShift&&body.kind!=='zigzag'){
-        // Bounded integration at the game's nominal frame step preserves the curved trajectory.
+      if(world!=='terra'){
         const span=stop-time,steps=Math.max(1,Math.min(120,Math.ceil(span/(gameTempo/60)))),step=span/steps;
-        for(let i=0;i<steps;i++){const at=time+i*step;advanceBodyMotion(body,step,at,movementSlowFactor(body,at,movingSlow),true);}
-      }else advanceBodyMotion(body,stop-time,time,movementSlowFactor(body,time,movingSlow));
+        for(let i=0;i<steps;i++){const at=time+i*step;advanceBodyMotion(body,step,at,movementSlowFactor(body,at,movingSlow),weatherAt(at,world));}
+      }else advanceBodyMotion(body,stop-time,time,movementSlowFactor(body,time,movingSlow),weatherAt(time,world));
     }
     time=stop;
   }
@@ -4104,7 +4237,7 @@ function projectAsteroid(item,travel){
 }
 
 function moveAsteroids(dt) {
-  const gravityShift=activeAnomaly()==='titan';
+  const weather=weatherAt(elapsed-dt);
   const magnets = asteroids.filter(item => isMagnetic(item) && !item.hit);
   const movingSlow = slowInFlight && slowShot ? slowShotPosition() : null;
   for (const item of asteroids) {
@@ -4122,17 +4255,17 @@ function moveAsteroids(dt) {
     if(frozen&&item.repelUntil){item.repelUntil=0;item.repelVelocity=0;}
     if(item.anchor){
       // A frozen orbiter stops rotating, but remains attached to its moving core.
-      item.orbitAngle+=dt*1.65*item.slowFactor*enemyTempo();
+      item.orbitAngle+=dt*1.65*item.slowFactor*enemyTempo()*weatherSpeed(item,weather);
       const next=orbitPosition(item.anchor,item.orbitAngle);
       item.vx=dt>0?(next.x-item.x)/dt:0;
       item.vy=dt>0?(next.y-item.y)/dt:0;
       item.x=next.x;item.y=next.y;
-    }else if(!stunned)advanceBodyMotion(item,dt,elapsed-dt,item.slowFactor,gravityShift);
+    }else if(!stunned)advanceBodyMotion(item,dt,elapsed-dt,item.slowFactor,weather);
     item.stepX = item.x - oldX;
     item.stepY = item.y - oldY;
   }
   for(const item of asteroids)if(!item.hit)updateEnemyEntry(item);
-  attractAndAbsorb(dt * enemyTempo(), magnets);
+  attractAndAbsorb(dt * enemyTempo()*weatherSpeed(null,weather), magnets);
   for(const item of asteroids)if(!item.hit)updateEnemyEntry(item);
 }
 
@@ -4377,6 +4510,7 @@ function damageAsteroid(item, damage, fragments, source='environment',coreHit=fa
     damage=combatHP(damage-absorbed);
     if(damage<=0){item.flash=.085;burst(item.x,item.y,'121,201,255',item.size,5);playSound('armor');return;}
   }
+  if(item.weatherIce>0&&damage>0&&source!=='shieldImpact'){const absorbed=Math.min(damage,item.weatherIce);item.weatherIce=combatHP(item.weatherIce-absorbed);damage=combatHP(damage-absorbed);if(item.weatherIce<=0){burst(item.x,item.y,'157,225,255',item.size,6);markImpact(item.x,item.y,'#a9eaff','Ice broken');}}
   if(item.evolution){if(coreHit&&item.bossPhase===3)damage*=1.5;if(source!=='shieldImpact'&&item.evolution==='cryos')damage=absorbIceArmor(item,damage,fragments);}
   item.health = combatHP(item.health - damage);
   if(item.evolution&&item.health>0)evolveBossPhase(item,fragments);
@@ -4972,7 +5106,7 @@ function update(dt) {
   const previousHealth = health;
   const previousTime=elapsed;
   elapsed += dt;
-  syncColdReload(previousTime);
+  syncColdReload(previousTime);syncInterference(previousTime);
   coolMainHeat(dt);updateColdVisual(dt);
   rechargeShield();
   updateNanobots();
@@ -4992,7 +5126,7 @@ function update(dt) {
     addWaveAsteroid();
     nextAsteroid = elapsed + nextSpawnDelay();
   }
-  moveAsteroids(dt);
+  updateWeatherArmor();moveAsteroids(dt);
   updateEnemyAbilities(dt);
   fireSupport();
   const fragments = [];
