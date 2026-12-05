@@ -1196,7 +1196,7 @@ function safeLocal(key){try{return localStorage.getItem(key);}catch(e){return nu
 function loadExpeditionRecords(){try{const p=JSON.parse(safeLocal(expeditionRecordsKey));return p&&typeof p==='object'?p:{};}catch(e){return {};}}
 function recordSlot(c=expedition){return c.kind==='campaign'?'campaign:'+c.world:c.kind;}
 function modeRecord(c=expedition){const p=loadExpeditionRecords()[recordSlot(c)];return {score:Math.max(0,Number(p?.score)||0),wave:Math.max(0,Number(p?.wave)||0)};}
-function recordExpedition(){const p=loadExpeditionRecords(),key=recordSlot(),old=modeRecord(),next={score:Math.max(old.score,points),wave:Math.max(old.wave,wave)};if(next.score===old.score&&next.wave===old.wave)return;try{localStorage.setItem(expeditionRecordsKey,JSON.stringify({...p,[key]:next}));}catch(e){}}
+function recordExpedition(){const p=loadExpeditionRecords(),key=recordSlot(),old={score:Math.max(0,Number(p[key]?.score)||0),wave:Math.max(0,Number(p[key]?.wave)||0)},next={score:Math.max(old.score,points),wave:Math.max(old.wave,wave)};if(next.score===old.score&&next.wave===old.wave)return;try{localStorage.setItem(expeditionRecordsKey,JSON.stringify({...p,[key]:next}));}catch(e){}}
 function resetModeRecord(){record=expedition.kind==='legacy'?Math.max(modeRecord().score,Number(safeLocal(bestKey))||0):modeRecord().score;}
 function validExpedition(c){return c&&['legacy','campaign','endless'].includes(c.kind)&&worlds.some(w=>w.id===c.world)&&Number.isSafeInteger(c.seed)&&Array.isArray(c.pool)&&c.pool.length>0&&c.pool.length<=worlds.length&&c.pool[0]==='terra'&&new Set(c.pool).size===c.pool.length&&c.pool.every(id=>worlds.some(w=>w.id===id))&&(c.skin===null||planetSkins.some(k=>k.id===c.skin&&(c.kind!=='campaign'||k.world===c.world)))&&weaponSkins.some(k=>k.id===c.weapon);}
 function makeExpedition(kind,world='terra'){
@@ -2190,6 +2190,8 @@ function resize() {
     }
     for (const item of asteroids) {
       item.size *= unit / oldUnit;
+      if(item.absorbBaseSize!==undefined)item.absorbBaseSize*=unit/oldUnit;
+      if(item.bossBaseVy!==undefined)item.bossBaseVy*=sy;
       if (item.repelVelocity) item.repelVelocity *= sy;
     }
     for (const effect of [touchAim, mortarShot, mortarEchoShot, coneFlash, slowShot, slowField, ...laserBeams, ...impactMarks]) {
@@ -4008,6 +4010,8 @@ function fireSupport() {
   }
   const speed = Math.max(370, height * 2.45);
   for (const turret of turrets) {
+    if(elapsed<turret.nextShotAt&&elapsed<(turret.nextAimAt??0))continue;
+    turret.nextAimAt=elapsed+.05*gameTempo;
     const preferredTarget = closestThreat(null, turret.position < .5 ? -1 : 1) || target;
     const {x, y} = turretPosition(turret);
     const travel = Math.hypot(preferredTarget.x - x, preferredTarget.y - y) / speed;
@@ -4028,7 +4032,7 @@ function fireSupport() {
 }
 
 function guideRocket(shot, dt) {
-  if (shot.target?.hit || shot.target?.anchor?.hit) shot.target = null;
+  if (shot.target?.hit || shot.target?.anchor?.hit || (shot.target&&phaseActive(shot.target))) shot.target = null;
   if (!shot.target && (shot.retargets ?? 0) < 2) {
     const target = closestThreat();
     if (target) {
@@ -4435,10 +4439,20 @@ function projectAsteroid(item,travel){
     if(stop<=time)continue;
     const pendingFreeze=freezeAt!=null&&time>=freezeAt&&time<freezeAt+gameTempo;
     if(!pendingFreeze){
-      if(world!=='terra'){
-        const span=stop-time,steps=Math.max(1,Math.min(120,Math.ceil(span/(gameTempo/60)))),step=span/steps;
-        for(let i=0;i<steps;i++){const at=time+i*step;advanceBodyMotion(body,step,at,movementSlowFactor(body,at,movingSlow),weatherAt(at,world));}
-      }else advanceBodyMotion(body,stop-time,time,movementSlowFactor(body,time,movingSlow),weatherAt(time,world));
+      // Only a curved path, moving field or wall bounce needs frame-by-frame
+      // integration. Straight flight can be solved per weather/status interval.
+      let at=time;
+      while(at<stop-1e-9){
+        const weather=weatherAt(at+1e-8,world);
+        const span=Math.min(stop-at,Math.max(1e-8,weather.remaining*gameTempo));
+        const dynamic=weather.id==='distortion'||!!slowField||!!movingSlow||
+          (body.kind!=='zigzag'&&(body.x+body.vx*span<body.size||body.x+body.vx*span>width-body.size));
+        if(dynamic){
+          const steps=Math.max(1,Math.min(120,Math.ceil(span/(gameTempo/60)))),step=span/steps;
+          for(let i=0;i<steps;i++){const t=at+i*step;advanceBodyMotion(body,step,t,movementSlowFactor(body,t,movingSlow),weatherAt(t+1e-8,world));}
+        }else advanceBodyMotion(body,span,at,movementSlowFactor(body,at,movingSlow),weather);
+        at+=span;
+      }
     }
     time=stop;
   }
@@ -4823,7 +4837,7 @@ function specialTarget(kind) {
   const mortar = kind === 'mortar';
   const candidates = [];
   for (const item of asteroids) {
-    if (!enemyHasEntered(item)||item.hit || item.anchor?.hit || item.y + item.size < 0 ||
+    if (!enemyHasEntered(item)||item.hit || item.anchor?.hit || phaseActive(item) || item.y + item.size < 0 ||
         item.x + item.size < 0 || item.x - item.size > width || (mortar && bossShielded(item))) continue;
     const body = item.anchor || item;
     const lead = projectAsteroid(body, travel);
@@ -4886,7 +4900,7 @@ function slowFieldTarget() {
 function lowThreat(fraction, allowShield = false, excluded = null) {
   let best = null;
   for (const item of asteroids) {
-    if (!enemyHasEntered(item)||item === excluded || item.hit || item.anchor?.hit || (!allowShield && bossShielded(item)) || item.y+item.size<0 || item.x+item.size<0 || item.x-item.size>width) continue;
+    if (!enemyHasEntered(item)||item === excluded || item.hit || item.anchor?.hit || phaseActive(item) || (!allowShield && bossShielded(item)) || item.y+item.size<0 || item.x+item.size<0 || item.x-item.size>width) continue;
     if (groundAt(item.x)-item.y-item.size > height*fraction) continue;
     if (!best || item.y+item.size > best.y+best.size) best=item;
   }
@@ -5083,7 +5097,7 @@ function firstImpact(shot,dt,from=0){
   let target=null,earliest=Infinity;
   for(const item of asteroids){
     if(!enemyHasEntered(item)||item.hit||item.anchor?.hit||phaseActive(item)||item===shot.phasedThrough||item===shot.piercedThrough)continue;
-    const radius=shot.kind==='main'&&shot.piercing?(bossShielded(item)?item.size*1.49:(item.personalShield||0)>0?item.size*1.3:undefined):undefined;
+    const radius=bossShielded(item)?item.size*1.49:(item.personalShield||0)>0?item.size*1.3:undefined;
     const time=impactTime(shot,item,dt,radius,from);
     if(time>=earliest)continue;
     target=item;earliest=time;
@@ -5174,7 +5188,7 @@ function updatePlasmaChains(fragments){
 }
 
 function freezeEnemy(item,duration){
-  if(!enemyHasEntered(item)||item.hit||bossShielded(item))return;
+  if(!enemyHasEntered(item)||item.hit||item.anchor?.hit||phaseActive(item)||bossShielded(item))return;
   if(!(item.frozenUntil>elapsed)){item.frozenTwist=item.twist+elapsed*item.spin;item.fxFrozenAt=elapsed;combatEvent('ice',item.x,item.y,item.size*1.5,'#c7efff',.36);}
   item.frozenUntil=Math.max(item.frozenUntil||0,elapsed+duration);
   item.repelUntil=0;item.repelVelocity=0;
@@ -5357,7 +5371,7 @@ function update(dt) {
   for (const shot of shots) {
     if (shot.kind === 'rocket'){updateRocketTrail(shot);guideRocket(shot, dt);}
     if (shot.kind === 'freeze') {
-      if (shot.target?.hit || shot.target?.anchor?.hit) shot.target=null;
+      if (shot.target?.hit || shot.target?.anchor?.hit || (shot.target&&phaseActive(shot.target))) shot.target=null;
       if (!shot.target && shot.retargets<2) {shot.target=closestThreat();if(shot.target)shot.retargets++;}
       if (shot.target) {
         const angle=Math.atan2(shot.target.y-shot.y,shot.target.x-shot.x);
