@@ -127,7 +127,11 @@ class PlanetRenderer {
   solid(poly,c){if(poly.length<3||c.a<=0||this.state.globalAlpha<=0)return;this.g().fillStyle(PlanetRenderer.rgb(c),c.a*this.state.globalAlpha).fillPoints(poly,true);}
   radial(gradient){
     const [center,r]=gradient.coords;if(!(r>0))return;
-    const stops=gradient.stops.map(s=>({t:s.t,c:{...s.c,a:Math.round(s.c.a*32)/32}}));
+    // Fade the pooled sprite rather than generating a new texture on every
+    // explosion frame. Only the normalized color/opacity shape is cached.
+    const peak=Math.max(0,...gradient.stops.map(s=>s.c.a));
+    if(peak<=0||this.state.globalAlpha<=0)return;
+    const stops=gradient.stops.map(s=>({t:s.t,c:{...s.c,a:Math.round(s.c.a/peak*32)/32}}));
     const key=JSON.stringify(stops);let entry=this.gradients.get(key);
     if(!entry){
       // A tiny cached texture gives both WebGL and Phaser Canvas a smooth glow.
@@ -141,7 +145,7 @@ class PlanetRenderer {
     entry.last=this.frameNumber;
     const i=this.iIndex++,img=this.images[i]||(this.images[i]=this.scene.add.image(0,0,entry.texture));
     if(img.texture.key!==entry.texture)img.setTexture(entry.texture);
-    img.setDepth(this.nextDepth()).setPosition(center.x,center.y).setDisplaySize(r*2,r*2).setAlpha(this.state.globalAlpha).setVisible(true);
+    img.setDepth(this.nextDepth()).setPosition(center.x,center.y).setDisplaySize(r*2,r*2).setAlpha(this.state.globalAlpha*peak).setVisible(true);
   }
   fill(){
     const style=this.state.fillStyle;
