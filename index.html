@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e1a">
 <meta name="description" content="Defend a planet from falling asteroids. Aim the cannon and upgrade your defenses.">
-<title>Planet Defense 2.2.0</title>
+<title>Planet Defense 2.3.0</title>
 <style>
 :root {
   color-scheme: dark;
@@ -445,6 +445,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 #boss-hud{position:absolute;z-index:2;pointer-events:none;top:7px;left:50%;transform:translateX(-50%);width:min(76%,340px);box-sizing:border-box;padding:5px 8px;background:#0b1528dc;border:1px solid #536880;border-radius:6px;color:#e5edf8;text-align:center;font:600 10px/1.2 system-ui}
 #boss-hud[hidden]{display:none}.boss-hud-title{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;text-transform:uppercase;letter-spacing:.5px}.boss-hud-track{height:6px;background:#302f45;border-radius:3px;margin:3px 0;overflow:hidden}.boss-hud-track i{height:100%;display:block;background:#ffb184}.boss-hud-track+#boss-hud-phase{color:#d2c5ed}#boss-hud-warning{color:#ffdc9b;min-height:12px}.stage.boss-active .wave-note{top:77px;max-width:76%}
 #weather-hud{position:absolute;z-index:2;pointer-events:none;top:7px;left:50%;transform:translateX(-50%);width:min(76%,340px);box-sizing:border-box;padding:4px 7px;background:#101b2cdb;border:1px solid var(--weather-color,#9dbbd1);border-radius:5px;text-align:center;font:600 10px/1.2 system-ui;color:var(--weather-color,#9dbbd1)}#weather-hud[hidden]{display:none}#weather-hud strong,#weather-hud span{display:block}#weather-hud strong{text-transform:uppercase;letter-spacing:.3px}#weather-detail{font-size:9px;color:#d4deea}.stage.boss-active #weather-hud{top:73px}.stage.weather-active .wave-note{top:47px}.stage.boss-active.weather-active .wave-note{top:115px}
+#research-dialog{width:min(94vw,540px)}#research-summary{font:600 11px system-ui;color:#b9d9ee;margin:8px 0}.research-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.research-tabs small{display:block;color:#a9c7d9;font-size:10px;margin-top:3px}.research-entry{border-radius:5px}.research-entry .research-current{color:#a7e6cb}#starting-weapon-dialog{width:min(90vw,360px);background:#142234;color:#e3edf7;border:1px solid #627e98;padding:16px}#starting-weapon-options{display:grid;gap:8px;margin:12px 0}#starting-weapon-dialog form button{width:100%}#research-reroll{width:100%;margin:6px 0 10px}
 </style>
 </head>
 <body class="menu-active">
@@ -454,7 +455,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <p>Defend five planets through 15 waves each, or play Endless.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V2.2.0</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V2.3.0</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -514,6 +515,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
       <h2 id="upgrade-title">Wave Cleared</h2>
       <p id="upgrade-intro">Choose one upgrade for the next wave.</p>
       <p id="wave-bonus" hidden=""></p><p id="stardust-reward" class="stardust-text"></p>
+      <button id="research-reroll" class="secondary" type="button" hidden>Reroll</button>
       <div class="upgrade-options">
         <section class="upgrade-group" style="--group-color:#92f4d6" aria-label="Main Cannon">
           <h3 class="upgrade-group-title">Main Cannon</h3>
@@ -772,11 +774,12 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
   </div>
 </main>
     <dialog id="campaign-map" aria-labelledby="campaign-map-title"><h2 id="campaign-map-title">Planetary Campaign</h2><p id="campaign-total"></p><p>Defend five worlds. Earn 1 star for victory, 2 for ending with at least 5 HP, 3 for taking no planet damage in all 15 waves. Three stars unlock a world variant.</p><div id="system-map" aria-label="Interactive planetary system map"></div><div id="world-list"></div><button id="campaign-close" class="secondary" type="button">Back</button></dialog>
+    <dialog id="starting-weapon-dialog" aria-labelledby="starting-weapon-title"><h2 id="starting-weapon-title">Starting Arsenal</h2><p>Select one of three support weapons for this run.</p><div id="starting-weapon-options"></div><form method="dialog"><button class="secondary">Cancel</button></form></dialog>
     <dialog id="research-dialog" aria-labelledby="research-title">
       <h2 id="research-title">Research Lab</h2>
       <p class="stardust-text">Stardust: <output id="lab-balance">0</output> ✦</p>
       <p>Permanent research applies to your next new run. Saved campaigns retain their original bonuses.</p>
-      <div id="research-tabs" class="research-tabs" role="group" aria-label="Research category"><button class="secondary" type="button" data-research-tab="Defense" aria-pressed="true">Defense</button><button class="secondary" type="button" data-research-tab="Weapons" aria-pressed="false">Weapons</button><button class="secondary" type="button" data-research-tab="Technology" aria-pressed="false">Technology</button></div><div id="research-list"></div>
+      <div id="research-summary"></div><div id="research-tabs" class="research-tabs" role="group" aria-label="Technology tree"><button class="secondary" type="button" data-research-tab="Cannon" aria-pressed="true">Cannon<small></small></button><button class="secondary" type="button" data-research-tab="Support" aria-pressed="false">Support<small></small></button><button class="secondary" type="button" data-research-tab="Defense" aria-pressed="false">Defense<small></small></button><button class="secondary" type="button" data-research-tab="Environment" aria-pressed="false">Environment<small></small></button><button class="secondary" type="button" data-research-tab="Advanced" aria-pressed="false">Advanced<small></small></button></div><div id="research-list"></div>
       <p id="research-feedback" role="status" aria-live="polite"></p>
       <button id="research-close" type="button" class="secondary">Back</button>
     </dialog>
@@ -1070,17 +1073,17 @@ function weatherAt(at=elapsed,world=weatherWorld()){
  }
 }
 function activeAnomaly(n=wave,c=expedition,at=elapsed){return weatherTypes[weatherAt(at,weatherWorld(n,c)).id].family;}
-const coldReloadMultiplier=2;
+function coldReloadMultiplier(){return 1/(.5+.03*researchLevel('insulation'));}
 function coldFrontActive(at=elapsed){const id=weatherAt(at).id;return id==='cold'||id==='ice';}
 function syncColdReload(previousTime){
  const before=coldFrontActive(previousTime),now=coldFrontActive(elapsed);
- if(before!==now&&nextShot>elapsed)nextShot=elapsed+(nextShot-elapsed)*(now?coldReloadMultiplier:1/coldReloadMultiplier);
+ if(before!==now&&nextShot>elapsed)nextShot=elapsed+(nextShot-elapsed)*(now?coldReloadMultiplier():1/coldReloadMultiplier());
 }
-function heatPerVolley(at=elapsed){const id=weatherAt(at).id;return .065*(id==='storm'?1.3:id==='recovery'?.65:1);}
+function heatPerVolley(at=elapsed){const id=weatherAt(at).id;return .065*(id==='storm'?1.3:id==='recovery'?.65:1)*(1-.04*researchLevel('thermal'));}
 function heatCoolingFactor(at=elapsed){return weatherAt(at).id==='recovery'?1.8:1;}
 function weatherSpeed(item,weather){
  if(weather.id==='ice')return .85;
- if(weather.id==='surge')return 1.25;
+ if(weather.id==='surge')return 1+.25*(1-.04*researchLevel('gravity'));
  if(weather.id==='temporalSlow')return .8;
  if(weather.id==='temporalFast')return 1.2;
  if(weather.id==='storm'&&(item?.kind==='comet'||item?.kind==='volatile'||item?.fireBoss))return 1.15;
@@ -1101,11 +1104,12 @@ function interferenceDuration(from,to,world=weatherWorld()){
  return total;
 }
 function syncInterference(previousTime){
- const delay=interferenceDuration(previousTime,elapsed)*.25;
+ const penalty=.25-.02*researchLevel('quantum');
+ const delay=interferenceDuration(previousTime,elapsed)*penalty;
  if(delay<=0)return;
  // Delay unfinished cooldowns only; ready weapons remain ready. No effect on
  // projectiles, automatic turrets, repair nanobots or Force Field.
- const shift=due=>due!==null&&due>previousTime?due+Math.min(delay,(due-previousTime)/3):due;
+ const shift=due=>due!==null&&due>previousTime?due+Math.min(delay,(due-previousTime)*penalty/(1-penalty)):due;
  nextRocketAt=shift(nextRocketAt);mortarAt=shift(mortarAt);slowAt=shift(slowAt);
  laserAt=shift(laserAt);laser2At=shift(laser2At);freezeAt=shift(freezeAt);repelAt=shift(repelAt);plasmaAt=shift(plasmaAt);
 }
@@ -1153,8 +1157,18 @@ function expeditionWeights(n,c=expedition){
  }
  return weights;
 }
-function researchRequirement(key){return key==='arsenal'?'terra':key==='selection'?'cryos':null;}
-function researchAvailable(key,p){const required=researchRequirement(key);return !required||p.levels[key]>0||worldProgress(p)[required]>0;}
+function researchRequirement(key){return key==='arsenal'?'terra':key==='selection'?'cryos':researchCatalog.find(u=>u.key===key)?.world||null;}
+function researchLockReason(key,p){
+ const u=researchCatalog.find(u=>u.key===key);if(!u)return 'Unknown technology.';
+ const world=researchRequirement(key);
+ if(world&&!p.levels[key]){
+   const reached=['thermal','insulation','gravity','quantum'].includes(key);
+   if(reached?!worldUnlocked(world,p):!worldProgress(p)[world])return (reached?'Reach ':'Defend ')+worldById(world).name+' to unlock.';
+ }
+ for(const [req,level] of Object.entries(u.requires||{}))if((p.levels[req]||0)<level)return 'Requires '+researchCatalog.find(t=>t.key===req).name+' level '+level+'.';
+ return '';
+}
+function researchAvailable(key,p){return !researchLockReason(key,p);}
 function saveWorldResult(){
  if(expedition.kind!=='campaign')return true;
  const p=loadResearchProfile(),progress=worldProgress(p),stars=cleanWaves>=15?3:health>=5?2:1;
@@ -1223,7 +1237,9 @@ const vibrationKey = 'obrona-planety-wibracje';
 const audioKey = 'obrona-planety-dzwiek';
 const checkpointKey = 'obrona-planety-zapis-fali';
 const researchKey='planet-defense-research-v1';
-const researchCatalog=[{"key":"planet","name":"Planet Reinforcement","max":5,"cost":[25,50,90,180,350],"desc":"+1 maximum planet HP per level."},{"key":"damage","name":"Weapon Engineering","max":5,"cost":[30,55,100,190,360],"desc":"+5% weapon damage per level."},{"key":"cooling","name":"Advanced Cooling","max":5,"cost":[30,55,100,190,360],"desc":"3% shorter weapon reloads per level."},{"key":"shield","name":"Shield Technology","max":1,"cost":[170],"desc":"Start each run with Force Field."},{"key":"arsenal","name":"Starting Arsenal","max":1,"cost":[170],"desc":"Start each run with one random support weapon."},{"key":"selection","name":"Advanced Selection","max":1,"cost":[225],"desc":"Choose from four upgrades instead of three."}];
+const researchCatalog=[{"key":"planet","name":"Planet Reinforcement","max":5,"cost":[25,50,90,180,350],"desc":"+1 maximum planet HP per level."},{"key":"damage","name":"Weapon Engineering","max":5,"cost":[30,55,100,190,360],"desc":"+5% weapon damage per level."},{"key":"cooling","name":"Advanced Cooling","max":5,"cost":[30,55,100,190,360],"desc":"3% shorter weapon reloads per level."},{"key":"shield","name":"Shield Technology","max":1,"cost":[170],"desc":"Start each run with Force Field."},{"key":"arsenal","name":"Starting Arsenal","max":1,"cost":[170],"desc":"Start each run with one random support weapon."},{"key":"selection","name":"Advanced Selection","max":1,"cost":[225],"desc":"Choose from four upgrades instead of three."},{"key":"precision","name":"Precision Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Main cannon damage.","step":4,"unit":"% damage"},{"key":"rapid","name":"Rapid Mechanism","max":5,"cost":[40,80,150,260,420],"desc":"Main cannon fire rate.","step":2,"unit":"% fire rate","requires":{"precision":2}},{"key":"projectile","name":"Projectile Accelerator","max":5,"cost":[40,80,150,260,420],"desc":"Main cannon projectile speed.","step":5,"unit":"% speed","requires":{"precision":2}},{"key":"critical","name":"Critical Targeting","max":5,"cost":[80,150,280,450,700],"desc":"Main cannon chance to deal double damage.","step":2,"unit":"% critical chance","requires":{"rapid":3}},{"key":"core","name":"Core Analysis","max":3,"cost":[80,150,280,450,700],"desc":"Extra damage to exposed boss cores.","step":10,"unit":"% core damage","requires":{"projectile":3},"world":"terra"},{"key":"missile","name":"Missile Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Homing Missile explosion radius.","step":5,"unit":"% radius"},{"key":"turret","name":"Turret Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Auto Turret damage.","step":4,"unit":"% damage"},{"key":"mortar","name":"Mortar Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Mortar blast range.","step":3,"unit":"% range"},{"key":"slow","name":"Field Persistence","max":5,"cost":[40,80,150,260,420],"desc":"Slow Field duration.","step":5,"unit":"% duration"},{"key":"freeze","name":"Cryogenic Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Cryo Missile freeze duration.","step":4,"unit":"% duration"},{"key":"laser","name":"Laser Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Mini Laser damage.","step":5,"unit":"% damage"},{"key":"repel","name":"Pulse Amplifier","max":5,"cost":[40,80,150,260,420],"desc":"Repulsion Pulse push distance.","step":5,"unit":"% push distance"},{"key":"plasma","name":"Conductive Networks","max":5,"cost":[40,80,150,260,420],"desc":"Electric Shock chain range.","step":5,"unit":"% chain range"},{"key":"shieldEfficiency","name":"Shield Efficiency","max":5,"cost":[40,80,150,260,420],"desc":"Shorter Force Field charge time.","step":3,"unit":"% recharge reduction","requires":{"shield":1}},{"key":"nanobot","name":"Nanobot Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Shorter repair nanobot recharge.","step":4,"unit":"% recharge reduction"},{"key":"emergency","name":"Emergency Systems","max":1,"cost":[450],"desc":"Once per run, survive an otherwise lethal hit with 1 HP. Final campaign bosses excluded.","step":0,"unit":"","requires":{"planet":3},"world":"cryos"},{"key":"thermal","name":"Thermal Resistance","max":5,"cost":[40,80,150,260,420],"desc":"Less heat generated per main cannon volley.","step":4,"unit":"% less heat","world":"inferno"},{"key":"insulation","name":"Cryogenic Insulation","max":5,"cost":[40,80,150,260,420],"desc":"Reduce cannon fire-rate penalty during cold fronts by 3 percentage points.","step":3,"unit":" pp less penalty","world":"cryos"},{"key":"gravity","name":"Gravity Stabilizer","max":5,"cost":[40,80,150,260,420],"desc":"Reduce gravity surge and path-distortion strength.","step":4,"unit":"% less gravity effect","world":"titan"},{"key":"quantum","name":"Quantum Stabilizer","max":5,"cost":[40,80,150,260,420],"desc":"Reduce interference recharge penalty by 2 percentage points.","step":2,"unit":" pp less penalty","world":"nexus"},{"key":"reroll","name":"Tactical Reroll","max":1,"cost":[180],"desc":"One reroll of wave upgrade choices per run.","step":0,"unit":"","world":"terra"},{"key":"weaponChoice","name":"Weapon Selection","max":1,"cost":[300],"desc":"Choose a starting weapon from three random options.","step":0,"unit":"","requires":{"arsenal":1},"world":"inferno"},{"key":"collector","name":"Stardust Collector","max":5,"cost":[80,150,280,450,700],"desc":"Bonus Stardust from cleared waves. Fractional rewards accumulate.","step":2,"unit":"% bonus","world":"terra"},{"key":"extraReroll","name":"Advanced Reroll","max":1,"cost":[400],"desc":"One additional reroll per run.","step":0,"unit":"","requires":{"reroll":1,"selection":1},"world":"titan"}];
+const originalResearchKeys=['planet','damage','cooling','shield','arsenal','selection'];
+function migrateResearchLevels(levels){if(!levels||typeof levels!=='object'||!originalResearchKeys.every(k=>Object.hasOwn(levels,k)))return levels;return {...emptyResearch(),...levels};}
 function emptyResearch(){return Object.fromEntries(researchCatalog.map(u=>[u.key,0]));}
 function validResearch(levels){
   return levels&&researchCatalog.every(u=>Number.isInteger(levels[u.key])&&levels[u.key]>=0&&levels[u.key]<=u.max);
@@ -1235,11 +1251,15 @@ function validResearchRun(run){
 function loadResearchProfile(){
   try{
     const p=JSON.parse(localStorage.getItem(researchKey));
-    if(p?.version===1&&Number.isSafeInteger(p.balance)&&p.balance>=0&&validResearch(p.levels)&&validResearchRun(p.run))return p;
+    if(p?.version===1){p.levels=migrateResearchLevels(p.levels);if(Number.isSafeInteger(p.balance)&&p.balance>=0&&validResearch(p.levels)&&validResearchRun(p.run))return p;}
   }catch(error){}
   return defaultResearchProfile();
 }
 let researchProfile=loadResearchProfile(),runResearch=emptyResearch(),researchRunId=null;
+let researchRerollsUsed=0,researchEmergencyUsed=false;
+function researchLevel(key){return runResearch[key]||0;}
+function researchBonus(key,step){return 1+researchLevel(key)*step;}
+function researchRerollLimit(){return researchLevel('reroll')+researchLevel('extraReroll');}
 let waveBossDefeated=false,researchSaveError=false;
 function commitResearch(p){
   try{localStorage.setItem(researchKey,JSON.stringify(p));researchProfile=p;researchSaveError=false;return true;}
@@ -1259,20 +1279,21 @@ function awardStardust(n,perfect,bossDefeated){
   const p=loadResearchProfile(),run=p.run;
   if(!run||run.id!==researchRunId){researchSaveError=true;return 0;}
   if(n<=run.cleared){researchProfile=p;return n===run.cleared?run.lastAward:0;}
-  const amount=waveStardust(n,perfect,bossDefeated);
-  return commitResearch({...p,balance:p.balance+amount,run:{...run,cleared:n,earned:run.earned+amount,lastAward:amount}})?amount:0;
+  const base=waveStardust(n,perfect,bossDefeated),carry=Number.isInteger(run.rewardCarry)&&run.rewardCarry>=0&&run.rewardCarry<100?run.rewardCarry:0;
+  const bonus=base*2*researchLevel('collector')+carry,amount=base+Math.floor(bonus/100);
+  return commitResearch({...p,balance:p.balance+amount,run:{...run,cleared:n,earned:run.earned+amount,lastAward:amount,rewardCarry:bonus%100}})?amount:0;
 }
 function purchaseResearch(key){
   const p=loadResearchProfile(),u=researchCatalog.find(u=>u.key===key);
   if(!u||!['ready','finished'].includes(mode))return 'Research is available between runs.';
-  if(!researchAvailable(key,p))return 'Defend '+worldById(researchRequirement(key)).name+' to unlock this technology.';
+  if(!researchAvailable(key,p))return researchLockReason(key,p);
   const level=p.levels[key],cost=u.cost[level];
   if(level>=u.max)return 'Maximum level reached.';
   if(p.balance<cost)return 'Not enough Stardust.';
   if(!commitResearch({...p,balance:p.balance-cost,levels:{...p.levels,[key]:level+1}}))return 'Unable to save research. Check browser storage.';
   return u.name+' upgraded. Applies to your next new run.';
 }
-function researchDamageFactor(){return 1+.05*runResearch.damage;}
+function researchDamageFactor(source){return (1+.05*runResearch.damage)*(source==='main'?researchBonus('precision',.04):source==='turret'?researchBonus('turret',.04):source==='laser'?researchBonus('laser',.05):1);}
 function researchCooldownFactor(){return 1-.03*runResearch.cooling;}
 function offerCount(){return 3+runResearch.selection;}
 function currentRunEarned(){return researchProfile.run?.id===researchRunId?researchProfile.run.earned:0;}
@@ -1286,13 +1307,18 @@ function refreshResearchBalance(){
 function renderResearch(){
   researchProfile=loadResearchProfile();refreshResearchBalance();
   const list=document.getElementById('research-list');list.replaceChildren();
-  for(const tab of document.querySelectorAll('[data-research-tab]'))tab.setAttribute('aria-pressed',String(tab.dataset.researchTab===researchTab));
+  const owned=researchCatalog.reduce((n,u)=>n+researchProfile.levels[u.key],0),max=researchCatalog.reduce((n,u)=>n+u.max,0);
+  document.getElementById('research-summary').textContent=owned+' / '+max+' research levels · '+Math.floor(100*owned/max)+'% completed';
+  for(const tab of document.querySelectorAll('[data-research-tab]')){
+    const keys=researchGroups[tab.dataset.researchTab],have=keys.reduce((n,k)=>n+researchProfile.levels[k],0),total=researchCatalog.filter(u=>keys.includes(u.key)).reduce((n,u)=>n+u.max,0);
+    tab.setAttribute('aria-pressed',String(tab.dataset.researchTab===researchTab));tab.querySelector('small').textContent=have+'/'+total;
+  }
   for(const u of researchCatalog.filter(u=>researchGroups[researchTab].includes(u.key))){
     const level=researchProfile.levels[u.key],row=document.createElement('div'),detail=document.createElement('div'),title=document.createElement('strong'),desc=document.createElement('p'),levels=document.createElement('div'),buy=document.createElement('button');
     row.className='research-entry';title.textContent=u.name+' '+level+'/'+u.max;desc.textContent=u.desc;levels.className='research-levels';
     for(let i=0;i<u.max;i++){const part=document.createElement('i');if(i<level)part.className='owned';levels.append(part);}
     const current=document.createElement('p');current.className='research-current';current.textContent=researchCurrent(u,level);
-    detail.append(title,desc,current,levels);buy.type='button';buy.textContent=level>=u.max?'MAX':u.cost[level]+' ✦';buy.disabled=level>=u.max||researchProfile.balance<u.cost[level]||!researchAvailable(u.key,researchProfile);if(!researchAvailable(u.key,researchProfile)){buy.textContent='LOCKED';desc.textContent+=' Defend '+worldById(researchRequirement(u.key)).name+' to unlock.';}
+    detail.append(title,desc,current,levels);buy.type='button';buy.textContent=level>=u.max?'MAX':u.cost[level]+' ✦';buy.disabled=level>=u.max||researchProfile.balance<u.cost[level]||!researchAvailable(u.key,researchProfile);if(!researchAvailable(u.key,researchProfile)){buy.textContent='LOCKED';desc.textContent+=' '+researchLockReason(u.key,researchProfile);}
     buy.setAttribute('aria-label','Upgrade '+u.name+' for '+(u.cost[level]??0)+' Stardust');
     buy.addEventListener('click',()=>{document.getElementById('research-feedback').textContent=purchaseResearch(u.key);renderResearch();});
     row.append(detail,buy);list.append(row);
@@ -1302,11 +1328,11 @@ function updateResearchAccess(){
   document.getElementById('research-open').hidden=mode!=='ready';
   refreshResearchBalance();
 }
-function applyStartingResearch(){
+function applyStartingResearch(chosen=null){
   if(runResearch.shield){tech.forceField=true;tech.shieldDue=[];tech.shieldCycleDuration=shieldInterval();investments.shield=1;}
   if(runResearch.arsenal){
     const pool=['rocket','turret','mortar','slow','laser','freeze','repel','plasma'];
-    const key=pool[Math.floor(Math.random()*pool.length)];
+    const key=pool.includes(chosen)?chosen:pool[Math.floor(Math.random()*pool.length)];
     if(key==='rocket')nextRocketAt=elapsed+rocketInterval*researchCooldownFactor();
     else if(key==='turret')turrets.push({position:turretPositions[0],aim:-Math.PI/2,nextShotAt:elapsed});
     else supportUpgrades[key].apply();
@@ -1588,12 +1614,13 @@ function showMainMenu(){
   researchProfile=loadResearchProfile();lifetime=loadStatistics();offerCheckpoint();updateResearchAccess();
   const endless=modeRecord({kind:'endless'});document.getElementById('menu-best').textContent=endless.score;document.getElementById('menu-wave').textContent=endless.wave||'—';document.getElementById('endless-menu-label').textContent=availableThemes().length+' / 5 threat pools · Survive';
 }
-let researchTab='Defense';
-const researchGroups={Defense:['planet','shield'],Weapons:['damage','cooling'],Technology:['arsenal','selection']};
+let researchTab='Cannon';
+const researchGroups={"Cannon":["damage","cooling","precision","rapid","projectile","critical","core"],"Support":["missile","turret","mortar","slow","freeze","laser","repel","plasma"],"Defense":["planet","shield","shieldEfficiency","nanobot","emergency"],"Environment":["thermal","insulation","gravity","quantum"],"Advanced":["arsenal","selection","reroll","weaponChoice","collector","extraReroll"]};
 function researchCurrent(u,level){
   if(u.key==='planet')return 'Starting max HP: '+(10+level)+(level<u.max?' → '+(11+level):'');
   if(u.key==='damage')return 'Damage bonus: +'+(level*5)+'%'+(level<u.max?' → +'+((level+1)*5)+'%':'');
   if(u.key==='cooling')return 'Reload reduction: '+(level*3)+'%'+(level<u.max?' → '+((level+1)*3)+'%':'');
+  if(u.step)return '+'+(level*u.step)+u.unit+(level<u.max?' → '+((level+1)*u.step)+u.unit:'');
   return level?'Unlocked':'Not unlocked';
 }
 
@@ -1664,7 +1691,7 @@ let upgradeOffers=[], investments={}, randomWaveKinds=[];
 let waveSpawnGaps=new Map(), waveGroupX=null;
 function baseCooldown(kind) {
   if(kind==='plasma')return (tech.plasmaSpeed?4:5)*gameTempo;
-  if(kind==='nano')return (tech.nanoSpeed?15:20)*gameTempo;
+  if(kind==='nano')return (tech.nanoSpeed?15:20)*gameTempo*(1-.04*researchLevel('nanobot'));
   if(kind==='mortar')return specialCooldown.mortar*(tech.mortarSpeed?.8:1);
   if(kind==='laser')return specialCooldown.laser/(tech.laserSpeed?1.2:1);
   if(kind==='repel')return specialCooldown.repel*(tech.repelSpeed?.8:1);
@@ -1676,7 +1703,7 @@ function laserRange(){return tech.laserRange?.5:1/3;}
 function pulseRange(){return tech.repelRange?.5:1/3;}
 const shieldRecharge = 30*gameTempo; // legacy save migration
 function shieldCapacity(){return tech.shieldCapacity;}
-function shieldInterval(){return (30-5*tech.shieldSpeed)*gameTempo;}
+function shieldInterval(){return (30-5*tech.shieldSpeed)*gameTempo*(1-.03*researchLevel('shieldEfficiency'));}
 function shieldCharges(){return tech.forceField?Math.max(0,shieldCapacity()-tech.shieldDue.length):0;}
 function rechargeShield(){
   while(tech.shieldDue.length&&tech.shieldDue[0]<=elapsed){
@@ -2653,7 +2680,7 @@ function drawRocket(shot){
 }
 
 function mortarRange() {
-  return height * .27;
+  return height * .27*researchBonus('mortar',.03);
 }
 
 function slowRadius() {
@@ -3326,8 +3353,16 @@ function beginWave(savedKinds=null) {
   if (isBossWave()) playSound('boss');
 }
 
-function start(kind=expedition.kind,world=expedition.world) {
-  clearCheckpoint();
+function start(kind=expedition.kind,world=expedition.world,chosen=null) {
+  const profile=loadResearchProfile();
+  if(profile.levels.arsenal&&profile.levels.weaponChoice&&chosen===null){
+    const dialog=document.getElementById('starting-weapon-dialog'),list=document.getElementById('starting-weapon-options');list.replaceChildren();
+    const pool=['rocket','turret','mortar','slow','laser','freeze','repel','plasma'];
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    for(const key of pool.slice(0,3)){const b=document.createElement('button');b.type='button';b.textContent=weaponName(key);b.addEventListener('click',()=>{dialog.close();start(kind,world,key);});list.append(b);}
+    if(!dialog.open)dialog.showModal();return;
+  }
+  clearCheckpoint();researchRerollsUsed=0;researchEmergencyUsed=false;
   if(kind!=='legacy')expedition=makeExpedition(kind,world);
   applyExpeditionAppearance();resetModeRecord();
   researchProfile=loadResearchProfile();runResearch={...researchProfile.levels};maxPlanetHealth=10+runResearch.planet;
@@ -3359,7 +3394,7 @@ function start(kind=expedition.kind,world=expedition.world) {
   nanobotsAt = plasmaAt = null;
   cleanWaves = 0;
   aim = -Math.PI / 2;
-  applyStartingResearch();
+  applyStartingResearch(chosen);
   showPlayfield();beginWave();
 }
 
@@ -3482,12 +3517,21 @@ function showUpgrades() {
     document.getElementById(`upgrade-${kind}`).hidden = !upgrade.available();
   }
   ensureUpgradeOffers();
+  const rerollButton=document.getElementById('research-reroll'),remaining=Math.max(0,researchRerollLimit()-researchRerollsUsed);rerollButton.hidden=researchRerollLimit()===0;rerollButton.disabled=remaining===0;rerollButton.textContent='Reroll options · '+remaining+' left';
   for(const button of upgradeDialog.querySelectorAll('button[id^="upgrade-"]'))button.hidden=!upgradeOffers.includes(button.id.slice(8));
   saveCheckpoint('upgrade');
   for (const group of upgradeDialog.querySelectorAll('.upgrade-group')) group.hidden = [...group.querySelectorAll('button')].every(button=>button.hidden);
   if (!upgradeDialog.open) upgradeDialog.showModal();
 }
 
+function rerollResearchOffers(){
+ if(mode!=='upgrade'||upgradesRemaining<=0||researchRerollsUsed>=researchRerollLimit())return false;
+ const previous=upgradeOffers.slice();let next=previous;
+ for(let i=0;i<16;i++){const attempt=rollUpgradeOffers();if(attempt.some(k=>!previous.includes(k))){next=attempt;break;}}
+ if(next===previous)return false;
+ researchRerollsUsed++;upgradeOffers=next;saveCheckpoint('upgrade');showUpgrades();return true;
+}
+document.getElementById('research-reroll').addEventListener('click',()=>{if(!rerollResearchOffers())document.getElementById('research-reroll').textContent='No different options available';});
 function chooseUpgrade(kind) {
   if (mode !== 'upgrade' || upgradesRemaining <= 0 || !upgradeOffers.includes(kind) || (kind === 'repair' && health === maxPlanetHealth)) return;
   if (!Object.hasOwn(supportUpgrades,kind) && !['speed','main','repair','rocket','turret'].includes(kind)) return;
@@ -3862,7 +3906,7 @@ function splitAsteroid(item) {
   }));
 }
 
-function mainReload() { const anomaly=activeAnomaly();const cold=coldFrontActive();return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor()*(cold?coldReloadMultiplier:1)*(anomaly==='inferno'?1+mainHeat*.40:1); }
+function mainReload() { const anomaly=activeAnomaly();const cold=coldFrontActive();return (.075 + .085 * .82 ** reloadLevel)*researchCooldownFactor()/researchBonus('rapid',.02)*(cold?coldReloadMultiplier():1)*(anomaly==='inferno'?1+mainHeat*.40:1); }
 
 function fire(frameTime = 0) {
   if (elapsed < nextShot || (activeAnomaly()==='inferno'&&mainOverheated)) return;
@@ -3870,7 +3914,7 @@ function fire(frameTime = 0) {
   const due = nextShot >= elapsed - frameTime - 1e-8 ? nextShot : elapsed;
   nextShot = due + mainReload();
   registerMainVolley();
-  const speed = Math.max(unit * 1.75, height * 1.65);
+  const speed = Math.max(unit * 1.75, height * 1.65)*researchBonus('projectile',.05);
   for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
     const side = barrel * gunScale();
     const angle = mainBarrelAngle(spread);
@@ -3882,7 +3926,7 @@ function fire(frameTime = 0) {
       vx: dx * speed,
       vy: dy * speed,
       kind: 'main',
-      damage: shotDamage,
+      damage: shotDamage*(researchLevel('critical')>0&&Math.random()<.02*researchLevel('critical')?2:1),
       piercing,
       piercesRemaining: piercing ? 1 : 0
     });
@@ -4171,8 +4215,9 @@ function advanceBodyMotion(item,dt,startTime,slowFactor,weather=weatherAt(startT
   const speed=weatherSpeed(item,weather),gravityShift=weather.id==='distortion';
   if(gravityShift&&!item.anchor){
     const field=gravityFieldAt(weather),dx=field.x-item.x,dy=field.y-item.y,d=Math.hypot(dx,dy);
-    const pull=d<field.r&&d>1?dx/d*width*.20*(1-d/field.r):0;
-    const sway=Math.sin((startTime+dt)*.9+item.twist)*width*.065;
+    const stabilization=1-.04*researchLevel('gravity');
+    const pull=d<field.r&&d>1?dx/d*width*.20*(1-d/field.r)*stabilization:0;
+    const sway=Math.sin((startTime+dt)*.9+item.twist)*width*.065*stabilization;
     if(item.kind==='zigzag')item.lane=Math.max(.12,Math.min(.88,item.lane+pull/width*dt*.55*slowFactor));
     else item.vx=Math.max(-width*.28,Math.min(width*.28,item.vx+(sway+pull)*dt*slowFactor));
   }
@@ -4279,13 +4324,16 @@ function saveRecord() {
 function readCheckpoint() {
   try {
     const saved = JSON.parse(localStorage.getItem(checkpointKey));
-    if (![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
+    if (![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21].includes(saved?.version) || !['next', 'upgrade', 'victory'].includes(saved.phase)) return null;
     if(saved.expedition!==undefined&&!validExpedition(saved.expedition))return null;
     saved.expedition=saved.expedition||{...legacyExpedition};
     if(saved.expedition.kind==='campaign'&&saved.wave>15)return null;
     if(saved.version<=19){saved.mission=zeroMission();saved.missionTimeBase=null;}
     if(!validMission(saved.mission)||!(saved.missionTimeBase===null||(Number.isSafeInteger(saved.missionTimeBase)&&saved.missionTimeBase>=0)))return null;
     if(saved.version<=18){saved.runResearch=emptyResearch();saved.researchRunId=null;}
+    saved.runResearch=migrateResearchLevels(saved.runResearch);
+    if(saved.version<=20){saved.researchRerollsUsed=0;saved.researchEmergencyUsed=false;}
+    if(!Number.isInteger(saved.researchRerollsUsed)||saved.researchRerollsUsed<0||saved.researchRerollsUsed>(saved.runResearch?.reroll||0)+(saved.runResearch?.extraReroll||0)||typeof saved.researchEmergencyUsed!=='boolean')return null;
     if(!validResearch(saved.runResearch)||!(saved.researchRunId===null||typeof saved.researchRunId==='string'))return null;
     if (saved.version === 1) {
       if (!Number.isFinite(saved.health) || saved.health < 1 || saved.health > 5) return null;
@@ -4348,7 +4396,7 @@ function readCheckpoint() {
     if(saved.version===17)saved.version=18;
     if(saved.version===18)saved.version=19;
     if(saved.version===19)saved.version=20;
-    const interval=(30-5*saved.tech.shieldSpeed)*gameTempo;
+    const interval=(30-5*saved.tech.shieldSpeed)*gameTempo*(1-.03*saved.runResearch.shieldEfficiency);
     if(saved.tech.shieldCycleDuration<interval*.5-1e-8||saved.tech.shieldCycleDuration>interval+1e-8)return null;
     if(saved.waveKinds!==null&&!validWavePlan(saved.wave,saved.waveKinds,saved.expedition))return null;
     if (typeof saved.rocketBurn !== 'boolean' || (saved.rocketBurn && saved.nextRocketAt===null)) return null;
@@ -4366,7 +4414,7 @@ function readCheckpoint() {
         saved.turrets.length > turretPositions.length || !saved.turrets.every(value => typeof value === 'boolean') ||
         ![saved.nextRocketAt, saved.mortarAt, saved.slowAt, saved.laserAt, saved.laser2At, saved.freezeAt, saved.repelAt].every(value => value === null || Number.isFinite(value))) return null;
     if(saved.phase==='victory'&&saved.wave<runLimit(saved.expedition))saved.phase='upgrade';
-    return saved;
+    saved.version=21;return saved;
   } catch (error) {
     return null;
   }
@@ -4374,7 +4422,7 @@ function readCheckpoint() {
 
 function saveCheckpoint(phase) {
   const saved = {
-    version: 20, expedition:{...expedition}, mission:missionSnapshot(), missionTimeBase, runResearch, researchRunId, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
+    version: 21, researchRerollsUsed,researchEmergencyUsed,expedition:{...expedition}, mission:missionSnapshot(), missionTimeBase, runResearch, researchRunId, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
     turrets: turrets.map(()=>false),
     piercing, mortarAt, slowAt, laserAt, laser2At, freezeAt, repelAt, slowInFlight, repelPower, repelDouble, gravitySynergy, plasmaAt, nanobotsAt, cleanWaves, waveTookDamage
@@ -4401,7 +4449,7 @@ function resumeCheckpoint() {
   const saved = readCheckpoint();
   if (!saved) return;
   expedition=saved.expedition;applyExpeditionAppearance();resetModeRecord();
-  runResearch={...saved.runResearch};maxPlanetHealth=10+runResearch.planet;
+  runResearch={...saved.runResearch};maxPlanetHealth=10+runResearch.planet;researchRerollsUsed=saved.researchRerollsUsed;researchEmergencyUsed=saved.researchEmergencyUsed;
   researchProfile=loadResearchProfile();researchRunId=saved.researchRunId;
   if(!researchRunId)newResearchRun(saved.phase==='next'?saved.wave-1:saved.wave);
   ({
@@ -4494,7 +4542,7 @@ function damageAsteroid(item, damage, fragments, source='environment',coreHit=fa
     return;
   }
   if(item.hit || item.anchor?.hit) return;
-  if(['main','turret','rocket','mortar','slow','laser','freeze','repel','plasma'].includes(source))damage*=researchDamageFactor();
+  if(['main','turret','rocket','mortar','slow','laser','freeze','repel','plasma'].includes(source))damage*=researchDamageFactor(source);
   if(source!=='shieldImpact'&&tech.freezeFragile && item.frozenUntil>elapsed)damage*=1.25;
   if(item.kind==='adaptive'&&source!=='environment'&&damage>0){
     const previous=item.resistance[source]||0;
@@ -4511,7 +4559,7 @@ function damageAsteroid(item, damage, fragments, source='environment',coreHit=fa
     if(damage<=0){item.flash=.085;burst(item.x,item.y,'121,201,255',item.size,5);playSound('armor');return;}
   }
   if(item.weatherIce>0&&damage>0&&source!=='shieldImpact'){const absorbed=Math.min(damage,item.weatherIce);item.weatherIce=combatHP(item.weatherIce-absorbed);damage=combatHP(damage-absorbed);if(item.weatherIce<=0){burst(item.x,item.y,'157,225,255',item.size,6);markImpact(item.x,item.y,'#a9eaff','Ice broken');}}
-  if(item.evolution){if(coreHit&&item.bossPhase===3)damage*=1.5;if(source!=='shieldImpact'&&item.evolution==='cryos')damage=absorbIceArmor(item,damage,fragments);}
+  if(item.evolution){if(coreHit&&item.bossPhase===3)damage*=1.5*researchBonus('core',.10);if(source!=='shieldImpact'&&item.evolution==='cryos')damage=absorbIceArmor(item,damage,fragments);}
   item.health = combatHP(item.health - damage);
   if(item.evolution&&item.health>0)evolveBossPhase(item,fragments);
   if (item.regeneratingBoss && !item.evolution && item.health > 0) {
@@ -4566,7 +4614,7 @@ function updateBurning(fragments) {
 }
 
 function explodeRocket(target, fragments, shot, direct = null) {
-  const radius = Math.max(36, unit * .12) * (rocketBlastBoost ? 1.25 : 1);
+  const radius = Math.max(36, unit * .12) * (rocketBlastBoost ? 1.25 : 1)*researchBonus('missile',.05);
   burst(target.x, target.y, '255,194,114', radius / 2.15, 26);
   for (const item of asteroids) {
     if(!enemyHasEntered(item)||item.hit||item.anchor?.hit)continue;
@@ -4796,7 +4844,7 @@ function emitRepelPulse(weak, fragments) {
     const body=item.anchor||item;
     if(!pushed.has(body)){
       pushed.add(body);
-      const distance=height*(repelPower?.25:.15)*(body.kind==='boss'?.5:1)*(weak?.5:1);
+      const distance=height*(repelPower?.25:.15)*(body.kind==='boss'?.5:1)*(weak?.5:1)*researchBonus('repel',.05);
       pushEnemy(body,distance);
       if(gravitySynergy)body.pulseSlowUntil=Math.max(body.pulseSlowUntil||0,elapsed+3*gameTempo);
     }
@@ -4817,7 +4865,7 @@ function updateSpecialWeapons(fragments) {
   if (slowShot && elapsed >= slowShot.until) {
     const {x, y} = slowShot;
     slowShot = null;
-    slowField = {x, y, until: elapsed + (tech.slowDuration?6:4)*gameTempo, pushed: new Set(), damageAt:new Map()};
+    slowField = {x, y, until: elapsed + (tech.slowDuration?6:4)*gameTempo*researchBonus('slow',.05), pushed: new Set(), damageAt:new Map()};
     burst(x, y, '126,207,255', 22, 16);
   }
   if (slowField) {
@@ -4877,7 +4925,7 @@ function firstImpact(shot,dt,from=0){
 }
 
 function plasmaReach(){return tech.plasmaRange ? .75 : .5;}
-function plasmaJumpRadius(){return Math.max(55,unit*.25)*(tech.plasmaConductive?1.5:1);}
+function plasmaJumpRadius(){return Math.max(55,unit*.25)*(tech.plasmaConductive?1.5:1)*researchBonus('plasma',.05);}
 function electricVisible(item){
   return enemyHasEntered(item)&&!item.hit&&!item.anchor?.hit&&item.y+item.size>0&&item.y-item.size<height&&item.x+item.size>0&&item.x-item.size<width;
 }
@@ -4978,7 +5026,7 @@ function hitWithShot(shot,dt,fragments){
         body.y-=shift;body.stepY=(body.stepY||0)-shift;
         for(const orbiter of body.shields||[]){if(!orbiter.hit){orbiter.y-=shift;orbiter.stepY=(orbiter.stepY||0)-shift;}}
       }
-      freezeEnemy(item,(tech.freezeDuration?5:3)*gameTempo);
+      freezeEnemy(item,(tech.freezeDuration?5:3)*gameTempo*researchBonus('freeze',.04));
     }
     return;
   }
@@ -5179,6 +5227,9 @@ function update(dt) {
     planetHitUntil = elapsed + impactDuration;
     integrity.classList.toggle('is-hit', true);
     health = Math.max(0, health - damage);
+    if(health===0&&researchLevel('emergency')&&!researchEmergencyUsed&&!(major&&expedition.kind!=='endless'&&wave===15)){
+      researchEmergencyUsed=true;health=1;markImpact(item.x,surface,'#a9eaff','Emergency Systems');burst(item.x,surface,'157,225,255',item.size,12);
+    }
     if (health === 0) {
       setMode('finished');
       break;
@@ -5293,7 +5344,7 @@ storeDialog.addEventListener('close',cancelTestPack);
 storeDialog.addEventListener('cancel',()=>cancelTestPack());
 function openResearch(){
   if(mode!=='ready')return;
-  researchTab='Defense';document.getElementById('research-feedback').textContent='';renderResearch();researchDialog.showModal();
+  researchTab='Cannon';document.getElementById('research-feedback').textContent='';renderResearch();researchDialog.showModal();
 }
 document.getElementById('research-open').addEventListener('click',openResearch);
 for(const tab of document.querySelectorAll('[data-research-tab]'))tab.addEventListener('click',()=>{researchTab=tab.dataset.researchTab;renderResearch();});
