@@ -1290,7 +1290,7 @@ function newResearchRun(cleared=0){
 }
 function waveStardust(n,perfect,bossDefeated){
   const tier=Math.min(6,Math.floor((n-1)/5));
-  return 2+tier+(perfect?1:0)+(n%5===0&&bossDefeated?10+5*tier:0)+(n===runLimit()?50:0);
+  return 3+tier+(perfect?1:0)+(n%5===0&&bossDefeated?10+5*tier:0)+(n===runLimit()?50:0);
 }
 function awardStardust(n,perfect,bossDefeated){
   const p=loadResearchProfile(),run=p.run;
@@ -4446,7 +4446,7 @@ function projectAsteroid(item,travel){
         const weather=weatherAt(at+1e-8,world);
         const span=Math.min(stop-at,Math.max(1e-8,weather.remaining*gameTempo));
         const dynamic=weather.id==='distortion'||!!slowField||!!movingSlow||
-          (body.kind!=='zigzag'&&(body.x+body.vx*span<body.size||body.x+body.vx*span>width-body.size));
+          (body.kind!=='zigzag'&&(body.x+body.vx*span*weatherSpeed(body,weather)<body.size||body.x+body.vx*span*weatherSpeed(body,weather)>width-body.size));
         if(dynamic){
           const steps=Math.max(1,Math.min(120,Math.ceil(span/(gameTempo/60)))),step=span/steps;
           for(let i=0;i<steps;i++){const t=at+i*step;advanceBodyMotion(body,step,t,movementSlowFactor(body,t,movingSlow),weatherAt(t+1e-8,world));}
