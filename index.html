@@ -2610,7 +2610,7 @@ function drawMagneticLinks(){
   ctx.save();ctx.strokeStyle='#63f4dd88';ctx.lineWidth=1.2;ctx.setLineDash([4,5]);
   for(const item of asteroids){
     const magnet=item.magneticTarget;
-    if(!magnet?.magneticBoss||magnet.hit||magnet.frozenUntil>elapsed||item.hit||item.frozenUntil>elapsed||item.repelUntil>elapsed)continue;
+    if(!magnet?.magneticBoss||magnet.hit||empActive(magnet)||magnet.frozenUntil>elapsed||item.hit||item.frozenUntil>elapsed||item.repelUntil>elapsed)continue;
     ctx.beginPath();ctx.moveTo(item.x,item.y);ctx.lineTo(magnet.x,magnet.y);ctx.stroke();
   }
   ctx.restore();
@@ -4548,7 +4548,7 @@ function enemyTempo() { return 1; }
 function advanceBodyMotion(item,dt,startTime,slowFactor,weather=weatherAt(startTime)){
   // Shared motion for actual flight and support-weapon trajectory prediction.
   if(slowFactor<=0)return;
-  const speed=weatherSpeed(item,weather)*(item.kind==='mimic'&&mimicMode(item,startTime)==='swift'?1.18:1),gravityShift=weather.id==='distortion';
+  const speed=weatherSpeed(item,weather)*(item.kind==='mimic'&&!empActive(item,startTime)&&mimicMode(item,startTime)==='swift'?1.18:1),gravityShift=weather.id==='distortion';
   if(gravityShift&&!item.anchor){
     const field=gravityFieldAt(weather),dx=field.x-item.x,dy=field.y-item.y,d=Math.hypot(dx,dy);
     const stabilization=1-.04*researchLevel('gravity');
@@ -4595,7 +4595,7 @@ function projectAsteroid(item,travel){
     const next=orbitPosition({...core,size:item.anchor.size},item.orbitAngle+(travel-frozen)*1.65*factor*enemyTempo()*weatherSpeed(item,weatherAt(elapsed+frozen)));
     return {...next,speed:travel>0?(next.y-item.y)/travel:0};
   }
-  if(item.magneticVX!=null&&frozen===0&&!(item.repelUntil>elapsed)&&item.freezeAfterRepel==null){
+  if(item.magneticVX!=null&&frozen===0&&!gravityWells.length&&!(item.repelUntil>elapsed)&&item.freezeAfterRepel==null){
     return {x:item.x+item.magneticVX*travel,y:item.y+item.magneticVY*travel,speed:item.magneticVY};
   }
   const body={...item};
@@ -4603,7 +4603,7 @@ function projectAsteroid(item,travel){
   let time=elapsed+frozen;
   const freezeAt=item.freezeAfterRepel;
   // Split at known status expirations so the estimate does not keep an expired slow or push.
-  const stops=[item.pulseSlowUntil,item.electricSlowUntil,slowField?.until,slowShot?.until,freezeAt,freezeAt==null?null:freezeAt+gameTempo,end].filter(t=>Number.isFinite(t)&&t>time&&t<=end).sort((a,b)=>a-b);
+  const stops=[item.pulseSlowUntil,item.electricSlowUntil,item.empUntil,slowField?.until,slowShot?.until,...gravityWells.map(w=>w.until),freezeAt,freezeAt==null?null:freezeAt+gameTempo,end].filter(t=>Number.isFinite(t)&&t>time&&t<=end).sort((a,b)=>a-b);
   for(const stop of stops){
     if(stop<=time)continue;
     const pendingFreeze=freezeAt!=null&&time>=freezeAt&&time<freezeAt+gameTempo;
@@ -4703,6 +4703,8 @@ function readCheckpoint() {
     const defaults=defaultTech();
     if(saved.version<=21){saved.advancedDue=emptyAdvancedDue();if(saved.tech){for(const k of Object.keys(defaults))if(k.includes('_')||advancedSynergies.some(x=>x[0]===k))saved.tech[k]=defaults[k];}}
     if(!saved.advancedDue||!advancedKeys.every(k=>saved.advancedDue[k]===null||Number.isFinite(saved.advancedDue[k])))return null;
+    if(saved.tech&&advancedWeapons.some(w=>w.ups.some(([k,,,max])=>!Number.isInteger(saved.tech[w.key+'_'+k])||saved.tech[w.key+'_'+k]<0||saved.tech[w.key+'_'+k]>max)))return null;
+    if(saved.tech&&advancedSynergies.some(([key])=>![0,1].includes(saved.tech[key])))return null;
     if(saved.version<=17&&saved.tech){for(const k of ['plasmaRange','plasmaDual','plasmaParalyze','plasmaConductive'])saved.tech[k]=false;}
     if(saved.version<=16&&saved.tech){for(const k of ['shieldCapacity','shieldSpeed','shieldEmergency','shieldOverload','shieldReinforced','shieldCycleDuration'])saved.tech[k]=defaults[k];}
     if(saved.version<=11 && saved.tech)for(const key of ["synElectromagnetic","synFirestorm","synCryoPulse","synIonWeapons","synShockwave","synEnergyShield"])saved.tech[key]=false;
@@ -4867,7 +4869,7 @@ function weaponJam(x,y,seconds=1.15){
 function mirrorActive(item,at=elapsed){return item.kind==='mirror'&&!empActive(item,at)&&!(item.frozenUntil>at)&&((Math.max(0,at-(item.beyondBorn??at))/gameTempo)%4)>=2.8;}
 function mimicMode(item,at=elapsed){return Math.floor(Math.max(0,at-(item.beyondBorn??at))/(2.5*gameTempo))%2?'swift':'armored';}
 function beyondVeiled(item){
- if(item.revealUntil>elapsed||item.frozenUntil>elapsed)return false;
+ if(item.revealUntil>elapsed||item.frozenUntil>elapsed||empActive(item))return false;
  const w=weatherAt().id;
  if(w==='scanWindow')return false;
  if(item.kind==='phantom'||item.kind==='decoy'||item.evolution==='eclipse'&&item.bossPhase<3)return true;
@@ -4881,9 +4883,9 @@ function modifyBeyondDamage(item,damage,source,out){
  if(player&&beyondVeiled(item))item.revealUntil=elapsed+(2+researchLevel('scanner')*.4)*gameTempo;
  if(!player)return damage;
  if(source==='main'&&mirrorActive(item)){burst(item.x,item.y,'190,230,255',item.size,6);combatEvent('muzzle',item.x,item.y+item.size*.4,item.size*.8,'#d0edff',.18,Math.PI*.35);markImpact(item.x,item.y,'#d0edff','Reflected');return 0;}
- if(item.kind==='mimic'&&mimicMode(item)==='armored')damage*=.78;
- if(item.kind==='linked'){
-   const partner=nearbyBeyond(item,x=>x.kind==='linked',unit*.24);
+ if(item.kind==='mimic'&&!empActive(item)&&mimicMode(item)==='armored')damage*=.78;
+ if(item.kind==='linked'&&!empActive(item)){
+   const partner=nearbyBeyond(item,x=>x.kind==='linked'&&!empActive(x),unit*.24);
    if(partner){const shared=damage*.25;damage-=shared;damageAsteroid(partner,shared,out,'linkTransfer');}
  }
  if(!empActive(item)&&(weatherAt().id==='network'||item.evolution==='origin'&&item.bossPhase===2)){
@@ -5338,7 +5340,7 @@ function pushEnemy(item, distance, duration = repelDuration) {
   const velocity = distance/duration;
   // A weak field push must never cancel a stronger pulse already in progress.
   if (item.repelUntil > elapsed && item.repelVelocity >= velocity) return;
-  item.repelUntil = elapsed + duration;
+  item.repelUntil = elapsed + duration;item.railRepelUntil=elapsed+2*gameTempo;
   item.repelVelocity = velocity;
 }
 
@@ -5378,7 +5380,7 @@ function advancedDamageModifier(item,damage,source){
  if(source==='laser'&&tech['syn-acid-laser']&&item.acidUntil>elapsed)damage+=.5;
  if(source==='plasma'&&tech['syn-emp-plasma']&&empActive(item))damage*=1.3;
  if(source==='rail'){
-   if(tech['syn-rail-pulse']&&item.repelUntil>elapsed)damage*=1.25;
+   if(tech['syn-rail-pulse']&&item.railRepelUntil>elapsed)damage*=1.25;
    if(tech['syn-scan-rail']&&item.scanUntil>elapsed)damage*=1.25;
    if(advancedLevel('rail','armor')&&(item.kind==='boss'||['armored','metal','shieldRock','mirror'].includes(item.kind)))damage*=1.3;
  }
@@ -5386,7 +5388,7 @@ function advancedDamageModifier(item,damage,source){
  return damage;
 }
 function advancedTarget(key){
- const pool=asteroids.filter(x=>advancedLive(x)&&!phaseActive(x)&&!bossShielded(x)&&x.kind!=='decoy');
+ const pool=asteroids.filter(x=>advancedLive(x)&&x.kind!=='decoy'&&(key==='emp'||!phaseActive(x)&&!bossShielded(x)));
  if(!pool.length)return null;
  if(key==='rail')return pool.reduce((a,b)=>{const score=x=>(x.kind==='boss'?10000:['armored','metal','shieldRock','mirror'].includes(x.kind)?1000:0)+x.y+x.size;return score(b)>score(a)?b:a;});
  const radius=unit*(key==='graviton'?.29:key==='emp'?.29:.19);
@@ -5402,7 +5404,7 @@ function fireRail(out,strength=1){
  advancedBeams.push({x,y,x2:x+ux*end,y2:y+uy*end,until:elapsed+.18*gameTempo,color:'#9bdfff'});playSound('laser');return true;
 }
 function applyAcid(item,seconds=advancedLevel('acid','duration')?7:5){
- if(!advancedLive(item)||bossShielded(item)||phaseActive(item))return;
+ if(!advancedLive(item)||bossShielded(item)||phaseActive(item)||((item.personalShield||0)>0&&!empActive(item)))return;
  if(!(item.acidUntil>elapsed))item.acidTick=elapsed+gameTempo;
  item.acidUntil=Math.max(item.acidUntil||0,elapsed+seconds*gameTempo);
 }
@@ -5410,7 +5412,7 @@ function advancedArea(x,y,r){return asteroids.filter(a=>advancedLive(a)&&Math.hy
 function acidBurst(x,y,out){
  const radius=unit*.19*(advancedLevel('acid','range')?1.3:1);
  combatEvent('blast',x,y,radius,'#a9ef78',.4);
- for(const a of advancedArea(x,y,radius)){applyAcid(a);damageAsteroid(a,.5,out,'acid');}
+ for(const a of advancedArea(x,y,radius)){damageAsteroid(a,.5,out,'acid');if(!a.hit)applyAcid(a);}
 }
 function empBurst(x,y,out,strength=1){
  const radius=unit*.29*(advancedLevel('emp','range')?1.3:1);
@@ -5418,7 +5420,7 @@ function empBurst(x,y,out,strength=1){
  for(const a of advancedArea(x,y,radius)){
    const seconds=(a.kind==='boss'?2:4)*(advancedLevel('emp','duration')?1.5:1)*strength;
    a.empUntil=Math.max(a.empUntil||0,elapsed+seconds*gameTempo);
-   a.magneticTarget=null;a.magneticVX=a.magneticVY=null;
+   a.magneticTarget=null;a.magneticVX=a.magneticVY=null;a.parasiteHost=null;
    damageAsteroid(a,(.5+.25*advancedLevel('emp','power'))*strength,out,'emp');
  }
 }
@@ -5426,14 +5428,14 @@ function scanBurst(out){
  combatEvent('blast',gunX,gunY,Math.hypot(width,height),'#86f1df',.45);
  for(const a of asteroids){if(!advancedLive(a))continue;
    if(a.kind==='decoy'){a.hit=true;continue;}
-   a.revealUntil=Math.max(a.revealUntil||0,elapsed+(advancedLevel('scan','duration')?7:5)*gameTempo);
-   a.scanUntil=a.revealUntil;
+   a.scanUntil=elapsed+(advancedLevel('scan','duration')?7:5)*gameTempo;
+   a.revealUntil=Math.max(a.revealUntil||0,a.scanUntil);
    damageAsteroid(a,.2+.2*advancedLevel('scan','power'),out,'scan');
  }
 }
 function createGravityWells(target){
  const binary=advancedLevel('graviton','binary'),r=unit*.29*(advancedLevel('graviton','range')?1.3:1)*(binary?.72:1);
- const y=Math.min(target.y,height*.57),x=target.x;
+ const y=Math.min(target.y,groundAt(target.x)-height*.12),x=target.x;
  for(const offset of binary?[-r*.72,r*.72]:[0])gravityWells.push({x:Math.max(r*.3,Math.min(width-r*.3,x+offset)),y:Math.max(height*.14,y),radius:r,until:elapsed+(advancedLevel('graviton','duration')?6:4)*gameTempo,next:elapsed+gameTempo});
 }
 function applyGravityMotion(item,dt,at,factor){
@@ -5443,6 +5445,7 @@ function applyGravityMotion(item,dt,at,factor){
    const pull=height*.36*(advancedLevel('graviton','pull')?1.3:1)*(item.kind==='boss'?.27:1)*Math.min(1,d/Math.max(1,w.radius*.32));
    vx+=dx/d*pull;vy+=dy/d*pull;
  }
+ if(Math.abs(vx)+Math.abs(vy)<1e-8)return;
  const scale=dt*factor;
  const dx=Math.max(-width*.65,Math.min(width*.65,vx))*scale,dy=Math.max(-height*.55,Math.min(height*.35,vy))*scale;
  if(item.kind==='zigzag')item.lane=Math.max(.08,Math.min(.92,item.lane+dx/width));
@@ -5546,13 +5549,13 @@ function impactMortar(target,fragments,strength){
 // A piercing shot ignores the first penetrated body's identity for its remaining flight.
 // Do not delay the next collision until the exit: overlapping enemies must still be hit.
 function piercingBlocked(item){
-  return item.kind==='boss'||item.kind==='orbiter'||!!item.anchor||!!bossShielded(item)||(item.personalShield||0)>0||mirrorActive(item);
+  return item.kind==='boss'||item.kind==='orbiter'||!!item.anchor||!!bossShielded(item)||((item.personalShield||0)>0&&!empActive(item))||mirrorActive(item);
 }
 function firstImpact(shot,dt,from=0){
   let target=null,earliest=Infinity;
   for(const item of asteroids){
     if(!enemyHasEntered(item)||item.hit||item.anchor?.hit||phaseActive(item)||item===shot.phasedThrough||item===shot.piercedThrough)continue;
-    const radius=bossShielded(item)?item.size*1.49:(item.personalShield||0)>0?item.size*1.3:undefined;
+    const radius=bossShielded(item)?item.size*1.49:(item.personalShield||0)>0&&!empActive(item)?item.size*1.3:undefined;
     const time=impactTime(shot,item,dt,radius,from);
     if(time>=earliest)continue;
     target=item;earliest=time;
