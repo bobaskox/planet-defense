@@ -1299,6 +1299,7 @@ function applyExpeditionAppearance(){
 function launchExpedition(kind,world='terra'){
  if(mode!=='ready'||!window.Phaser||typeof PlanetRenderer!=='function')return;
  if(kind==='campaign'&&!worldUnlocked(world))return;
+ if(navigator.locks && !releaseSaveLock)return withSaveAccess(()=>launchExpedition(kind,world));
  if(readCheckpoint()&&!confirm('Start a new run? Your current checkpoint will be replaced. Research, Stardust and campaign progress are kept.'))return;
  const map=document.getElementById('campaign-map');if(map.open)map.close();
  activateAudio();start(kind,world);
@@ -1344,6 +1345,57 @@ const vibrationKey = 'obrona-planety-wibracje';
 const audioKey = 'obrona-planety-dzwiek';
 const checkpointKey = 'obrona-planety-zapis-fali';
 const researchKey='planet-defense-research-v1';
+const saveTabId = globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+let releaseSaveLock = null;
+let runOpen = false;
+
+// Keep the mission and its reward ledger under the same writer, including while paused.
+function withSaveAccess(action) {
+  if (releaseSaveLock || !navigator.locks) return action();
+  return navigator.locks.request('planet-defense:active-save', {ifAvailable:true}, async lock => {
+    if (!lock) {
+      alert('Planet Defense is active in another tab. Return to the main menu there or close that tab, then try again.');
+      return;
+    }
+    const held = new Promise(resolve => { releaseSaveLock = resolve; });
+    try {
+      action();
+      if (runOpen || document.getElementById('starting-weapon-dialog').open) await held;
+    } finally {
+      releaseSaveLock = null;
+    }
+  });
+}
+function leaveSaveSession() {
+  runOpen = false;
+  const release = releaseSaveLock;
+  releaseSaveLock = null;
+  if (release) release();
+}
+function currentSaveSession() {
+  if (!runOpen) return false;
+  const run = loadResearchProfile().run;
+  if (!run || (run.id === researchRunId && run.tab === saveTabId)) return true;
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+  showMainMenu();
+  alert('This mission was opened in another tab. Continue from the main menu to use the latest checkpoint.');
+  return false;
+}
+window.addEventListener('storage', event => {
+  if (event.key === researchKey && runOpen) currentSaveSession();
+  if (mode === 'ready' && (event.key === checkpointKey || event.key === researchKey)) {
+    researchProfile = loadResearchProfile();
+    refreshResearchBalance();
+    offerCheckpoint();
+  }
+});
+window.addEventListener('pagehide', leaveSaveSession);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close();
+    showMainMenu();
+  }
+});
 const researchCatalog=[{"key":"planet","name":"Planet Reinforcement","max":5,"cost":[25,50,90,180,350],"desc":"+1 maximum planet HP per level."},{"key":"damage","name":"Weapon Engineering","max":5,"cost":[30,55,100,190,360],"desc":"+5% weapon damage per level."},{"key":"cooling","name":"Advanced Cooling","max":5,"cost":[30,55,100,190,360],"desc":"3% shorter weapon reloads per level."},{"key":"shield","name":"Shield Technology","max":1,"cost":[170],"desc":"Start each run with Force Field."},{"key":"arsenal","name":"Starting Arsenal","max":1,"cost":[170],"desc":"Start each run with one random support weapon."},{"key":"selection","name":"Advanced Selection","max":1,"cost":[225],"desc":"Choose from four upgrades instead of three."},{"key":"precision","name":"Precision Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Main cannon damage.","step":4,"unit":"% damage"},{"key":"rapid","name":"Rapid Mechanism","max":5,"cost":[40,80,150,260,420],"desc":"Main cannon fire rate.","step":2,"unit":"% fire rate","requires":{"precision":2}},{"key":"projectile","name":"Projectile Accelerator","max":5,"cost":[40,80,150,260,420],"desc":"Main cannon projectile speed.","step":5,"unit":"% speed","requires":{"precision":2}},{"key":"critical","name":"Critical Targeting","max":5,"cost":[80,150,280,450,700],"desc":"Main cannon chance to deal double damage.","step":2,"unit":"% critical chance","requires":{"rapid":3}},{"key":"core","name":"Core Analysis","max":3,"cost":[80,150,280,450,700],"desc":"Extra damage to exposed boss cores.","step":10,"unit":"% core damage","requires":{"projectile":3},"world":"terra"},{"key":"missile","name":"Missile Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Homing Missile explosion radius.","step":5,"unit":"% radius"},{"key":"turret","name":"Turret Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Auto Turret damage.","step":4,"unit":"% damage"},{"key":"mortar","name":"Mortar Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Mortar blast range.","step":3,"unit":"% range"},{"key":"slow","name":"Field Persistence","max":5,"cost":[40,80,150,260,420],"desc":"Slow Field duration.","step":5,"unit":"% duration"},{"key":"freeze","name":"Cryogenic Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Cryo Missile freeze duration.","step":4,"unit":"% duration"},{"key":"laser","name":"Laser Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Mini Laser damage.","step":5,"unit":"% damage"},{"key":"repel","name":"Pulse Amplifier","max":5,"cost":[40,80,150,260,420],"desc":"Repulsion Pulse push distance.","step":5,"unit":"% push distance"},{"key":"plasma","name":"Conductive Networks","max":5,"cost":[40,80,150,260,420],"desc":"Electric Shock chain range.","step":5,"unit":"% chain range"},{"key":"shieldEfficiency","name":"Shield Efficiency","max":5,"cost":[40,80,150,260,420],"desc":"Shorter Force Field charge time.","step":3,"unit":"% recharge reduction","requires":{"shield":1}},{"key":"nanobot","name":"Nanobot Engineering","max":5,"cost":[40,80,150,260,420],"desc":"Shorter repair nanobot recharge.","step":4,"unit":"% recharge reduction"},{"key":"emergency","name":"Emergency Systems","max":1,"cost":[450],"desc":"Once per run, survive an otherwise lethal hit with 1 HP. Final campaign bosses excluded.","step":0,"unit":"","requires":{"planet":3},"world":"cryos"},{"key":"thermal","name":"Thermal Resistance","max":5,"cost":[40,80,150,260,420],"desc":"Less heat generated per main cannon volley.","step":4,"unit":"% less heat","world":"inferno"},{"key":"insulation","name":"Cryogenic Insulation","max":5,"cost":[40,80,150,260,420],"desc":"Reduce cannon fire-rate penalty during cold fronts by 3 percentage points.","step":3,"unit":" pp less penalty","world":"cryos"},{"key":"gravity","name":"Gravity Stabilizer","max":5,"cost":[40,80,150,260,420],"desc":"Reduce gravity surge and path-distortion strength.","step":4,"unit":"% less gravity effect","world":"titan"},{"key":"quantum","name":"Quantum Stabilizer","max":5,"cost":[40,80,150,260,420],"desc":"Reduce interference recharge penalty by 2 percentage points.","step":2,"unit":" pp less penalty","world":"nexus"},{"key":"reroll","name":"Tactical Reroll","max":1,"cost":[180],"desc":"One reroll of wave upgrade choices per run.","step":0,"unit":"","world":"terra"},{"key":"weaponChoice","name":"Weapon Selection","max":1,"cost":[300],"desc":"Choose a starting weapon from three random options.","step":0,"unit":"","requires":{"arsenal":1},"world":"inferno"},{"key":"collector","name":"Stardust Collector","max":5,"cost":[80,150,280,450,700],"desc":"Bonus Stardust from cleared waves. Fractional rewards accumulate.","step":2,"unit":"% bonus","world":"terra"},{"key":"extraReroll","name":"Advanced Reroll","max":1,"cost":[400],"desc":"One additional reroll per run.","step":0,"unit":"","requires":{"reroll":1,"selection":1},"world":"titan"},{"key":"bioAnalysis","name":"Biological Analysis","world":"verdant","desc":"Reduce healing from living asteroid abilities by 5% per level.","step":5,"unit":"% healing reduction","max":5,"cost":[80,150,280,450,700]},{"key":"empResistance","name":"EMP Hardening","world":"tempest","desc":"Reduce weapon disruption duration by 5% per level.","step":5,"unit":"% shorter disruption","max":5,"cost":[80,150,280,450,700]},{"key":"scanner","name":"Spectral Scanner","world":"eclipse","desc":"Hits reveal hidden targets for an additional 0.4 seconds per level.","step":0.4,"unit":"s reveal duration","max":5,"cost":[80,150,280,450,700]},{"key":"networkAnalysis","name":"Network Analysis","world":"origin","desc":"Reduce temporary network resistance by 3 percentage points per level.","step":3,"unit":" pp less resistance","max":5,"cost":[80,150,280,450,700]}];
 const originalResearchKeys=['planet','damage','cooling','shield','arsenal','selection'];
 function migrateResearchLevels(levels){if(!levels||typeof levels!=='object'||!originalResearchKeys.every(k=>Object.hasOwn(levels,k)))return levels;return {...emptyResearch(),...levels};}
@@ -1375,7 +1427,7 @@ function commitResearch(p){
 function newResearchRun(cleared=0){
   researchRunId=typeof crypto!=='undefined'&&typeof crypto.randomUUID==='function'?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   researchProfile=loadResearchProfile();
-  commitResearch({...researchProfile,run:{id:researchRunId,cleared,earned:0,lastAward:0}});
+  commitResearch({...researchProfile,run:{id:researchRunId,tab:saveTabId,cleared,earned:0,lastAward:0}});
   return researchRunId;
 }
 function waveStardust(n,perfect,bossDefeated){
@@ -1427,7 +1479,7 @@ function renderResearch(){
     const current=document.createElement('p');current.className='research-current';current.textContent=researchCurrent(u,level);
     detail.append(title,desc,current,levels);buy.type='button';buy.textContent=level>=u.max?'MAX':u.cost[level]+' ✦';buy.disabled=level>=u.max||researchProfile.balance<u.cost[level]||!researchAvailable(u.key,researchProfile);if(!researchAvailable(u.key,researchProfile)){buy.textContent='LOCKED';desc.textContent+=' '+researchLockReason(u.key,researchProfile);}
     buy.setAttribute('aria-label','Upgrade '+u.name+' for '+(u.cost[level]??0)+' Stardust');
-    buy.addEventListener('click',()=>{document.getElementById('research-feedback').textContent=purchaseResearch(u.key);renderResearch();});
+    buy.addEventListener('click',()=>withSaveAccess(()=>{document.getElementById('research-feedback').textContent=purchaseResearch(u.key);renderResearch();}));
     row.append(detail,buy);list.append(row);
   }
 }
@@ -1723,6 +1775,7 @@ function showPlayfield(){
   if(phaserScene&&!phaserGame.loop.running)phaserGame.loop.wake();
 }
 function showMainMenu(){
+  leaveSaveSession();
   releaseControls();
   if(phaserScene)phaserGame.loop.sleep();
   if(nativeParticles){try{nativeParticles.killAll();}catch(e){}}
@@ -2172,7 +2225,7 @@ function renderPlanetSkins(){
      const name=document.createElement('strong');name.textContent=k.name;
      const detail=document.createElement('small');detail.textContent=isPlanet?(k.stars?'Earn 3 stars on '+worldById(k.world).name:worldById(k.world).name+(k.price>0?' · Premium':' · cosmetic')):'All planets · cosmetic';
      const actions=document.createElement('div');actions.className='skin-actions';
-     const add=(label,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=disabled;b.addEventListener('click',()=>{const ok=fn();renderStore();refreshResearchBalance();storeFeedback.textContent=ok?'Saved: '+k.name:'Unable to save or insufficient Stardust.';});actions.append(b);};
+     const add=(label,fn,disabled=false)=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.disabled=disabled;b.addEventListener('click',()=>withSaveAccess(()=>{const ok=fn();renderStore();refreshResearchBalance();storeFeedback.textContent=ok?'Saved: '+k.name:'Unable to save or insufficient Stardust.';}));actions.append(b);};
      if(!owned&&k.price>0){
        const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=(k.price/100).toFixed(2)+' PLN · Test';b.disabled=pendingStorePack!==null;
        b.addEventListener('click',()=>{if(!storeDialog.open||!selectTestPack('skin_'+k.id))return;storeFeedback.textContent='';renderStore();document.getElementById('store-confirm').scrollIntoView({block:'center'});document.getElementById('store-buy').focus({preventScroll:true});});
@@ -3422,6 +3475,7 @@ function releaseControls() {
 }
 
 function setMode(next) {
+  if (next === 'finished' && !currentSaveSession()) return;
   mode = next;
   document.getElementById('pause-settings').hidden=next!=='paused';
   document.getElementById('pause-menu').hidden=next!=='paused';
@@ -3551,6 +3605,7 @@ function validWavePlan(n,kinds,c=expedition){
   return kinds.every((k,i)=>(k!=='magnetic'||(kinds[i+1]==='fragment'&&['fragment','fast'].includes(kinds[i+2])))&&(k!=='repairRock'||(kinds[i+1]==='armored'&&kinds[i+2]==='fast')));
 }
 function beginWave(savedKinds=null) {
+  if (!currentSaveSession()) return;
   trackWaveReached();manualRequests.clear();
   waveBossDefeated=false;resetBeyondState();resetAdvancedVisuals();discoveryNotice='';
   shieldVisualHits=[];
@@ -3608,6 +3663,7 @@ function beginWave(savedKinds=null) {
 }
 
 function start(kind=expedition.kind,world=expedition.world,chosen=null) {
+  if (navigator.locks && !releaseSaveLock) return withSaveAccess(() => start(kind,world,chosen));
   const profile=loadResearchProfile();
   if(kind==='campaign'&&!worldUnlocked(world,profile))return;
   if(profile.levels.arsenal&&profile.levels.weaponChoice&&chosen===null){
@@ -3617,7 +3673,7 @@ function start(kind=expedition.kind,world=expedition.world,chosen=null) {
     for(const key of pool.slice(0,3)){const b=document.createElement('button');b.type='button';b.textContent=weaponName(key);b.addEventListener('click',()=>{dialog.close();start(kind,world,key);});list.append(b);}
     if(!dialog.open)dialog.showModal();return;
   }
-  clearCheckpoint();researchRerollsUsed=0;researchEmergencyUsed=false;
+  runOpen=true;researchRerollsUsed=0;researchEmergencyUsed=false;
   if(kind!=='legacy')expedition=makeExpedition(kind,world);
   applyExpeditionAppearance();resetModeRecord();
   researchProfile=loadResearchProfile();runResearch={...researchProfile.levels};maxPlanetHealth=10+runResearch.planet;
@@ -3780,6 +3836,7 @@ function showUpgrades() {
 }
 
 function rerollResearchOffers(){
+ if (!currentSaveSession()) return false;
  if(mode!=='upgrade'||upgradesRemaining<=0||researchRerollsUsed>=researchRerollLimit())return false;
  const previous=upgradeOffers.slice();let next=previous;
  for(let i=0;i<16;i++){const attempt=rollUpgradeOffers();if(attempt.some(k=>!previous.includes(k))){next=attempt;break;}}
@@ -3788,6 +3845,7 @@ function rerollResearchOffers(){
 }
 document.getElementById('research-reroll').addEventListener('click',()=>{if(!rerollResearchOffers())document.getElementById('research-reroll').textContent='No different options available';});
 function chooseUpgrade(kind) {
+  if (!currentSaveSession()) return;
   if (mode !== 'upgrade' || upgradesRemaining <= 0 || !upgradeOffers.includes(kind) || (kind === 'repair' && health === maxPlanetHealth)) return;
   if (!Object.hasOwn(supportUpgrades,kind) && !['speed','main','repair','rocket','turret'].includes(kind)) return;
   if (kind === 'main' && mainShots >= 4) return;
@@ -4833,6 +4891,7 @@ function readCheckpoint() {
 }
 
 function saveCheckpoint(phase) {
+  if (!currentSaveSession()) return;
   const saved = {
     version: 22, advancedDue, researchRerollsUsed,researchEmergencyUsed,expedition:{...expedition}, mission:missionSnapshot(), missionTimeBase, runResearch, researchRunId, tech, upgradeOffers, investments, waveKinds:phase==='next'?randomWaveKinds.slice():null, phase, elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt,
     rocketInterval, rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
@@ -4843,6 +4902,7 @@ function saveCheckpoint(phase) {
 }
 
 function clearCheckpoint() {
+  if (!currentSaveSession()) return;
   resumeSave.hidden = true;
   try { localStorage.removeItem(checkpointKey); } catch (error) {}
 }
@@ -4858,12 +4918,19 @@ function offerCheckpoint() {
 
 function resumeCheckpoint() {
   if (mode !== 'ready') return;
+  if (navigator.locks && !releaseSaveLock) return withSaveAccess(resumeCheckpoint);
   const saved = readCheckpoint();
   if (!saved) return;
   expedition=saved.expedition;applyExpeditionAppearance();resetModeRecord();
   runResearch={...saved.runResearch};maxPlanetHealth=10+runResearch.planet;researchRerollsUsed=saved.researchRerollsUsed;researchEmergencyUsed=saved.researchEmergencyUsed;
   researchProfile=loadResearchProfile();researchRunId=saved.researchRunId;
-  if(!researchRunId)newResearchRun(saved.phase==='next'?saved.wave-1:saved.wave);
+  runOpen=true;
+  if(!researchRunId || researchProfile.run?.id!==researchRunId) {
+    // Older builds could leave a checkpoint paired with a different reward ledger.
+    newResearchRun(saved.phase==='next'?saved.wave-1:saved.wave);
+  } else {
+    commitResearch({...researchProfile,run:{...researchProfile.run,tab:saveTabId}});
+  }
   ({
     elapsed, wave, health, points, reloadLevel, mainShots, shotDamage, turretDamage, upgradesRemaining, nextRocketAt, rocketInterval,
     rocketDamage, rocketCount, rocketBlastBoost, rocketBurn, turretInterval, turretDouble,
@@ -4886,6 +4953,7 @@ function resumeCheckpoint() {
 }
 
 function finishWave() {
+  if (!currentSaveSession()) return;
   const phase = wave === runLimit() ? 'victory' : 'upgrade';
   if(phase==='victory'&&expedition.kind==='campaign'&&!waveBossDefeated){setMode('finished');return;}
   missionWaves++;if(!waveTookDamage)missionPerfect++;
@@ -6132,6 +6200,9 @@ function openResearch(){
 document.getElementById('research-open').addEventListener('click',openResearch);
 for(const tab of document.querySelectorAll('[data-research-tab]'))tab.addEventListener('click',()=>{researchTab=tab.dataset.researchTab;renderResearch();});
 document.getElementById('research-close').addEventListener('click',()=>researchDialog.close());
+document.getElementById('starting-weapon-dialog').addEventListener('close', () => {
+  if (!runOpen) leaveSaveSession();
+});
 document.getElementById('menu-new').addEventListener('click',openCampaignMap);
 document.getElementById('menu-endless').addEventListener('click',()=>launchExpedition('endless'));
 for(const tab of document.querySelectorAll('[data-system]'))tab.addEventListener('click',()=>{campaignSystem=Number(tab.dataset.system);renderCampaignMap();});

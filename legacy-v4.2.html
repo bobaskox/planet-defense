@@ -771,6 +771,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
   <p id="statistics-note">Detailed statistics are tracked from v4.1 onward. Previous best score and Stardust are retained.</p>
   <button id="statistics-close" class="secondary" type="button">Back</button>
 </dialog>
+<script src="./legacy-storage.js"></script>
 <script>
 'use strict';
 
@@ -964,11 +965,12 @@ const mainBarrels = [
   [[-8, -.15], [0, 0], [8, .15]],
   [[-11, -.20], [-4, 0], [4, 0], [11, .20]]
 ];
-const bestKey = 'obrona-planety-rekord';
+const savePrefix = legacySavePrefix('legacy-4.2');
+const bestKey = savePrefix + 'obrona-planety-rekord';
 const vibrationKey = 'obrona-planety-wibracje';
 const audioKey = 'obrona-planety-dzwiek';
-const checkpointKey = 'obrona-planety-zapis-fali';
-const researchKey='planet-defense-research-v1';
+const checkpointKey = savePrefix + 'obrona-planety-zapis-fali';
+const researchKey=savePrefix + 'planet-defense-research-v1';
 const researchCatalog=[{"key":"planet","name":"Planet Reinforcement","max":5,"cost":[25,50,90,180,350],"desc":"+1 maximum planet HP per level."},{"key":"damage","name":"Weapon Engineering","max":5,"cost":[30,55,100,190,360],"desc":"+5% weapon damage per level."},{"key":"cooling","name":"Advanced Cooling","max":5,"cost":[30,55,100,190,360],"desc":"3% shorter weapon reloads per level."},{"key":"shield","name":"Shield Technology","max":1,"cost":[170],"desc":"Start each run with Force Field."},{"key":"arsenal","name":"Starting Arsenal","max":1,"cost":[170],"desc":"Start each run with one random support weapon."},{"key":"selection","name":"Advanced Selection","max":1,"cost":[225],"desc":"Choose from four upgrades instead of three."}];
 function emptyResearch(){return Object.fromEntries(researchCatalog.map(u=>[u.key,0]));}
 function validResearch(levels){
@@ -1091,7 +1093,7 @@ let nextShot = 0;
 let firingPointer = null;
 let touchAim = null;
 let mode = 'ready';
-const testStoreKey='planet-defense-store-test-v1';
+const testStoreKey=savePrefix + 'planet-defense-store-test-v1';
 const storeCatalog=Object.freeze([{"id":"stardust_250","amount":250,"price":499,"label":"Starter Supply"},{"id":"stardust_600","amount":600,"price":999,"label":"Supply Crate"},{"id":"stardust_1500","amount":1500,"price":1999,"label":"Orbital Reserve"},{"id":"stardust_3500","amount":3500,"price":3999,"label":"Fleet Cache"}]);
 function loadTestStore(){
   try{const p=JSON.parse(localStorage.getItem(testStoreKey));if(p?.version===1&&Number.isSafeInteger(p.balance)&&p.balance>=0&&Number.isSafeInteger(p.purchases)&&p.purchases>=0)return p;}catch(e){}
@@ -1132,7 +1134,7 @@ function renderStore(){
   for(const button of document.querySelectorAll('[data-store-pack]'))button.disabled=!!pack;
   document.getElementById('store-buy').disabled=!pack;
 }
-const settingsKey='planet-defense-settings-v1';
+const settingsKey=savePrefix + 'planet-defense-settings-v1';
 const manualWeapons=["rocket","mortar","slow","freeze","repel","plasma"];
 function loadGameSettings(){
   const initial={reduced:reducedMotion,expanded:false,manual:{}};
@@ -1148,7 +1150,7 @@ function queueManualWeapon(key){
   const node=weaponIndicators[key]?.node;
   if(node&&!node.hidden&&node.classList.contains('is-ready'))manualRequests.add(key);
 }
-const statsKey='planet-defense-statistics-v1';
+const statsKey=savePrefix + 'planet-defense-statistics-v1';
 const zeroMission=()=>({kills:0,bosses:0,waves:0,perfect:0,seconds:0});
 function validMission(m){return !!m&&Object.keys(zeroMission()).every(k=>Number.isSafeInteger(m[k])&&m[k]>=0);}
 function emptyStatistics(){return {version:1,runs:0,bestWave:0,totals:zeroMission(),active:null};}
