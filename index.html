@@ -1132,13 +1132,23 @@ function updateColdVisual(dt){
   coldVisual=stepColdVisual(coldVisual,coldFrontActive(),dt/gameTempo,reducedMotion);
 }
 function anomalyLabel(anomaly=activeAnomaly()){const w=weatherAt();return anomaly==='inferno'?(mainOverheated?'OVERHEAT':'Heat '+Math.round(mainHeat*100)+'%'):w.world==='terra'?'':weatherTypes[w.id].name;}
+function weatherResearchDetail(id){
+ const coldPenalty=50-3*researchLevel('insulation'),heatReduction=4*researchLevel('thermal');
+ if(id==='cold')return 'Main cannon fire rate −'+coldPenalty+'%';
+ if(id==='ice')return 'Cannon −'+coldPenalty+'% · rocks −15% · ice armor';
+ if(id==='storm')return '+30% heat · +15% fire-rock speed'+(heatReduction?' · heat resistance '+heatReduction+'%':'');
+ if(id==='surge')return 'Asteroid speed +'+Math.round(25*(1-.04*researchLevel('gravity')))+'%';
+ if(id==='distortion'&&researchLevel('gravity'))return 'Curved paths · '+(4*researchLevel('gravity'))+'% stabilization';
+ if(id==='interference')return 'Special weapon recharge −'+(25-2*researchLevel('quantum'))+'%';
+ return weatherTypes[id].detail;
+}
 function updateWeatherHud(){
  const node=document.getElementById('weather-hud'),w=weatherAt(),upcoming=w.next&&w.next!==w.id&&w.remaining<=3.00001;
  const active=!['clear','heat','coldClear'].includes(w.id),show=(mode==='playing'||mode==='paused')&&w.world!=='terra'&&(active||upcoming);
  if(node.hidden===show)node.hidden=!show;node.parentElement.classList.toggle('weather-active',show);
  if(!show)return;
  const info=weatherTypes[upcoming?w.next:w.id],label=(upcoming?'INCOMING · ':'')+info.name;
- const desc=upcoming?'Starts in '+Math.ceil(w.remaining)+'s · '+info.detail:Math.ceil(w.remaining)+'s · '+info.detail;
+ const desc=(upcoming?'Starts in ':'')+Math.ceil(w.remaining)+'s · '+weatherResearchDetail(upcoming?w.next:w.id);
  const name=document.getElementById('weather-name'),detail=document.getElementById('weather-detail');
  if(name.textContent!==label)name.textContent=label;if(detail.textContent!==desc)detail.textContent=desc;
  node.style.setProperty('--weather-color',info.color);
@@ -3128,7 +3138,7 @@ function showSpecials(){
   const label=anomalyLabel(anomaly);
   if(node.textContent!==label)node.textContent=label;node.hidden=!label;node.classList.toggle('overheated',mainOverheated&&anomaly==='inferno');
   if(specialStatus.hidden){specialStatus.hidden=false;arena.classList.add('has-specials');}
-  updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,mainOverheated?'OVERHEAT':(coldFrontActive()?'Cold front: half fire rate'+(piercing?' · Piercing Ammo active':''):piercing?'Piercing Ammo active':''),mainOverheated?false:null);
+  updateWeaponIndicator('main',weaponName('main'),nextShot,mainReload(),mainShots,mainOverheated?'OVERHEAT':(coldFrontActive()?'Cold front: −'+(50-3*researchLevel('insulation'))+'% fire rate'+(piercing?' · Piercing Ammo active':''):piercing?'Piercing Ammo active':''),mainOverheated?false:null);
   weaponIndicators.main.node.classList.toggle('is-overheated',mainOverheated);
   weaponIndicators.main.node.classList.toggle('has-piercing',piercing);
   updateWeaponIndicator('rocket',weaponName('rocket'),nextRocketAt,rocketInterval*researchCooldownFactor(),rocketCount);
@@ -3916,6 +3926,7 @@ function fire(frameTime = 0) {
   registerMainVolley();
   const speed = Math.max(unit * 1.75, height * 1.65)*researchBonus('projectile',.05);
   for (const [barrel, spread] of mainBarrels[mainShots - 1]) {
+    const critical=researchLevel('critical')>0&&Math.random()<.02*researchLevel('critical');
     const side = barrel * gunScale();
     const angle = mainBarrelAngle(spread);
     const dx = Math.cos(angle);
@@ -3926,7 +3937,7 @@ function fire(frameTime = 0) {
       vx: dx * speed,
       vy: dy * speed,
       kind: 'main',
-      damage: shotDamage*(researchLevel('critical')>0&&Math.random()<.02*researchLevel('critical')?2:1),
+      damage: shotDamage*(critical?2:1),critical,
       piercing,
       piercesRemaining: piercing ? 1 : 0
     });
@@ -5034,6 +5045,7 @@ function hitWithShot(shot,dt,fragments){
   if(source==='main'&&(shot.piercesRemaining??Number(Boolean(shot.piercing)))>0&&!piercingBlocked(item)){
     shot.piercesRemaining=0;
     shot.piercedThrough=item;
+    if(shot.critical&&!bossShielded(item))markImpact(item.x,item.y,'#ffe19b','Critical');
     damageAsteroid(item,shot.damage,fragments,'main');
     const x=shot.x-shot.vx*dt*(1-time),y=shot.y-shot.vy*dt*(1-time);
     burst(x,y,'255,226,125',Math.max(5,item.size*.75),7);
@@ -5042,6 +5054,7 @@ function hitWithShot(shot,dt,fragments){
     item=collision.item;
   }
   shot.hit=true;
+  if(shot.critical&&!bossShielded(item))markImpact(item.x,item.y,'#ffe19b','Critical');
   damageAsteroid(item,shot.damage,fragments,source,evolvedCoreHit(item,shot,dt));
   if(shot.kind==='rocket')explodeRocket(item,fragments,shot,item);
 }
