@@ -447,6 +447,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 #weather-hud{position:absolute;z-index:2;pointer-events:none;top:7px;left:50%;transform:translateX(-50%);width:min(76%,340px);box-sizing:border-box;padding:4px 7px;background:#101b2cdb;border:1px solid var(--weather-color,#9dbbd1);border-radius:5px;text-align:center;font:600 10px/1.2 system-ui;color:var(--weather-color,#9dbbd1)}#weather-hud[hidden]{display:none}#weather-hud strong,#weather-hud span{display:block}#weather-hud strong{text-transform:uppercase;letter-spacing:.3px}#weather-detail{font-size:9px;color:#d4deea}.stage.boss-active #weather-hud{top:73px}.stage.weather-active .wave-note{top:47px}.stage.boss-active.weather-active .wave-note{top:115px}
 #research-dialog{width:min(94vw,540px)}#research-summary{font:600 11px system-ui;color:#b9d9ee;margin:8px 0}.research-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.research-tabs small{display:block;color:#a9c7d9;font-size:10px;margin-top:3px}.research-entry{border-radius:5px}.research-entry .research-current{color:#a7e6cb}#starting-weapon-dialog{width:min(90vw,360px);background:#142234;color:#e3edf7;border:1px solid #627e98;padding:16px}#starting-weapon-options{display:grid;gap:8px;margin:12px 0}#starting-weapon-dialog form button{width:100%}#research-reroll{width:100%;margin:6px 0 10px}
 #boss-destroyed-note{position:absolute;z-index:3;pointer-events:none;left:50%;top:38%;transform:translate(-50%,-50%);white-space:nowrap;max-width:92%;font:900 clamp(16px,5vw,25px)/1.2 system-ui;letter-spacing:1.4px;color:#ffe4ad;text-shadow:0 2px 3px #111522,0 0 11px #e0a34d;background:#111b2cba;padding:7px 12px;border:1px solid #d5ab73;border-radius:4px}#boss-destroyed-note[hidden]{display:none}
+#campaign-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}#campaign-tabs button{font-size:12px;padding:8px 4px}#campaign-tabs button[aria-pressed=true]{border-color:#a9c5eb;background:#29455b}#campaign-lock{color:#ffd39e;font-size:12px}
 </style>
 </head>
 <body class="menu-active">
@@ -775,7 +776,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 
   </div>
 </main>
-    <dialog id="campaign-map" aria-labelledby="campaign-map-title"><h2 id="campaign-map-title">Planetary Campaign</h2><p id="campaign-total"></p><p>Defend five worlds. Earn 1 star for victory, 2 for ending with at least 5 HP, 3 for taking no planet damage in all 15 waves. Three stars unlock a world variant.</p><div id="system-map" aria-label="Interactive planetary system map"></div><div id="world-list"></div><button id="campaign-close" class="secondary" type="button">Back</button></dialog>
+    <dialog id="campaign-map" aria-labelledby="campaign-map-title"><h2 id="campaign-map-title">Planetary Campaign</h2><p id="campaign-total"></p><p>Defend each system. Earn 1 star for victory, 2 for ending with at least 5 HP, 3 for taking no planet damage in all 15 waves. Three stars unlock a world variant.</p><div id="campaign-tabs" class="research-tabs" role="group" aria-label="Campaign system"><button type="button" class="secondary" data-system="1">I · The Signal</button><button type="button" class="secondary" data-system="2">II · Beyond the Signal</button></div><p id="campaign-lock" hidden>Defend Nexus in Campaign I to unlock the second system.</p><div id="system-map" aria-label="Interactive planetary system map"></div><div id="world-list"></div><button id="campaign-close" class="secondary" type="button">Back</button></dialog>
     <dialog id="starting-weapon-dialog" aria-labelledby="starting-weapon-title"><h2 id="starting-weapon-title">Starting Arsenal</h2><p>Select one of three support weapons for this run.</p><div id="starting-weapon-options"></div><form method="dialog"><button class="secondary">Cancel</button></form></dialog>
     <dialog id="research-dialog" aria-labelledby="research-title">
       <h2 id="research-title">Research Lab</h2>
@@ -946,8 +947,8 @@ const names = Object.freeze({
   }
 });
 function weaponName(id){return names.weapons[id];}
-function enemyName(id){return names.enemies[id];}
-function bossName(id){return names.bosses[id];}
+function enemyName(id){return names.enemies[id]||({parasitic:'Parasitic',mirror:'Mirror',phantom:'Phantom',linked:'Linked',spore:'Spore',disruptor:'Disruptor',mimic:'Mimic',decoy:'Decoy'})[id]||id;}
+function bossName(id){return names.bosses[id]||({colossusBoss:'The Colossus',hiveBoss:'The Hive',stormBoss:'Stormbringer',phantomBoss:'The Phantom',overmindBoss:'The Overmind'})[id]||id;}
 function upgradeName(id){return names.upgrades[id];}
 
 
@@ -986,6 +987,14 @@ const audioToggle = document.getElementById('sound');
 const AudioEngine = window.AudioContext || window.webkitAudioContext;
 let reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const asteroidTypes = {
+  parasitic:{size:.028,speed:.165,health:2,fill:'#486d49',line:'#9effa2',glow:'150,255,162'},
+  mirror:{size:.042,speed:.15,health:3,fill:'#526e89',line:'#d0edff',glow:'176,218,255'},
+  phantom:{size:.034,speed:.17,health:2,fill:'#514875',line:'#c8b7ff',glow:'190,172,255'},
+  linked:{size:.038,speed:.15,health:3,fill:'#476e73',line:'#8bffec',glow:'139,255,236'},
+  spore:{size:.043,speed:.12,health:3,fill:'#56763b',line:'#d7f99a',glow:'185,255,140'},
+  disruptor:{size:.040,speed:.155,health:3,fill:'#88623f',line:'#ffd88b',glow:'255,214,124'},
+  mimic:{size:.041,speed:.145,health:4,fill:'#765485',line:'#f0b5ff',glow:'229,162,255'},
+  decoy:{size:.027,speed:.15,health:1,fill:'#414060',line:'#bcb4f5',glow:'180,169,255'},
   shieldRock:{size:0.041,speed:0.15,health:4,fill:'#34496b',line:'#79c9ff',glow:'121,201,255'},
   volatile:{size:0.037,speed:0.17,health:3,fill:'#79422e',line:'#ffad55',glow:'255,173,85'},
   repairRock:{size:0.052,speed:0.11,health:5,fill:'#365744',line:'#a9f77e',glow:'169,247,126'},
@@ -1018,8 +1027,15 @@ const worlds=[
  {id:'inferno',name:'Inferno',title:'Firestorm',rule:'Overheating · thermal storms · cooling windows',intro:'The signal intensifies over the volcanic world. Comets and unstable rocks explode in chains.',outro:'The fragments carry a pulse that cannot be natural. Trace it to Cryos.',bosses:['splitting','armoredBoss','fireBoss'],weights:{fast:3,comet:5,volatile:4,fragment:2,split:2},color:'#ff9c66'},
  {id:'cryos',name:'Cryos',title:'Frozen Orbit',rule:'Cold fronts halve cannon fire rate · ice storms slow asteroids',intro:'Ice conceals armored and shielded threats. Their structure appears engineered.',outro:'The shielding responds to the signal. Its next source lies near Titan.',bosses:['shielded','splitting','armoredBoss'],weights:{fast:3,armored:5,split:4,metal:3,shieldRock:2,fragment:2},color:'#a5cfff'},
  {id:'titan',name:'Titan',title:'Gravity Well',rule:'Gravity cycles: normal, surge and distortion',intro:'An anomaly bends trajectories and pulls asteroids into magnetic clusters.',outro:'The anomaly is a relay. A dark world is transmitting commands.',bosses:['armoredBoss','giant','magneticBoss'],weights:{fast:3,magnetic:4,zigzag:4,comet:3,fragment:2,metal:1},color:'#e4bc90'},
- {id:'nexus',name:'Nexus',title:'The Source',rule:'Rotating anomalies · energy interference · temporal distortion',intro:'The formations are not random. Something on Nexus controls their adaptation and regeneration.',outro:'The controlling core is destroyed. The worlds are safe for now, but scattered threats remain in Endless.',bosses:['magneticBoss','fireBoss','regeneratingBoss'],weights:{fast:3,adaptive:3,phaseRock:4,repairRock:3,shieldRock:2,volatile:2,magnetic:1,armored:2},color:'#c39aff'}
+ {id:'nexus',name:'Nexus',title:'The Source',rule:'Rotating anomalies · energy interference · temporal distortion',intro:'The formations are not random. Something on Nexus controls their adaptation and regeneration.',outro:'The Architect is destroyed, but its final transmission points beyond our system. Beyond the Signal is now unlocked.',bosses:['magneticBoss','fireBoss','regeneratingBoss'],weights:{fast:3,adaptive:3,phaseRock:4,repairRock:3,shieldRock:2,volatile:2,magnetic:1,armored:2},color:'#c39aff'}
+,{"id":"ruina","name":"Ruina","title":"The Lost Colony","rule":"Debris collisions scatter and fracture rocks","intro":"Nexus was only a relay. Its last transmission leads to the ruins of a forgotten colony.","outro":"The wreckage contains living material. Follow its origin to Verdant.","bosses":["giant","shielded","colossusBoss"],"weights":{"fast":4,"metal":4,"split":3,"mirror":3,"linked":2,"fragment":2},"color":"#b9b3ba"},
+{"id":"verdant","name":"Verdant","title":"Living Matter","rule":"Living rocks heal, attach and reproduce","intro":"Organic matter has fused with the debris. Something is cultivating these formations.","outro":"The organisms respond to electromagnetic pulses from Tempest.","bosses":["splitting","regeneratingBoss","hiveBoss"],"weights":{"fast":3,"spore":4,"parasitic":3,"linked":2,"repairRock":1,"armored":2},"color":"#83e2a6"},
+{"id":"tempest","name":"Tempest","title":"Electric Chaos","rule":"Electrical storms disrupt individual weapons and damage rocks","intro":"A turbulent gas giant hides a network of electrical transmitters.","outro":"The storms reveal coordinates concealed in the shadow of Eclipse.","bosses":["shielded","fireBoss","stormBoss"],"weights":{"fast":3,"disruptor":4,"mirror":3,"volatile":2,"comet":2,"armored":2},"color":"#ffd08a"},
+{"id":"eclipse","name":"Eclipse","title":"Into Darkness","rule":"Shadow fronts obscure rocks until scanned or hit","intro":"An almost lightless world hides decoys and elusive mineral formations.","outro":"The false signals point toward a vast artificial world: Origin.","bosses":["magneticBoss","shielded","phantomBoss"],"weights":{"fast":3,"phantom":5,"mimic":3,"phaseRock":2,"linked":2,"armored":2},"color":"#b6b0f4"},
+{"id":"origin","name":"Origin","title":"The Awakening","rule":"Adaptive network develops temporary weapon resistance","intro":"Origin is not a natural planet. An ancient defense intelligence is assembling an army from local matter.","outro":"The Overmind is silent. Its ancient defense protocol mistook humanity for an invader. Both systems are free — for now.","bosses":["armoredBoss","magneticBoss","overmindBoss"],"weights":{"fast":3,"mimic":3,"linked":3,"disruptor":2,"mirror":2,"adaptive":2,"phantom":2},"color":"#e4a0ff"}
 ];
+const beyondWorlds=new Set(["ruina","verdant","tempest","eclipse","origin"]);
+const isBeyondWorld=id=>beyondWorlds.has(id);
 const legacyExpedition={kind:'legacy',world:'terra',seed:0,pool:['terra'],skin:null,weapon:'standard'};
 let expedition={...legacyExpedition},mainHeat=0,mainOverheated=false,lastMainVolley=-Infinity;
 function resetMainHeat(){mainHeat=0;mainOverheated=false;lastMainVolley=-Infinity;}
@@ -1218,27 +1234,32 @@ function launchExpedition(kind,world='terra'){
  const map=document.getElementById('campaign-map');if(map.open)map.close();
  activateAudio();start(kind,world);
 }
+let campaignSystem=1;
 function renderCampaignMap(){
  const p=loadResearchProfile(),progress=worldProgress(p),list=document.getElementById('world-list');
- document.getElementById('campaign-total').textContent=Object.values(progress).reduce((a,b)=>a+b,0)+' / 15 stars · '+Object.values(progress).filter(n=>n>0).length+' / 5 worlds defended';
+ const visibleWorlds=worlds.slice(campaignSystem===1?0:5,campaignSystem===1?5:10);
+ const current=visibleWorlds.map(w=>progress[w.id]);
+ document.getElementById('campaign-total').textContent=current.reduce((a,b)=>a+b,0)+' / 15 stars · '+current.filter(n=>n>0).length+' / 5 worlds defended · '+Object.values(progress).reduce((a,b)=>a+b,0)+' / 30 overall';
+ for(const tab of document.querySelectorAll('[data-system]'))tab.setAttribute('aria-pressed',String(Number(tab.dataset.system)===campaignSystem));
+ document.getElementById('campaign-lock').hidden=campaignSystem!==2||!!progress.nexus;
  list.replaceChildren();
  const map=document.getElementById('system-map'),positions=[[19,68],[34,31],[51,70],[69,32],[86,65]];
  map.innerHTML='<svg viewBox="0 0 340 184" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="campaign-sun"><stop stop-color="#fff5c8"/><stop offset=".55" stop-color="#ffad52"/><stop offset="1" stop-color="#a8412d"/></radialGradient></defs><g fill="none" stroke="#607da1" opacity=".27">'+[38,66,100,136,172].map(r=>'<ellipse cx="9" cy="93" rx="'+r*1.83+'" ry="'+r*.58+'"/>').join('')+'</g><circle cx="7" cy="93" r="15" fill="url(#campaign-sun)"/><polyline points="'+positions.map(([x,y])=>x*3.4+','+y*1.84).join(' ')+'" fill="none" stroke="#a9c5eb" stroke-width="1.5" stroke-dasharray="4 5"/></svg>';
- for(const [i,w] of worlds.entries()){
+ for(const [i,w] of visibleWorlds.entries()){
    const node=document.createElement('button');node.type='button';node.className='orbit-node';node.disabled=!worldUnlocked(w.id,p);node.dataset.cleared=String(progress[w.id]>0);
    node.style.left=positions[i][0]+'%';node.style.top=positions[i][1]+'%';node.style.setProperty('--world-color',w.color);node.style.setProperty('--world-dark',planetSkins.find(k=>k.id===w.id).shadow);
    node.setAttribute('aria-label',w.name+' '+progress[w.id]+' of 3 stars');node.innerHTML='<span class="orbit-planet" aria-hidden="true"></span><span>'+w.name+'</span>';
    node.addEventListener('click',()=>launchExpedition('campaign',w.id));map.append(node);
  }
- for(const [i,w] of worlds.entries()){
+ for(const [i,w] of visibleWorlds.entries()){
    const button=document.createElement('button'),stars=progress[w.id],unlocked=worldUnlocked(w.id,p),r=modeRecord({kind:'campaign',world:w.id});
    button.type='button';button.className='world-node secondary';button.disabled=!unlocked;
    button.style.setProperty('--world-color',w.color);button.style.setProperty('--world-dark',planetSkins.find(s=>s.id===w.id).shadow);
-   button.innerHTML='<span class="world-orb" aria-hidden="true"></span><span class="world-copy"><strong>'+String(i+1).padStart(2,'0')+' · '+w.name+' — '+w.title+'</strong><span class="world-stars">'+('★'.repeat(stars)+'☆'.repeat(3))+'</span><small>'+w.rule+'</small><small>'+ (unlocked?w.intro:'Locked · Defend '+worlds[i-1].name+' first.')+'</small><small>'+(r.wave?'Best wave '+r.wave+' · Score '+r.score:'15 waves · 3 boss encounters')+'</small></span><span class="world-arrow">'+(unlocked?'›':'🔒')+'</span>';
+   button.innerHTML='<span class="world-orb" aria-hidden="true"></span><span class="world-copy"><strong>'+String(i+1).padStart(2,'0')+' · '+w.name+' — '+w.title+'</strong><span class="world-stars">'+('★'.repeat(stars)+'☆'.repeat(3))+'</span><small>'+w.rule+'</small><small>'+ (unlocked?w.intro:'Locked · Defend '+worlds[worlds.indexOf(w)-1].name+' first.')+'</small><small>'+(r.wave?'Best wave '+r.wave+' · Score '+r.score:'15 waves · 3 boss encounters')+'</small></span><span class="world-arrow">'+(unlocked?'›':'🔒')+'</span>';
    button.addEventListener('click',()=>launchExpedition('campaign',w.id));list.append(button);
  }
 }
-function openCampaignMap(){if(mode!=='ready')return;renderCampaignMap();document.getElementById('campaign-map').showModal();}
+function openCampaignMap(){if(mode!=='ready')return;if(isBeyondWorld(expedition.world)&&expedition.kind==='campaign')campaignSystem=2;renderCampaignMap();document.getElementById('campaign-map').showModal();}
 
 let maxPlanetHealth = 10;
 const perfectBonus = 3;
@@ -1290,7 +1311,7 @@ function newResearchRun(cleared=0){
 }
 function waveStardust(n,perfect,bossDefeated){
   const tier=Math.min(6,Math.floor((n-1)/5));
-  return 3+tier+(perfect?1:0)+(n%5===0&&bossDefeated?10+5*tier:0)+(n===runLimit()?50:0);
+  return 3+tier+(expedition.kind==='campaign'&&isBeyondWorld(expedition.world)?2:0)+(perfect?1:0)+(n%5===0&&bossDefeated?10+5*tier:0)+(n===runLimit()?50:0);
 }
 function awardStardust(n,perfect,bossDefeated){
   const p=loadResearchProfile(),run=p.run;
@@ -1994,7 +2015,7 @@ function makeNebula(){
   p.putImageData(img,0,0);return art;
 }
 const nebulaArt=makeNebula();
-const planetSkins=Object.freeze([{"id":"terra","name":"Terra","desc":"Oceanic frontier","base":[32,64,76],"light":"#7ab99d","shadow":"#122c3b","accent":"#8be7d4","air":"#83caff","strata":"#537a85","panel":"#416271","world":"terra","cost":0},{"id":"inferno","name":"Inferno","desc":"Volcanic world","base":[77,42,37],"light":"#f29a58","shadow":"#2a1b29","accent":"#ff9a42","air":"#ff9c66","strata":"#a45d40","panel":"#654c4a","world":"inferno","cost":0},{"id":"cryos","name":"Cryos","desc":"Frozen outpost","base":[65,100,131],"light":"#d0eeff","shadow":"#203c61","accent":"#a9eaff","air":"#a5cfff","strata":"#7097b5","panel":"#537e9a","world":"cryos","cost":0},{"id":"cyberworld","name":"Cyberworld","desc":"Artificial planet","base":[40,45,77],"light":"#9696d6","shadow":"#151c35","accent":"#a6f1ff","air":"#9e94ff","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0},{"id":"titan","world":"titan","name":"Titan","desc":"Gravity well","base":[91,66,59],"light":"#e4bc90","shadow":"#30283c","accent":"#f5d3a6","air":"#ddbbad","strata":"#927575","panel":"#715961","cost":0},{"id":"nexus","name":"Nexus","desc":"Anomalous world","base":[40,45,77],"light":"#9696d6","shadow":"#151c35","accent":"#a6f1ff","air":"#9e94ff","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0},{"id":"terra-neon","name":"Neon Civilization","desc":"terra variant","base":[31,51,80],"light":"#ffd386","shadow":"#101d38","accent":"#ffe79c","air":"#a7d4ff","strata":"#537a85","panel":"#416271","world":"terra","price":499},{"id":"terra-champion","name":"Terra Champion","desc":"Perfect campaign reward","base":[41,66,100],"light":"#ffe5a0","shadow":"#101d38","accent":"#fff0ae","air":"#ffd16b","strata":"#537a85","panel":"#416271","world":"terra","cost":0,"stars":3},{"id":"inferno-obsidian","name":"Obsidian Forge","desc":"inferno variant","base":[51,31,43],"light":"#ff7d50","shadow":"#220f22","accent":"#ffb65c","air":"#ff6f80","strata":"#a45d40","panel":"#654c4a","world":"inferno","price":499},{"id":"inferno-champion","name":"Inferno Champion","desc":"Perfect campaign reward","base":[61,46,63],"light":"#ffe5a0","shadow":"#220f22","accent":"#fff0ae","air":"#ffd16b","strata":"#a45d40","panel":"#654c4a","world":"inferno","cost":0,"stars":3},{"id":"cryos-aurora","name":"Aurora Glacier","desc":"cryos variant","base":[41,84,104],"light":"#8cf6dd","shadow":"#173452","accent":"#bcffe6","air":"#87ecdc","strata":"#7097b5","panel":"#537e9a","world":"cryos","price":499},{"id":"cryos-champion","name":"Cryos Champion","desc":"Perfect campaign reward","base":[51,99,124],"light":"#ffe5a0","shadow":"#173452","accent":"#fff0ae","air":"#ffd16b","strata":"#7097b5","panel":"#537e9a","world":"cryos","cost":0,"stars":3},{"id":"titan-copper","world":"titan","name":"Copper Rings","desc":"titan variant","base":[105,57,38],"light":"#ffd598","shadow":"#39202a","accent":"#ffbd77","air":"#e6a689","strata":"#927575","panel":"#715961","price":499},{"id":"titan-champion","world":"titan","name":"Titan Champion","desc":"Perfect campaign reward","base":[115,72,58],"light":"#ffe5a0","shadow":"#39202a","accent":"#fff0ae","air":"#ffd16b","strata":"#927575","panel":"#715961","cost":0,"stars":3},{"id":"nexus-void","name":"Void Crystal","desc":"nexus variant","base":[55,33,96],"light":"#d4a0ff","shadow":"#1a1036","accent":"#f2bbff","air":"#bb7dff","strata":"#6776ab","panel":"#484d7c","world":"nexus","price":499},{"id":"nexus-champion","name":"Nexus Champion","desc":"Perfect campaign reward","base":[65,48,116],"light":"#ffe5a0","shadow":"#1a1036","accent":"#fff0ae","air":"#ffd16b","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0,"stars":3}]);
+const planetSkins=Object.freeze([{"id":"terra","name":"Terra","desc":"Oceanic frontier","base":[32,64,76],"light":"#7ab99d","shadow":"#122c3b","accent":"#8be7d4","air":"#83caff","strata":"#537a85","panel":"#416271","world":"terra","cost":0},{"id":"inferno","name":"Inferno","desc":"Volcanic world","base":[77,42,37],"light":"#f29a58","shadow":"#2a1b29","accent":"#ff9a42","air":"#ff9c66","strata":"#a45d40","panel":"#654c4a","world":"inferno","cost":0},{"id":"cryos","name":"Cryos","desc":"Frozen outpost","base":[65,100,131],"light":"#d0eeff","shadow":"#203c61","accent":"#a9eaff","air":"#a5cfff","strata":"#7097b5","panel":"#537e9a","world":"cryos","cost":0},{"id":"cyberworld","name":"Cyberworld","desc":"Artificial planet","base":[40,45,77],"light":"#9696d6","shadow":"#151c35","accent":"#a6f1ff","air":"#9e94ff","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0},{"id":"titan","world":"titan","name":"Titan","desc":"Gravity well","base":[91,66,59],"light":"#e4bc90","shadow":"#30283c","accent":"#f5d3a6","air":"#ddbbad","strata":"#927575","panel":"#715961","cost":0},{"id":"nexus","name":"Nexus","desc":"Anomalous world","base":[40,45,77],"light":"#9696d6","shadow":"#151c35","accent":"#a6f1ff","air":"#9e94ff","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0},{"id":"terra-neon","name":"Neon Civilization","desc":"terra variant","base":[31,51,80],"light":"#ffd386","shadow":"#101d38","accent":"#ffe79c","air":"#a7d4ff","strata":"#537a85","panel":"#416271","world":"terra","price":499},{"id":"terra-champion","name":"Terra Champion","desc":"Perfect campaign reward","base":[41,66,100],"light":"#ffe5a0","shadow":"#101d38","accent":"#fff0ae","air":"#ffd16b","strata":"#537a85","panel":"#416271","world":"terra","cost":0,"stars":3},{"id":"inferno-obsidian","name":"Obsidian Forge","desc":"inferno variant","base":[51,31,43],"light":"#ff7d50","shadow":"#220f22","accent":"#ffb65c","air":"#ff6f80","strata":"#a45d40","panel":"#654c4a","world":"inferno","price":499},{"id":"inferno-champion","name":"Inferno Champion","desc":"Perfect campaign reward","base":[61,46,63],"light":"#ffe5a0","shadow":"#220f22","accent":"#fff0ae","air":"#ffd16b","strata":"#a45d40","panel":"#654c4a","world":"inferno","cost":0,"stars":3},{"id":"cryos-aurora","name":"Aurora Glacier","desc":"cryos variant","base":[41,84,104],"light":"#8cf6dd","shadow":"#173452","accent":"#bcffe6","air":"#87ecdc","strata":"#7097b5","panel":"#537e9a","world":"cryos","price":499},{"id":"cryos-champion","name":"Cryos Champion","desc":"Perfect campaign reward","base":[51,99,124],"light":"#ffe5a0","shadow":"#173452","accent":"#fff0ae","air":"#ffd16b","strata":"#7097b5","panel":"#537e9a","world":"cryos","cost":0,"stars":3},{"id":"titan-copper","world":"titan","name":"Copper Rings","desc":"titan variant","base":[105,57,38],"light":"#ffd598","shadow":"#39202a","accent":"#ffbd77","air":"#e6a689","strata":"#927575","panel":"#715961","price":499},{"id":"titan-champion","world":"titan","name":"Titan Champion","desc":"Perfect campaign reward","base":[115,72,58],"light":"#ffe5a0","shadow":"#39202a","accent":"#fff0ae","air":"#ffd16b","strata":"#927575","panel":"#715961","cost":0,"stars":3},{"id":"nexus-void","name":"Void Crystal","desc":"nexus variant","base":[55,33,96],"light":"#d4a0ff","shadow":"#1a1036","accent":"#f2bbff","air":"#bb7dff","strata":"#6776ab","panel":"#484d7c","world":"nexus","price":499},{"id":"nexus-champion","name":"Nexus Champion","desc":"Perfect campaign reward","base":[65,48,116],"light":"#ffe5a0","shadow":"#1a1036","accent":"#fff0ae","air":"#ffd16b","strata":"#6776ab","panel":"#484d7c","world":"nexus","cost":0,"stars":3},{"id":"ruina","name":"Ruina","desc":"The Lost Colony","world":"ruina","base":[71,69,77],"light":"#c9b9b0","shadow":"#27252e","accent":"#e6ceae","air":"#a9afca","strata":"#777582","panel":"#686471","cost":0},{"id":"ruina-champion","name":"Ruina Champion","desc":"Perfect campaign reward","world":"ruina","base":[71,69,77],"light":"#ffe5a0","shadow":"#27252e","accent":"#fff0ae","air":"#ffd16b","strata":"#777582","panel":"#686471","cost":0,"stars":3},{"id":"verdant","name":"Verdant","desc":"Living Matter","world":"verdant","base":[29,77,51],"light":"#a2ef9b","shadow":"#142f2b","accent":"#a1ffc2","air":"#71e7bc","strata":"#4f9a6e","panel":"#466f60","cost":0},{"id":"verdant-champion","name":"Verdant Champion","desc":"Perfect campaign reward","world":"verdant","base":[29,77,51],"light":"#ffe5a0","shadow":"#142f2b","accent":"#fff0ae","air":"#ffd16b","strata":"#4f9a6e","panel":"#466f60","cost":0,"stars":3},{"id":"tempest","name":"Tempest","desc":"Electric Chaos","world":"tempest","base":[103,72,48],"light":"#ffd29a","shadow":"#382c34","accent":"#ffe59b","air":"#f2b16d","strata":"#aa7757","panel":"#796452","cost":0},{"id":"tempest-champion","name":"Tempest Champion","desc":"Perfect campaign reward","world":"tempest","base":[103,72,48],"light":"#ffe5a0","shadow":"#382c34","accent":"#fff0ae","air":"#ffd16b","strata":"#aa7757","panel":"#796452","cost":0,"stars":3},{"id":"eclipse","name":"Eclipse","desc":"Into Darkness","world":"eclipse","base":[30,35,69],"light":"#aaa8ed","shadow":"#14182c","accent":"#b3c4ff","air":"#827bca","strata":"#565d87","panel":"#45466b","cost":0},{"id":"eclipse-champion","name":"Eclipse Champion","desc":"Perfect campaign reward","world":"eclipse","base":[30,35,69],"light":"#ffe5a0","shadow":"#14182c","accent":"#fff0ae","air":"#ffd16b","strata":"#565d87","panel":"#45466b","cost":0,"stars":3},{"id":"origin","name":"Origin","desc":"The Awakening","world":"origin","base":[50,35,68],"light":"#d6a5ff","shadow":"#1d142d","accent":"#e9bbff","air":"#d99bff","strata":"#806a9d","panel":"#59486e","cost":0},{"id":"origin-champion","name":"Origin Champion","desc":"Perfect campaign reward","world":"origin","base":[50,35,68],"light":"#ffe5a0","shadow":"#1d142d","accent":"#fff0ae","air":"#ffd16b","strata":"#806a9d","panel":"#59486e","cost":0,"stars":3}]);
 const planetSkinKey='planet-defense-planet-skin-v1',cosmeticsKey='planet-defense-cosmetics-v1';
 const weaponSkins=[
  {id:'standard',name:'Standard Arsenal',cost:0,metal:'#3f657a',edge:'#a5cfdf',dark:'#172f45',accent:'#91f6db'},
@@ -2004,7 +2025,7 @@ const weaponSkins=[
  {id:'military',name:'Military Edition',cost:120,metal:'#526c41',edge:'#b1c890',dark:'#293b29',accent:'#c9df8b'}
 ];
 function loadCosmeticChoices(){try{const c=JSON.parse(safeLocal(cosmeticsKey));if(c&&typeof c==='object')return c;}catch(e){}return {worlds:{},endless:safeLocal(planetSkinKey)||'terra',weapon:'standard'};}
-function cosmeticOwned(k,p=loadResearchProfile()){if(k.stars)return worldProgress(p)[k.world]>=k.stars;if(p.cosmetics?.[k.id]===true)return true;return k.price>0?loadTestStore().skins?.[k.id]===true:k.cost===0;}
+function cosmeticOwned(k,p=loadResearchProfile()){if(k.stars)return worldProgress(p)[k.world]>=k.stars;if(k.id===k.world&&isBeyondWorld(k.world))return worldUnlocked(k.world,p);if(p.cosmetics?.[k.id]===true)return true;return k.price>0?loadTestStore().skins?.[k.id]===true:k.cost===0;}
 function buyCosmetic(k){const p=loadResearchProfile();if(cosmeticOwned(k,p))return true;if(k.stars||k.price>0||!Number.isSafeInteger(k.cost)||k.cost<=0||p.balance<k.cost)return false;return commitResearch({...p,balance:p.balance-k.cost,cosmeticSpent:(Number(p.cosmeticSpent)||0)+k.cost,cosmetics:{...p.cosmetics,[k.id]:true}});}
 function equipCosmetic(k,slot){const p=loadResearchProfile();if(mode!=='ready'||!cosmeticOwned(k,p))return false;const c=loadCosmeticChoices(),next=slot==='world'?{...c,worlds:{...c.worlds,[k.world]:k.id}}:{...c,[slot]:k.id};try{localStorage.setItem(cosmeticsKey,JSON.stringify(next));return true;}catch(e){return false;}}
 function loadPlanetSkin(){return planetSkins.find(k=>k.id===loadCosmeticChoices().endless&&cosmeticOwned(k))||planetSkins[0];}
@@ -3292,7 +3313,7 @@ function planRandomWave(n,profile,count){
   const kinds=[];
   const magneticLimit=n<18?1:2;
   let magnets=0;
-  const limits={shieldRock:2,volatile:3,repairRock:1,phaseRock:2,adaptive:2};
+  const limits={shieldRock:2,volatile:3,repairRock:1,phaseRock:2,adaptive:2,parasitic:2,mirror:3,phantom:4,linked:4,spore:2,disruptor:2,mimic:3};
   // Introduce each new enemy in the first eligible non-boss wave.
   const introductions={8:'shieldRock',11:'volatile',14:'repairRock',17:'phaseRock',21:'adaptive'};
   const addKind=k=>{
@@ -3354,6 +3375,7 @@ function beginWave(savedKinds=null) {
     magneticBoss: bossName('magneticBoss') + ' • Destroy its escorts',
     regeneratingBoss: bossName('regeneratingBoss') + ' • Freeze to stop regeneration',
     fireBoss: bossName('fireBoss') + ' • Accelerates and releases volatile rocks',
+    colossusBoss:bossName('colossusBoss'),hiveBoss:bossName('hiveBoss'),stormBoss:bossName('stormBoss'),phantomBoss:bossName('phantomBoss'),overmindBoss:bossName('overmindBoss'),
     splitOnly: 'Splitting Asteroid Mix',
     mixed: 'Mixed Asteroids',
     sides: 'Two-Sided Attack'
@@ -3396,6 +3418,7 @@ function beginWave(savedKinds=null) {
 
 function start(kind=expedition.kind,world=expedition.world,chosen=null) {
   const profile=loadResearchProfile();
+  if(kind==='campaign'&&!worldUnlocked(world,profile))return;
   if(profile.levels.arsenal&&profile.levels.weaponChoice&&chosen===null){
     const dialog=document.getElementById('starting-weapon-dialog'),list=document.getElementById('starting-weapon-options');list.replaceChildren();
     const pool=['rocket','turret','mortar','slow','laser','freeze','repel','plasma'];
@@ -3634,7 +3657,7 @@ function makeAsteroid(kind, position = {}) {
     }
     durability = roundHP(durability * 1.2);
   }
-  if(expedition.kind!=='legacy'){const tier=worlds.indexOf(themeFor(wave));const factor=1+tier*.10+(expedition.kind==='endless'?Math.max(0,wave-30)*.012:0);durability=roundHP(durability*factor);}
+  if(expedition.kind!=='legacy'){const tier=worlds.indexOf(themeFor(wave));const factor=1+(tier<5?tier*.10:.48+(tier-5)*.045)+(expedition.kind==='endless'?Math.max(0,wave-30)*.012:0);durability=roundHP(durability*factor);}
   const item = {
     kind,
     x: width * (.10 + Math.random() * .80),
@@ -5570,6 +5593,7 @@ for(const tab of document.querySelectorAll('[data-research-tab]'))tab.addEventLi
 document.getElementById('research-close').addEventListener('click',()=>researchDialog.close());
 document.getElementById('menu-new').addEventListener('click',openCampaignMap);
 document.getElementById('menu-endless').addEventListener('click',()=>launchExpedition('endless'));
+for(const tab of document.querySelectorAll('[data-system]'))tab.addEventListener('click',()=>{campaignSystem=Number(tab.dataset.system);renderCampaignMap();});
 document.getElementById('campaign-close').addEventListener('click',()=>document.getElementById('campaign-map').close());
 document.getElementById('pause-menu').addEventListener('click',()=>{
   if(mode==='paused'&&confirm('Return to the main menu? Continue will restart the current wave from its checkpoint.'))showMainMenu();
