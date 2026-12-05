@@ -1038,8 +1038,8 @@ const worlds=[
 const beyondWorlds=new Set(["ruina","verdant","tempest","eclipse","origin"]);
 const isBeyondWorld=id=>beyondWorlds.has(id);
 const beyondEnemyKinds=new Set(['parasitic','mirror','phantom','linked','spore','disruptor','mimic','decoy']);
-let beyondState={jam:null,jamUntil:0,weatherToken:null,nextWeather:0,nextCollision:0,weapon:null,hits:0,resistUntil:0,resistReady:0};
-function resetBeyondState(){beyondState={jam:null,jamUntil:0,weatherToken:null,nextWeather:0,nextCollision:0,weapon:null,hits:0,resistUntil:0,resistReady:0};}
+let beyondState={jam:null,jamUntil:0,weatherToken:null,nextWeather:0,nextCollision:0,weapon:null,weaponHits:{},hitWindow:0,resistUntil:0,resistReady:0};
+function resetBeyondState(){beyondState={jam:null,jamUntil:0,weatherToken:null,nextWeather:0,nextCollision:0,weapon:null,weaponHits:{},hitWindow:0,resistUntil:0,resistReady:0};}
 
 const legacyExpedition={kind:'legacy',world:'terra',seed:0,pool:['terra'],skin:null,weapon:'standard'};
 let expedition={...legacyExpedition},mainHeat=0,mainOverheated=false,lastMainVolley=-Infinity;
@@ -1170,7 +1170,7 @@ function stepColdVisual(state,active,seconds,reduce=false){
 function updateColdVisual(dt){
   coldVisual=stepColdVisual(coldVisual,coldFrontActive(),dt/gameTempo,reducedMotion);
 }
-function anomalyLabel(anomaly=activeAnomaly()){const w=weatherAt();if(beyondState.jamUntil>elapsed)return weaponName(beyondState.jam)+' DISRUPTED';return anomaly==='inferno'?(mainOverheated?'OVERHEAT':'Heat '+Math.round(mainHeat*100)+'%'):w.world==='terra'?'':weatherTypes[w.id].name;}
+function anomalyLabel(anomaly=activeAnomaly()){const w=weatherAt();if(beyondState.jamUntil>elapsed)return weaponName(beyondState.jam)+' DISRUPTED';if(beyondState.resistUntil>elapsed&&(w.id==='network'||asteroids.some(x=>x.evolution==='origin'&&x.bossPhase===2&&!x.hit)))return weaponName(beyondState.weapon)+' RESISTED';return anomaly==='inferno'?(mainOverheated?'OVERHEAT':'Heat '+Math.round(mainHeat*100)+'%'):w.world==='terra'?'':weatherTypes[w.id].name;}
 function weatherResearchDetail(id){
  const coldPenalty=50-3*researchLevel('insulation'),heatReduction=4*researchLevel('thermal');
  if(id==='cold')return 'Main cannon fire rate −'+coldPenalty+'%';
@@ -1683,7 +1683,7 @@ function researchCurrent(u,level){
   if(u.key==='planet')return 'Starting max HP: '+(10+level)+(level<u.max?' → '+(11+level):'');
   if(u.key==='damage')return 'Damage bonus: +'+(level*5)+'%'+(level<u.max?' → +'+((level+1)*5)+'%':'');
   if(u.key==='cooling')return 'Reload reduction: '+(level*3)+'%'+(level<u.max?' → '+((level+1)*3)+'%':'');
-  if(u.step)return '+'+(level*u.step)+u.unit+(level<u.max?' → '+((level+1)*u.step)+u.unit:'');
+  if(u.step)return '+'+roundHP(level*u.step)+u.unit+(level<u.max?' → '+roundHP((level+1)*u.step)+u.unit:'');
   return level?'Unlocked':'Not unlocked';
 }
 
@@ -4773,7 +4773,7 @@ function modifyBeyondDamage(item,damage,source,out){
  const player=['main','turret','rocket','mortar','slow','laser','plasma','repel','freeze'].includes(source);
  if(player&&beyondVeiled(item))item.revealUntil=elapsed+(2+researchLevel('scanner')*.4)*gameTempo;
  if(!player)return damage;
- if(source==='main'&&mirrorActive(item)){burst(item.x,item.y,'190,230,255',item.size,6);markImpact(item.x,item.y,'#d0edff','Reflected');return 0;}
+ if(source==='main'&&mirrorActive(item)){burst(item.x,item.y,'190,230,255',item.size,6);combatEvent('muzzle',item.x,item.y+item.size*.4,item.size*.8,'#d0edff',.18,Math.PI*.35);markImpact(item.x,item.y,'#d0edff','Reflected');return 0;}
  if(item.kind==='mimic'&&mimicMode(item)==='armored')damage*=.78;
  if(item.kind==='linked'){
    const partner=nearbyBeyond(item,x=>x.kind==='linked',unit*.24);
@@ -4783,8 +4783,10 @@ function modifyBeyondDamage(item,damage,source,out){
    const b=beyondState;
    if(b.resistUntil>elapsed&&b.weapon===source)damage*=1-(.30-.03*researchLevel('networkAnalysis'));
    else if(elapsed>=b.resistReady&&elapsed>=b.resistUntil){
-     if(b.weapon===source)b.hits++;else{b.weapon=source;b.hits=1;}
-     if(b.hits>=5){b.resistUntil=elapsed+3*gameTempo;b.resistReady=b.resistUntil+2*gameTempo;b.hits=0;markImpact(item.x,item.y,'#e4a0ff','Adaptive resistance');}
+     if(elapsed>=b.hitWindow){b.weaponHits={};b.hitWindow=elapsed+4*gameTempo;}
+     b.weaponHits[source]=(b.weaponHits[source]||0)+1;
+     const dominant=Object.keys(b.weaponHits).sort((a,k)=>b.weaponHits[k]-b.weaponHits[a])[0];
+     if(b.weaponHits[dominant]>=5){b.weapon=dominant;b.resistUntil=elapsed+3*gameTempo;b.resistReady=b.resistUntil+2*gameTempo;b.weaponHits={};b.hitWindow=0;markImpact(item.x,item.y,'#e4a0ff',weaponName(dominant)+' resistance');}
    }
  }
  return damage;
@@ -4847,9 +4849,9 @@ function initBeyondBoss(b,id,out){
 function beyondBossPhase(b,id,phase,out,target){
  if(id==='ruina'&&phase===2)bossDebris(b,out,['fragment','fragment']);
  if(id==='verdant'&&phase===2)bossDebris(b,out,['spore','parasitic']);
- if(id==='eclipse'&&phase===2){b.revealUntil=0;spawnDecoys(b,out);}
+ if(id==='eclipse'&&phase===2&&target===2){b.revealUntil=0;spawnDecoys(b,out);}
  if(id==='origin'&&phase===2&&target===2){b.shieldUntil=0;bossDebris(b,out,['mimic','linked']);}
- if(phase===3){b.shieldUntil=0;for(const seg of b.shields||[])seg.hit=true;b.vy=Math.max(b.vy,b.bossBaseVy*1.22);b.revealUntil=Infinity;for(const x of asteroids)if(x.kind==='decoy'&&x.anchor===b)x.hit=true;}
+ if(phase===3){b.shieldUntil=0;for(const seg of b.shields||[])seg.hit=true;b.vy=Math.max(b.vy,b.bossBaseVy*1.22);b.revealUntil=Infinity;for(const x of [...asteroids,...out])if(x.kind==='decoy'&&x.anchor===b)x.hit=true;}
 }
 function spawnDecoys(b,out){
  if(asteroids.some(x=>x.kind==='decoy'&&x.anchor===b&&!x.hit)||out.some(x=>x.kind==='decoy'&&x.anchor===b&&!x.hit))return;
