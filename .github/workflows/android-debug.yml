@@ -29,6 +29,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Configure Gradle cache
+        uses: gradle/actions/setup-gradle@v4
       - name: Configure Android SDK tools
         uses: android-actions/setup-android@v3
         with:
@@ -48,7 +50,17 @@ jobs:
         working-directory: mobile/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          set -o pipefail
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon --max-workers=2 assembleDebug 2>&1 | tee /tmp/planet-defense-gradle.log; then
+              exit 0
+            fi
+            if ! grep -Eq '429|Too Many Requests|Connection reset|Read timed out|502 Bad Gateway|503 Service Unavailable' /tmp/planet-defense-gradle.log; then
+              exit 1
+            fi
+            if [ "$attempt" -eq 3 ]; then exit 1; fi
+            sleep "$((attempt * 30))"
+          done
       - name: Verify APK and packaged offline assets
         run: |
           APK=mobile/android/app/build/outputs/apk/debug/app-debug.apk
