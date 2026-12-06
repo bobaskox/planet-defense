@@ -548,7 +548,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
         </button>
           <button id="upgrade-piercing" type="button" hidden="">
           <svg class="upgrade-icon icon-main" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-4-4 4 4-4 4M8 6l4-2 3 4m0 8-3 4-4-2"></path></svg>
-          <strong>Main Cannon – Piercing Ammo</strong><span>Each cannon shot damages and passes through one ordinary asteroid, including armor, even if it survives. Bosses and active shields stop it. The next enemy stops the shot.</span>
+          <strong>Main Cannon – Piercing Ammo</strong><span>Each cannon shot damages and passes through one ordinary asteroid, including armor, even if it survives. Bosses and active shields (including weather ice armor) stop it. The next enemy stops the shot.</span>
         </button>
           </div>
         </section>
@@ -5227,7 +5227,11 @@ function damageAsteroid(item, damage, fragments, source='environment',coreHit=fa
   playSound('shatter');
   missionKills++;
   if(major){waveBossDefeated=true;missionBosses++;}
-  if (major || item.kind === 'split' || item.kind === 'metal' || magneticSplits(item)) fragments.push(...splitAsteroid(item));
+  if (source!=='shieldImpact'&&(major || item.kind === 'split' || item.kind === 'metal' || magneticSplits(item))) fragments.push(...splitAsteroid(item));
+  awardKillScore();
+}
+
+function awardKillScore(){
   points += 1;
   recentKills = recentKills.filter(time => time >= elapsed - 2);
   recentKills.push(elapsed);
@@ -5538,7 +5542,7 @@ function fireRail(out,strength=1){
  const cap=advancedLevel('rail','pierce')?5:3;
  for(const h of hits){
    const a=h.a;if(!advancedLive(a)||phaseActive(a))continue;
-   const blocked=!!bossShielded(a)||((a.personalShield||0)>0&&!empActive(a));
+   const blocked=!!bossShielded(a)||((a.personalShield||0)>0&&!empActive(a))||(a.weatherIce||0)>0;
    damageAsteroid(a,(6+2*advancedLevel('rail','power'))*strength,out,'rail');
    combatEvent('hit',a.x,a.y,Math.max(4,a.size*.7),'#9bdfff',.18);count++;
    if(blocked||count>=cap){end=Math.max(1,h.t);break;}
@@ -5724,7 +5728,7 @@ function impactMortar(target,fragments,strength){
 // A piercing shot ignores the first penetrated body's identity for its remaining flight.
 // Do not delay the next collision until the exit: overlapping enemies must still be hit.
 function piercingBlocked(item){
-  return item.kind==='boss'||item.kind==='orbiter'||!!item.anchor||!!bossShielded(item)||((item.personalShield||0)>0&&!empActive(item))||mirrorActive(item);
+  return item.kind==='boss'||item.kind==='orbiter'||!!item.anchor||!!bossShielded(item)||((item.personalShield||0)>0&&!empActive(item))||(item.weatherIce||0)>0||mirrorActive(item);
 }
 function firstImpact(shot,dt,from=0){
   let target=null,earliest=Infinity;
@@ -5926,7 +5930,7 @@ function blockWithForceField(item,fragments){
     burst(item.x,item.y,'110,205,255',item.size,22);
     markImpact(item.x,item.y,'#a2e5ff','Shield −10 HP');
   }else{
-    item.hit=true;missionKills++;
+    item.hit=true;missionKills++;awardKillScore();
     if(item.kind==='volatile')detonateVolatile(item,fragments);
     shieldOverload(item,fragments);
     burst(item.x,item.y,'110,205,255',item.size,22);
@@ -6107,7 +6111,7 @@ function update(dt) {
     comboNote.hidden = true;
   }
   if (mode === 'playing' && waveSpawned === waveSize() && asteroids.length === 0 &&
-      !mortarShot && !mortarEchoShot && !slowShot && repelEchoAt === null && !shots.some(shot => shot.kind === 'rocket' || shot.kind === 'freeze')) {
+      !mortarShot && !mortarEchoShot && !slowShot && repelEchoAt === null && advancedPending.length === 0 && gravityWells.length === 0 && !shots.some(shot => shot.kind === 'rocket' || shot.kind === 'freeze')) {
     if (waveClearAt === null) waveClearAt = elapsed + (bossCelebration?Math.max(.44,1.0-bossCelebration.age):.44);
     if (elapsed >= waveClearAt) finishWave();
   } else waveClearAt=null;
