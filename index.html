@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#090e1a">
 <meta name="description" content="Defend a planet from falling asteroids. Aim the cannon and upgrade your defenses.">
-<title>Planet Defense 2.7.0</title>
+<title>Planet Defense 2.7.1</title>
 <style>
 :root {
   color-scheme: dark;
@@ -383,6 +383,28 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 .stage #special-status .weapon-count{font-size:9px;min-width:12px}
 .stage #special-status .weapon-status.is-manual::before{font-size:9px}
 .stage #special-status .weapon-status:not(.is-manual){opacity:.82}
+/* Thumb controls: isolated from the playfield and the second pointer on the arsenal. */
+.stage #aim-joystick{
+ position:absolute;z-index:4;left:12px;bottom:10px;width:clamp(66px,22vmin,104px);aspect-ratio:1;
+ box-sizing:border-box;border:1px solid #90b4c9a6;border-radius:50%;
+ background:radial-gradient(circle,#263e526b 0 24%,#14283d77 65%,#0a1422b3 100%);
+ box-shadow:inset 0 0 0 3px #a4d3e51a,0 2px 6px #03091077;
+ touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;
+}
+#aim-joystick[hidden]{display:none!important}
+#aim-joystick.is-held{cursor:grabbing;border-color:#a6f5e1;background:radial-gradient(circle,#36576f85,#112637b0)}
+#aim-joystick .stick-axis{position:absolute;inset:10%;border-radius:50%;border:1px solid #89b3c74d;pointer-events:none}
+#aim-joystick .stick-axis:before,#aim-joystick .stick-axis:after{content:"";position:absolute;background:#89b3c74d;left:50%;top:50%;transform:translate(-50%,-50%)}
+#aim-joystick .stick-axis:before{width:1px;height:100%}#aim-joystick .stick-axis:after{height:1px;width:100%}
+#aim-joystick .stick-direction{position:absolute;inset:5%;transform:rotate(var(--aim-deg,-90deg));pointer-events:none}
+#aim-joystick .stick-direction:after{content:"";position:absolute;right:0;top:50%;transform:translateY(-50%);width:5px;height:11px;background:#a5ffe8;border-radius:3px;box-shadow:0 0 5px #a5ffe8}
+#aim-joystick .stick-knob{position:absolute;left:50%;top:50%;width:42%;aspect-ratio:1;transform:translate(calc(-50% + var(--stick-x,0px)),calc(-50% + var(--stick-y,0px)));border:1px solid #a4c4d5;border-radius:50%;background:radial-gradient(circle at 34% 25%,#8caec4,#496b84 65%,#274359);box-shadow:0 2px 5px #0008,inset 0 0 0 3px #b9d8e526;pointer-events:none}
+#aim-joystick .stick-label{position:absolute;bottom:7%;left:0;right:0;text-align:center;color:#c3dfec;font:700 8px/1 system-ui;letter-spacing:1px;pointer-events:none}
+.stage.joystick-right #aim-joystick{left:auto;right:12px}
+.stage.joystick-right #special-status{right:auto;left:8px}
+.stage.joystick-mode #space{cursor:default}
+#joystick-options[hidden]{display:none!important}
+@media(max-height:360px){.stage #aim-joystick{width:clamp(58px,22vmin,80px);bottom:6px}}
 /* Supply Store — sandbox only; no real checkout or game wallet writes. */
 #store-open{color:#ffdc91}
 .store-test-tag{display:inline-block;color:#bfd0df;background:#263a4d;border:1px solid #536e84;border-radius:3px;padding:3px 6px;font:700 10px/1.1 ui-monospace,monospace;letter-spacing:.06em}
@@ -457,10 +479,10 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 <main>
   <header>
     <h1>Planet Defense</h1>
-    <p>Defend five planets through 15 waves each, or play Endless.</p>
+    <p>Defend ten planets through 15 waves each, or play Endless.</p>
   </header>
   <section id="main-menu" aria-label="Main Menu">
-    <div class="menu-top"><span>FLIGHT CONTROL / V2.7.0</span><strong id="menu-balance">✦ 0</strong></div>
+    <div class="menu-top"><span>FLIGHT CONTROL / V2.7.1</span><strong id="menu-balance">✦ 0</strong></div>
     <div class="menu-art"><h1>PLANET <span>DEFENSE</span></h1><svg class="menu-planet" viewBox="0 0 360 170" aria-hidden="true">
 <defs><clipPath id="menu-planet-clip"><circle cx="180" cy="112" r="55"/></clipPath></defs>
 <circle cx="0.0" cy="0.0" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="137.5" cy="41.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="275.1" cy="82.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="52.6" cy="123.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="190.1" cy="164.9" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="327.6" cy="36.1" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="105.2" cy="77.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="242.7" cy="118.6" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="20.2" cy="159.8" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="157.8" cy="31.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="295.3" cy="72.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="72.8" cy="113.5" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="210.4" cy="154.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="347.9" cy="26.0" r="1.3" fill="#b9ddff" opacity="0.62"/><circle cx="125.4" cy="67.2" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="262.9" cy="108.4" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="40.5" cy="149.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="178.0" cy="20.9" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="315.5" cy="62.1" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="93.1" cy="103.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="230.6" cy="144.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="8.1" cy="15.8" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="145.7" cy="57.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="283.2" cy="98.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="60.7" cy="139.5" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="198.3" cy="10.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="335.8" cy="52.0" r="1.3" fill="#b9ddff" opacity="0.34"/><circle cx="113.3" cy="93.2" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="250.8" cy="134.4" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="28.4" cy="5.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="165.9" cy="46.9" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="303.4" cy="88.1" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="81.0" cy="129.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="218.5" cy="0.6" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="356.0" cy="41.8" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="133.6" cy="83.0" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="271.1" cy="124.3" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="48.6" cy="165.5" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="186.1" cy="36.7" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="323.7" cy="78.0" r="1.3" fill="#b9ddff" opacity="0.76"/><circle cx="101.2" cy="119.2" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="238.7" cy="160.4" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="16.3" cy="31.7" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="153.8" cy="72.9" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="291.3" cy="114.1" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="68.9" cy="155.3" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="206.4" cy="26.6" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="343.9" cy="67.8" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="121.4" cy="109.0" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="259.0" cy="150.3" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="36.5" cy="21.5" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="174.0" cy="62.7" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="311.6" cy="104.0" r="1.3" fill="#b9ddff" opacity="0.48"/><circle cx="89.1" cy="145.2" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="226.6" cy="16.4" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="4.1" cy="57.6" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="141.7" cy="98.9" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="279.2" cy="140.1" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="56.7" cy="11.3" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="194.3" cy="52.6" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="331.8" cy="93.8" r="0.65" fill="#b9ddff" opacity="0.20"/><circle cx="109.3" cy="135.0" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="246.9" cy="6.3" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="24.4" cy="47.5" r="0.65" fill="#b9ddff" opacity="0.62"/><circle cx="161.9" cy="88.7" r="0.65" fill="#b9ddff" opacity="0.76"/><circle cx="299.5" cy="129.9" r="1.3" fill="#b9ddff" opacity="0.20"/><circle cx="77.0" cy="1.2" r="0.65" fill="#b9ddff" opacity="0.34"/><circle cx="214.5" cy="42.4" r="0.65" fill="#b9ddff" opacity="0.48"/><circle cx="352.0" cy="83.6" r="0.65" fill="#b9ddff" opacity="0.62"/>
@@ -498,6 +520,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
     <div class="stage">
       <div id="phaser-stage" aria-hidden="true" hidden></div>
       <div id="space" role="application" aria-label="Planet defenses below incoming asteroids"></div>
+      <div id="aim-joystick" role="group" aria-label="Main cannon aim joystick" hidden><span class="stick-axis" aria-hidden="true"></span><span class="stick-direction" aria-hidden="true"></span><span class="stick-knob" aria-hidden="true"></span><span class="stick-label" aria-hidden="true">AIM</span></div>
       <div id="special-status" class="special-status" aria-label="Weapon controls and recharge" hidden>
         <div id="weapon-main" class="weapon-status" style="--weapon-color:#92f4d6" role="img" aria-label="Main Cannon" title="Main Cannon" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-main-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-main-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#92f4d6"/><stop offset=".58" stop-color="#92f4d6"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-main-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#92f4d6"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M5 25 9 21h14l4 4v3H5zM10 22v-8l3-3h6l3 3v8zM13 14V4h6v10M12 5h8V2h-8z" fill="url(#hud-main-metal)" stroke="#a9becb"/><path d="M15 7v5m2-5v5" stroke="currentColor"/><circle cx="16" cy="19" r="4" fill="url(#hud-main-metal)" stroke="#9ebac7"/><circle cx="16" cy="19" r="2" fill="url(#hud-main-glow)"/></svg><span class="weapon-count" hidden></span></div>
         <div id="weapon-rocket" class="weapon-status" style="--weapon-color:#ff9d83" role="img" aria-label="Homing Missile" title="Homing Missile" hidden><svg class="weapon-ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="ring-track" cx="20" cy="20" r="18"/><circle class="ring-progress" cx="20" cy="20" r="18" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><svg class="weapon-symbol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><defs><linearGradient id="hud-rocket-metal" x1="0" x2=".8" y1="0" y2="1"><stop stop-color="#b9cbd7"/><stop offset=".42" stop-color="#8098aa"/><stop offset=".43" stop-color="#40566c"/><stop offset="1" stop-color="#40566c"/></linearGradient><linearGradient id="hud-rocket-accent" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ff9d83"/><stop offset=".58" stop-color="#ff9d83"/><stop offset=".59" stop-color="#34445a"/><stop offset="1" stop-color="#34445a"/></linearGradient><radialGradient id="hud-rocket-glow" cx=".35" cy=".28"><stop stop-color="#fff"/><stop offset=".35" stop-color="#ff9d83"/><stop offset="1" stop-color="#334d68"/></radialGradient></defs><path d="M6 24 10 20h12l4 4v4H6zM10 12h12v12H10z" fill="url(#hud-rocket-metal)" stroke="#b7a3a6"/><ellipse cx="16" cy="12" rx="6" ry="3" fill="#22212b" stroke="#f4a49a"/><path d="M13 19V8l3-6 3 6v11z" fill="url(#hud-rocket-accent)" stroke="#f6c1b2"/><path d="m13 14-3 5v3l3-3m6-5 3 5v3l-3-3" fill="url(#hud-rocket-metal)" stroke="#ab8d91"/><path d="M15 21h2v3h-2z" fill="#ffd7a7"/></svg><span class="weapon-count" hidden></span></div>
@@ -771,7 +794,7 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
 
   </section>
   <div class="controls">
-    <p class="help"><span class="touch">Tap to fire. Hold and drag to move the crosshair and keep firing.</span><span class="mouse">Aim with the mouse and click or hold. On keyboard, aim with <kbd>←</kbd> <kbd>→</kbd> and fire with <kbd>Space</kbd>.</span></p>
+    <p class="help" id="control-help"><span class="touch">Aim with the joystick or choose Classic in Settings.</span><span class="mouse">Aim with the mouse and click or hold. On keyboard, aim with <kbd>←</kbd> <kbd>→</kbd> and fire with <kbd>Space</kbd>.</span></p>
     <ul class="radar-key" aria-label="Asteroid types">
       <li data-enemy-id="fast" style="--rock:#ffc099">Fast Asteroid</li>
       <li data-enemy-id="armored" style="--rock:#a2d1ff">Armored Asteroid</li>
@@ -810,11 +833,18 @@ body:not(.menu-active) .terminal:not(.is-expanded) .stage{flex:1;min-height:0;he
   <label class="vibration"><input id="reduced-effects" type="checkbox"> Reduced motion and flashes</label>
   <label class="vibration"><input id="expand-default" type="checkbox"> Expanded playfield on start</label>
   <button id="settings-fullscreen" type="button" class="secondary" hidden>Full Screen</button>
-  <h3 class="settings-heading">Weapon Control</h3>
+  <h3 class="settings-heading">Main Cannon Control</h3>
+   <label class="manual-setting"><span>Aiming</span><select id="aim-control" aria-label="Main cannon aiming"><option value="joystick">Joystick</option><option value="classic">Classic</option></select></label>
+   <div id="joystick-options">
+    <label class="manual-setting"><span>Joystick position</span><select id="joystick-side" aria-label="Joystick position"><option value="left">Left</option><option value="right">Right</option></select></label>
+    <label class="manual-setting"><span>Firing</span><select id="joystick-fire" aria-label="Joystick firing"><option value="auto">Continuous</option><option value="held">While held</option></select></label>
+    <p class="settings-help">Push the stick toward the target. Release to keep the last cannon angle. Continuous fires even when the stick is released; While held lets you stop firing and cool the cannon.</p>
+   </div>
+   <h3 class="settings-heading">Weapon Control</h3>
   <p>Manual: tap a charged weapon icon to fire. The weapon aims automatically.</p>
   <div id="manual-settings"><label class="manual-setting"><span>Railgun</span><select data-weapon-mode="rail" aria-label="Railgun control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Acid Launcher</span><select data-weapon-mode="acid" aria-label="Acid Launcher control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>EMP Cannon</span><select data-weapon-mode="emp" aria-label="EMP Cannon control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Energy Scanner</span><select data-weapon-mode="scan" aria-label="Energy Scanner control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Graviton Cannon</span><select data-weapon-mode="graviton" aria-label="Graviton Cannon control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Homing Missile</span><select data-weapon-mode="rocket" aria-label="Homing Missile control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Mortar</span><select data-weapon-mode="mortar" aria-label="Mortar control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Slow Field</span><select data-weapon-mode="slow" aria-label="Slow Field control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Cryo Missile</span><select data-weapon-mode="freeze" aria-label="Cryo Missile control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Repulsion Pulse</span><select data-weapon-mode="repel" aria-label="Repulsion Pulse control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label><label class="manual-setting"><span>Electric Shock</span><select data-weapon-mode="plasma" aria-label="Electric Shock control"><option value="auto">Auto</option><option value="manual">Manual</option></select></label></div>
   <p>Auto Turret, Mini Laser, Force Field and Repair Nanobots remain automatic.</p>
-  <p class="settings-help">Tap and hold the playfield to fire the Main Cannon. Drag to aim. Keyboard: arrow keys and Space.</p>
+  <p class="settings-help">Classic: tap and hold the playfield to fire, drag to aim. Keyboard: arrow keys and Space in either mode.</p>
   <button id="settings-close" class="secondary" type="button">Back</button>
 </dialog>
 <dialog id="store-dialog" aria-labelledby="store-title">
@@ -1652,6 +1682,8 @@ let aim = -Math.PI / 2;
 let nextShot = 0;
 let firingPointer = null;
 let touchAim = null;
+const aimJoystick=document.getElementById('aim-joystick'),aimStage=aimJoystick.parentElement;
+let joystickPointer=null;
 let mode = 'ready';
 const testStoreKey='planet-defense-store-test-v1';
 const storeCatalog=Object.freeze([{"id":"stardust_250","amount":250,"price":499,"label":"Starter Supply"},{"id":"stardust_600","amount":600,"price":999,"label":"Supply Crate"},{"id":"stardust_1500","amount":1500,"price":1999,"label":"Orbital Reserve"},{"id":"stardust_3500","amount":3500,"price":3999,"label":"Fleet Cache"}]);
@@ -1710,8 +1742,8 @@ function renderStore(){
 const settingsKey='planet-defense-settings-v1';
 const manualWeapons=["rocket","mortar","slow","freeze","repel","plasma","rail","acid","emp","scan","graviton"];
 function loadGameSettings(){
-  const initial={reduced:reducedMotion,quality:'medium',expanded:false,manual:{}};
-  try{const p=JSON.parse(localStorage.getItem(settingsKey));if(p&&typeof p==='object'){initial.reduced=typeof p.reduced==='boolean'?p.reduced:initial.reduced;initial.expanded=p.expanded===true;initial.quality=['low','medium','high'].includes(p.quality)?p.quality:'medium';for(const k of manualWeapons)initial.manual[k]=p.manual?.[k]===true;}}catch(e){}
+  const initial={reduced:reducedMotion,quality:'medium',expanded:false,manual:{},aimControl:((window.matchMedia?.('(any-pointer: coarse)')?.matches||navigator.maxTouchPoints>0)?'joystick':'classic'),joystickSide:'left',joystickFire:'auto'};
+  try{const p=JSON.parse(localStorage.getItem(settingsKey));if(p&&typeof p==='object'){initial.reduced=typeof p.reduced==='boolean'?p.reduced:initial.reduced;initial.expanded=p.expanded===true;initial.aimControl=['joystick','classic'].includes(p.aimControl)?p.aimControl:initial.aimControl;initial.joystickSide=p.joystickSide==='right'?'right':'left';initial.joystickFire=p.joystickFire==='held'?'held':'auto';initial.quality=['low','medium','high'].includes(p.quality)?p.quality:'medium';for(const k of manualWeapons)initial.manual[k]=p.manual?.[k]===true;}}catch(e){}
   return initial;
 }
 let gameSettings=loadGameSettings();reducedMotion=gameSettings.reduced;
@@ -1784,7 +1816,7 @@ function showMainMenu(){
   lastVisualShake=-100;resetCombatFx();
   if(document.fullscreenElement===arena)document.exitFullscreen().catch(()=>{});
   expandedInPage=false;arena.classList.remove('is-expanded');document.body.classList.remove('game-expanded');
-  mode='ready';arena.hidden=true;document.getElementById('main-menu').hidden=false;document.body.classList.add('menu-active');
+  mode='ready';syncControlUI();arena.hidden=true;document.getElementById('main-menu').hidden=false;document.body.classList.add('menu-active');
   researchProfile=loadResearchProfile();lifetime=loadStatistics();offerCheckpoint();updateResearchAccess();
   const endless=modeRecord({kind:'endless'});document.getElementById('menu-best').textContent=endless.score;document.getElementById('menu-wave').textContent=endless.wave||'—';document.getElementById('endless-menu-label').textContent=availableThemes().length+' / '+worlds.length+' threat pools · Survive';
 }
@@ -3544,7 +3576,46 @@ function showSpecials(){
   }
 }
 
+// Absolute-direction joystick. The lower half is clamped toward the horizon;
+ // a central dead zone and straight-down input never snap the cannon.
+function joystickVector(dx,dy,radius){
+ const distance=Math.hypot(dx,dy),travel=Math.max(1,radius),factor=distance>travel?travel/distance:1;
+ let angle=null;
+ if(distance>=travel*.18&&(dy<0||Math.abs(dx)>=travel*.18)){
+   angle=Math.max(-Math.PI+.035,Math.min(-.035,Math.atan2(Math.min(-.001,dy),dx)));
+ }
+ return {x:dx*factor,y:dy*factor,angle};
+}
+function syncJoystickDirection(){
+ aimJoystick.style.setProperty('--aim-deg',aim*180/Math.PI+'deg');
+}
+function resetJoystick(){
+ const id=joystickPointer;joystickPointer=null;
+ aimJoystick.classList.remove('is-held');
+ aimJoystick.style.setProperty('--stick-x','0px');aimJoystick.style.setProperty('--stick-y','0px');
+ if(id!==null&&aimJoystick.hasPointerCapture?.(id)){try{aimJoystick.releasePointerCapture(id);}catch(e){}}
+}
+function syncControlUI(){
+ const active=gameSettings.aimControl==='joystick';
+ if(!active||mode!=='playing')resetJoystick();
+ aimJoystick.hidden=!active||mode!=='playing';
+ aimStage.classList.toggle('joystick-mode',active);
+ aimStage.classList.toggle('joystick-right',active&&gameSettings.joystickSide==='right');
+ syncJoystickDirection();
+ const help=document.getElementById('control-help');
+ help.querySelector('.touch').textContent=active?(gameSettings.joystickFire==='auto'?'Aim with the joystick. The cannon fires automatically.':'Hold the joystick to aim and fire. Release to stop firing.'):'Tap to fire. Hold and drag to move the crosshair and keep firing.';
+}
+function moveJoystick(event){
+ const rect=aimJoystick.getBoundingClientRect();
+ const v=joystickVector(event.clientX-rect.left-rect.width/2,event.clientY-rect.top-rect.height/2,rect.width*.31);
+ aimJoystick.style.setProperty('--stick-x',v.x+'px');aimJoystick.style.setProperty('--stick-y',v.y+'px');
+ if(v.angle!==null){aim=v.angle;syncJoystickDirection();}
+}
+function joystickAutoFire(control,fireMode,pointer){
+ return control==='joystick'&&(fireMode==='auto'||pointer!==null);
+}
 function releaseControls() {
+  resetJoystick();
   manualRequests.clear();
   keys.clear();
   firingPointer = null;
@@ -3554,6 +3625,7 @@ function releaseControls() {
 function setMode(next) {
   if (next === 'finished' && !currentSaveSession()) return;
   mode = next;
+  syncControlUI();
   document.getElementById('pause-settings').hidden=next!=='paused';
   document.getElementById('pause-menu').hidden=next!=='paused';
   updateResearchAccess();
@@ -6133,8 +6205,9 @@ function update(dt) {
   const turn = Number(keys.has('ArrowRight')) - Number(keys.has('ArrowLeft'));
   if (turn) {
     aim = Math.max(-Math.PI - .50, Math.min(.50, aim + turn * dt * 3.3));
+    if(gameSettings.aimControl==='joystick')syncJoystickDirection();
   }
-  if (firingPointer !== null || keys.has('Space')) fire(dt);
+  if (joystickAutoFire(gameSettings.aimControl,gameSettings.joystickFire,joystickPointer)||firingPointer !== null || keys.has('Space')) fire(dt);
   if (waveSpawned < waveSize() && elapsed >= nextAsteroid) {
     addWaveAsteroid();
     nextAsteroid = elapsed + nextSpawnDelay();
@@ -6337,6 +6410,10 @@ function openSettings(){
   document.getElementById('reduced-effects').checked=gameSettings.reduced;
   document.getElementById('effects-quality').value=gameSettings.quality;
   document.getElementById('expand-default').checked=gameSettings.expanded;
+  document.getElementById('aim-control').value=gameSettings.aimControl;
+  document.getElementById('joystick-side').value=gameSettings.joystickSide;
+  document.getElementById('joystick-fire').value=gameSettings.joystickFire;
+  document.getElementById('joystick-options').hidden=gameSettings.aimControl!=='joystick';
   document.getElementById('settings-fullscreen').hidden=mode!=='paused';
   for(const el of document.querySelectorAll('[data-weapon-mode]'))el.value=gameSettings.manual[el.dataset.weaponMode]?'manual':'auto';
   settingsDialog.showModal();
@@ -6348,6 +6425,12 @@ document.getElementById('settings-fullscreen').addEventListener('click',()=>{set
 document.getElementById('reduced-effects').addEventListener('change',e=>{gameSettings.reduced=e.target.checked;reducedMotion=gameSettings.reduced;saveGameSettings();trimCombatFx();if(mode==='paused')draw();});
 document.getElementById('effects-quality').addEventListener('change',e=>{gameSettings.quality=['low','medium','high'].includes(e.target.value)?e.target.value:'medium';saveGameSettings();trimCombatFx();if(mode==='paused')draw();});
 document.getElementById('expand-default').addEventListener('change',e=>{gameSettings.expanded=e.target.checked;saveGameSettings();});
+document.getElementById('aim-control').addEventListener('change',e=>{
+ releaseControls();gameSettings.aimControl=e.target.value==='joystick'?'joystick':'classic';
+ document.getElementById('joystick-options').hidden=gameSettings.aimControl!=='joystick';saveGameSettings();syncControlUI();
+});
+document.getElementById('joystick-side').addEventListener('change',e=>{resetJoystick();gameSettings.joystickSide=e.target.value==='right'?'right':'left';saveGameSettings();syncControlUI();});
+document.getElementById('joystick-fire').addEventListener('change',e=>{resetJoystick();gameSettings.joystickFire=e.target.value==='held'?'held':'auto';saveGameSettings();syncControlUI();});
 for(const el of document.querySelectorAll('[data-weapon-mode]'))el.addEventListener('change',()=>{gameSettings.manual[el.dataset.weaponMode]=el.value==='manual';manualRequests.clear();saveGameSettings();if(mode==='paused')showSpecials();});
 for(const k of manualWeapons){
   const node=weaponIndicators[k].node;
@@ -6360,15 +6443,33 @@ fullscreenButton.addEventListener('click', toggleFullscreen);
 resumeSave.addEventListener('click', resumeCheckpoint);
 document.addEventListener('fullscreenchange', updateFullscreen);
 
+aimJoystick.addEventListener('pointerdown',event=>{
+ if(mode!=='playing'||gameSettings.aimControl!=='joystick'||event.button!==0||joystickPointer!==null)return;
+ event.preventDefault();event.stopPropagation();joystickPointer=event.pointerId;aimJoystick.classList.add('is-held');
+ try{aimJoystick.setPointerCapture(event.pointerId);}catch(e){}
+ moveJoystick(event);
+});
+aimJoystick.addEventListener('pointermove',event=>{
+ if(event.pointerId!==joystickPointer||mode!=='playing')return;
+ event.preventDefault();moveJoystick(event);
+});
+function endJoystick(event){if(event.pointerId===joystickPointer)resetJoystick();}
+aimJoystick.addEventListener('pointerup',endJoystick);
+aimJoystick.addEventListener('pointercancel',endJoystick);
+aimJoystick.addEventListener('lostpointercapture',endJoystick);
+aimJoystick.addEventListener('contextmenu',event=>event.preventDefault());
+// Fallback release if a browser refuses pointer capture.
+window.addEventListener('pointerup',endJoystick);
+window.addEventListener('pointercancel',endJoystick);
 canvas.addEventListener('pointerdown', event => {
-  if (mode !== 'playing' || event.button !== 0 || firingPointer !== null) return;
+  if (mode !== 'playing' || gameSettings.aimControl!=='classic' || event.button !== 0 || firingPointer !== null) return;
   firingPointer = event.pointerId;
   point(event);
   fire();
   canvas.setPointerCapture(event.pointerId);
 });
 canvas.addEventListener('pointermove', event => {
-  if (mode !== 'playing') return;
+  if (mode !== 'playing'||gameSettings.aimControl!=='classic') return;
   if (event.pointerId === firingPointer ||
       (firingPointer === null && event.pointerType === 'mouse')) point(event);
 });
@@ -6432,7 +6533,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape') setMode('paused');
 });
 document.addEventListener('keyup', event => keys.delete(event.code));
-window.addEventListener('blur', releaseControls);
+window.addEventListener('blur',()=>{releaseControls();if(mode==='playing'&&gameSettings.aimControl==='joystick')setMode('paused');});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && mode === 'playing') setMode('paused');
 });
