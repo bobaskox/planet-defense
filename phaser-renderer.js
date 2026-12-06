@@ -155,7 +155,8 @@ class PlanetRenderer {
       if(style?.kind==='linear'){
         const [a,b]=style.coords,dx=b.x-a.x,dy=b.y-a.y,den=dx*dx+dy*dy||1;
         const t=p=>((p.x-a.x)*dx+(p.y-a.y)*dy)/den;
-        const steps=10;
+        // More samples on long gradients; retain a bounded cost on mobile.
+        const steps=Math.max(16,Math.min(32,Math.ceil(Math.sqrt(den)/8)));
         for(let i=0;i<steps;i++){
           let part=poly;if(i>0)part=PlanetRenderer.halfPlane(part,p=>t(p)-i/steps);
           if(i<steps-1)part=PlanetRenderer.halfPlane(part,p=>(i+1)/steps-t(p));
