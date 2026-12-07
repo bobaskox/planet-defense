@@ -8,6 +8,7 @@ on:
       - 'phaser-renderer.js'
       - 'legacy-v4.2.html'
       - 'mobile/**'
+      - 'tests/**'
       - '.github/workflows/android-debug.yml'
 permissions:
   contents: read
@@ -29,6 +30,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Run game regression tests
+        run: node --test tests/*.test.mjs
       - name: Configure Gradle cache
         uses: gradle/actions/setup-gradle@v4
       - name: Configure Android SDK tools
