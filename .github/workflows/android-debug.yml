@@ -2,7 +2,7 @@ name: Android preview APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, develop/planet-defense-roadmap]
     paths:
       - 'index.html'
       - 'phaser-renderer.js'
@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: planet-defense-android-preview
+  group: planet-defense-android-preview-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -46,6 +46,7 @@ jobs:
         run: |
           npm run android:setup
           npx cap sync android
+          node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json","utf8")); const path="android/app/build.gradle"; const old=fs.readFileSync(path,"utf8"); const [a,b,c]=p.version.split(".").map(Number); const next=old.replace(/versionCode\s+\d+/,`versionCode ${a*10000+b*100+c}`).replace(/versionName\s+"[^"]+"/,`versionName "${p.version}"`); if(next===old)throw Error("Android version not updated"); fs.writeFileSync(path,next);'
       - name: Build debug APK
         working-directory: mobile/android
         run: |
