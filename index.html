@@ -1409,6 +1409,8 @@ function persistSavePair(pair,allowRecovery=false){
  const raw=JSON.stringify(pair);decodeSavePair(raw);
  let previous=null;
  try{previous=readSavePair();}catch(error){if(!allowRecovery)throw error;}
+ // Avoid replacing the previous checkpoint backup on a redundant UI save.
+ if(localStorage.getItem(savePairKey)===raw)return;
  if(previous)try{localStorage.setItem(saveBackupKey,JSON.stringify(previous));}catch(error){}
  localStorage.setItem(savePairKey,raw);
 }
