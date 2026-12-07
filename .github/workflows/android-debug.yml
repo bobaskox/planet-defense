@@ -41,12 +41,25 @@ jobs:
       - name: Install dependencies
         working-directory: mobile
         run: npm install --no-audit --no-fund
+      - name: Isolate development Android package
+        if: github.ref != 'refs/heads/main'
+        working-directory: mobile
+        run: |
+          node -e 'const fs=require("fs"),p="capacitor.config.json",c=JSON.parse(fs.readFileSync(p));c.appId="com.bobaskox.planetdefense.roadmap";c.appName="Planet Defense Dev";fs.writeFileSync(p,JSON.stringify(c,null,2))'
       - name: Prepare offline app and Android project
         working-directory: mobile
         run: |
           npm run android:setup
           npx cap sync android
           node --input-type=module -e 'import fs from "node:fs"; const p=JSON.parse(fs.readFileSync("package.json","utf8")); const path="android/app/build.gradle"; const old=fs.readFileSync(path,"utf8"); const [a,b,c]=p.version.split(".").map(Number); const next=old.replace(/versionCode\s+\d+/,`versionCode ${a*10000+b*100+c}`).replace(/versionName\s+"[^"]+"/,`versionName "${p.version}"`); if(next===old)throw Error("Android version not updated"); fs.writeFileSync(path,next);'
+      - name: Upload offline browser preview
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Planet-Defense-Web-Preview
+          path: mobile/www/
+          if-no-files-found: error
+          retention-days: 14
       - name: Build debug APK
         working-directory: mobile/android
         run: |
