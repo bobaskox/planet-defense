@@ -1405,9 +1405,11 @@ function readSavePair(){
  if(backup!==null){const p=decodeSavePair(backup);saveRecoveryNotice='Save recovery: using the previous valid backup.';return p;}
  return decodeSavePair(JSON.stringify({version:1,research:localStorage.getItem(researchKey),checkpoint:localStorage.getItem(checkpointKey)}));
 }
-function persistSavePair(pair){
- const previous=readSavePair(),raw=JSON.stringify(pair);decodeSavePair(raw);
- try{localStorage.setItem(saveBackupKey,JSON.stringify(previous));}catch(error){}
+function persistSavePair(pair,allowRecovery=false){
+ const raw=JSON.stringify(pair);decodeSavePair(raw);
+ let previous=null;
+ try{previous=readSavePair();}catch(error){if(!allowRecovery)throw error;}
+ if(previous)try{localStorage.setItem(saveBackupKey,JSON.stringify(previous));}catch(error){}
  localStorage.setItem(savePairKey,raw);
 }
 function beginSaveTransaction(){if(saveTransaction)throw Error('Nested save transaction');saveTransaction={...readSavePair()};}
@@ -1450,6 +1452,7 @@ function withSaveAccess(action) {
   });
 }
 function leaveSaveSession() {
+  saveTransaction=null;
   runOpen = false;
   const release = releaseSaveLock;
   releaseSaveLock = null;
@@ -1521,7 +1524,7 @@ function waveStardust(n,perfect,bossDefeated){
 function awardStardust(n,perfect,bossDefeated){
   const p=loadResearchProfile(),run=p.run;
   if(!run||run.id!==researchRunId){researchSaveError=true;return 0;}
-  if(n<=run.cleared){researchProfile=p;return n===run.cleared?run.lastAward:0;}
+  if(n<=run.cleared){researchProfile=p;researchSaveError=false;return n===run.cleared?run.lastAward:0;}
   const base=waveStardust(n,perfect,bossDefeated),carry=Number.isInteger(run.rewardCarry)&&run.rewardCarry>=0&&run.rewardCarry<100?run.rewardCarry:0;
   const bonus=base*2*researchLevel('collector')+carry,amount=base+Math.floor(bonus/100);
   return commitResearch({...p,balance:p.balance+amount,run:{...run,cleared:n,earned:run.earned+amount,lastAward:amount,rewardCarry:bonus%100}})?amount:0;
@@ -6636,7 +6639,7 @@ saveImportFile.addEventListener('change',async()=>{
   const pair=decodeSavePair(JSON.stringify({version:raw.version,research:raw.research,checkpoint:raw.checkpoint}));
   if(pair.research===null||pair.checkpoint!==null&&!readCheckpoint(pair.checkpoint))throw Error('Invalid save data');
   if(mode!=='ready'||!confirm('Replace your current campaign progress, research and checkpoint with this imported save?'))return;
-  withSaveAccess(()=>{try{if(mode!=='ready')return;persistSavePair(pair);saveRecoveryNotice='';researchProfile=loadResearchProfile();refreshResearchBalance();offerCheckpoint();saveFeedback.textContent='Save imported.';}catch(error){saveFeedback.textContent='Unable to import. Existing save retained.';}});
+  withSaveAccess(()=>{try{if(mode!=='ready')return;persistSavePair(pair,true);saveRecoveryNotice='';researchProfile=loadResearchProfile();refreshResearchBalance();offerCheckpoint();const notice=document.getElementById('save-recovery-notice');notice.hidden=true;notice.textContent='';saveFeedback.textContent='Save imported.';}catch(error){saveFeedback.textContent='Unable to import. Existing save retained.';}});
  }catch(error){saveFeedback.textContent='Import rejected: '+error.message;}
 });
 document.getElementById('settings-fullscreen').addEventListener('click',()=>{settingsDialog.close();toggleFullscreen();});
